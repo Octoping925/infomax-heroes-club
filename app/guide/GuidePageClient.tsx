@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { TopBar } from "@/components/TopBar";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -15,15 +16,6 @@ interface GuidePageClientProps {
   readonly headings: GuideHeading[];
   readonly variant?: "beginner" | "combination";
 }
-
-const navigationItems = [
-  { href: "/", label: "홈" },
-  { href: "/guide", label: "가이드" },
-  { href: "/stats", label: "통계" },
-  { href: "/glossary", label: "단어장" },
-  { href: "/gallery", label: "갤러리" },
-  { href: "/match-history", label: "전적" },
-];
 
 const fieldRoster = [
   { name: "레이너", role: "메인 딜러", src: "/heroes/Raynor.png" },
@@ -98,7 +90,6 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
 
         return (
           <h2 id={id} data-guide-section className={styles.sectionHeading}>
-            <span aria-hidden="true">◆</span>
             {children}
           </h2>
         );
@@ -132,140 +123,119 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
     [],
   );
 
+  const guides = [
+    { href: "/guide", label: "롤 유저를 위한 입문 가이드", isCurrent: !isCombination },
+    { href: "/guide/combination", label: "히오스 조합 구성 가이드", isCurrent: isCombination },
+  ];
+  const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300";
+
   return (
-    <main className={styles.page}>
-      <div className={styles.progressTrack} aria-hidden="true">
-        <span style={{ width: `${progress}%` }} />
+    <div className="min-h-screen bg-[#0a0a12] text-white">
+      <div className="fixed inset-x-0 top-0 z-60 h-0.5" aria-hidden="true">
+        <span className="block h-full bg-cyan-400" style={{ width: `${progress}%` }} />
       </div>
+      <TopBar title="📖 히오스 가이드" value="guide" />
 
-      <section className={styles.hero}>
-        <Image src="/maps/CursedHollow.jpg" alt="" fill priority sizes="100vw" className={styles.heroImage} />
-        <div className={styles.heroShade} />
-
-        <header className={styles.siteHeader}>
-          <Link href="/" className={styles.brand} aria-label="인포맥스 히오스 동호회 홈">
-            <span>IM</span>
-            <span>
-              INFOMAX
-              <small>HEROES CLUB</small>
-            </span>
-          </Link>
-          <nav aria-label="주요 메뉴">
-            {navigationItems.map((item) => (
-              <Link key={item.href} href={item.href} aria-current={item.href === "/guide" ? "page" : undefined}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </header>
-
-        <div className={styles.heroContent}>
-          <p className={styles.kicker}>
-            {isCombination ? "FIELD MANUAL · TEAM COMPOSITION 02" : "FIELD MANUAL · NEW RECRUIT 01"}
-          </p>
-          <h1>
-            {isCombination ? "다섯 명의 역할," : "롤은 해봤고,"}
-            <br />
-            {isCombination ? "하나의 조합으로" : "히오스는 처음이라면"}
-          </h1>
-          <p className={styles.heroLead}>
-            {isCombination
-              ? "메인탱부터 서브딜러까지, 조합을 구성하는 기준과 각 포지션의 역할을 알아봅니다. 라인 경험치와 캠프를 챙기며 함께 운영하는 법을 익혀보세요."
-              : "개인 캐리의 감각을 잠시 내려놓고, 다섯 명이 같은 타이밍에 강해지는 법부터 익혀봅시다. 첫 내전에서 필요한 내용은 이 한 페이지에 모두 담았습니다."}
-          </p>
-          <div className={styles.heroActions}>
-            <a href={`#${quickStartId}`} className={styles.primaryAction}>
+      <div className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 py-7 sm:py-10">
+          <div className="max-w-2xl">
+            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              {isCombination ? "히오스 조합 구성 가이드" : "롤 유저를 위한 히오스 입문 가이드"}
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-gray-400">
+              {isCombination
+                ? "메인탱부터 서브딜러까지, 조합을 구성하는 기준과 각 포지션의 역할을 알아봅니다. 라인 경험치와 캠프를 챙기며 함께 운영하는 법을 익혀보세요."
+                : "개인 캐리의 감각을 잠시 내려놓고, 다섯 명이 같은 타이밍에 강해지는 법부터 익혀봅시다. 첫 내전에서 필요한 내용은 이 한 페이지에 모두 담았습니다."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="text-sm text-gray-400">
+              {headings.length}개 챕터 · 약 <span className="font-semibold tabular-nums text-white">{isCombination ? "7" : "25"}분</span>
+            </p>
+            <a href={`#${quickStartId}`} className={`rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-cyan-400 ${focusRing}`}>
               {isCombination ? "조합 구성법 읽기" : "첫 내전 체크리스트"}
-              <span aria-hidden="true">↓</span>
             </a>
-            {isCombination ? (
-              <Link href="/guide" className={styles.secondaryAction}>
-                입문 가이드 읽기
-              </Link>
-            ) : (
-              <a href={`#${headings[0]?.id}`} className={styles.secondaryAction}>
-                처음부터 읽기
-              </a>
-            )}
           </div>
         </div>
 
-        <div className={styles.heroMeta}>
-          <span>5 VS 5</span>
-          <span>TEAM LEVEL</span>
-          <span>{headings.length} CHAPTERS</span>
-          <span>{isCombination ? "2026.09 EDITION" : "2026.08 EDITION"}</span>
-        </div>
-      </section>
+        <div className="grid gap-8 pt-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10 lg:pt-8">
+          <nav aria-label="가이드 목차" className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
+            <p className="mb-2 hidden px-3 text-xs font-semibold text-gray-400 lg:block">목차</p>
+            <ol className="flex gap-1 overflow-x-auto border-b border-white/10 lg:flex-col lg:overflow-visible lg:border-b-0">
+              {headings.map((heading, index) => {
+                const isActive = activeId === heading.id;
 
-      <nav className={styles.guideLinks} aria-label="가이드 선택">
-        <Link href="/guide" aria-current={!isCombination ? "page" : undefined}>
-          롤 유저를 위한 입문 가이드
-        </Link>
-        <Link href="/guide/combination" aria-current={isCombination ? "page" : undefined}>
-          히오스 조합 구성 가이드
-        </Link>
-      </nav>
-
-      <section className={styles.roster} aria-label="초보 추천 영웅">
-        <div className={styles.rosterIntro}>
-          <span>STARTING ROSTER</span>
-          <strong>역할은 달라도 원칙은 하나</strong>
-          <p>혼자 빛나기보다, 팀이 싸울 수 있는 자리를 만듭니다.</p>
-        </div>
-        <div className={styles.rosterList}>
-          {fieldRoster.map((hero) => (
-            <div key={hero.name} className={styles.rosterHero}>
-              <Image src={hero.src} alt="" width={64} height={64} />
-              <span>
-                <strong>{hero.name}</strong>
-                <small>{hero.role}</small>
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <div className={styles.guideShell}>
-        <aside className={styles.chapterNav} aria-label="가이드 목차">
-          <div className={styles.chapterNavInner}>
-            <p>MISSION INDEX</p>
-            <ol>
-              {headings.map((heading, index) => (
-                <li key={heading.id}>
-                  <a
-                    href={`#${heading.id}`}
-                    className={activeId === heading.id ? styles.activeChapter : undefined}
-                    aria-current={activeId === heading.id ? "location" : undefined}
-                  >
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    {heading.label.replace(/^\d+\.\s*/, "")}
-                  </a>
-                </li>
-              ))}
+                return (
+                  <li key={heading.id} className="shrink-0">
+                    <a
+                      href={`#${heading.id}`}
+                      aria-current={isActive ? "location" : undefined}
+                      className={`flex gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm transition-colors lg:whitespace-normal lg:border-b-0 lg:py-2 ${focusRing} ${
+                        isActive ? "border-cyan-400 font-semibold text-white lg:bg-white/10" : "border-transparent text-gray-400 hover:bg-white/5 hover:text-white"
+                      }`}
+                    >
+                      <span className={`tabular-nums ${isActive ? "text-cyan-400" : "text-gray-500"}`}>{String(index + 1).padStart(2, "0")}</span>
+                      {heading.label.replace(/^\d+\.\s*/, "")}
+                    </a>
+                  </li>
+                );
+              })}
             </ol>
-          </div>
-        </aside>
+          </nav>
 
-        <article className={styles.article}>
-          <div className={styles.articleHeader}>
-            <p>WELCOME TO THE NEXUS</p>
-            <span>읽는 시간 약 {isCombination ? "7" : "25"}분</span>
-          </div>
-          <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-            {markdown}
-          </ReactMarkdown>
+          <main className="min-w-0">
+            <nav aria-label="가이드 선택" className="flex gap-6 overflow-x-auto border-b border-white/10">
+              {guides.map((guide) => (
+                <Link
+                  key={guide.href}
+                  href={guide.href}
+                  aria-current={guide.isCurrent ? "page" : undefined}
+                  className={`min-h-11 shrink-0 whitespace-nowrap border-b-2 py-3 text-sm transition-colors ${focusRing} ${
+                    guide.isCurrent ? "border-cyan-400 font-semibold text-white" : "border-transparent text-gray-400 hover:text-white"
+                  }`}
+                >
+                  {guide.label}
+                </Link>
+              ))}
+            </nav>
 
-          <footer className={styles.articleFooter}>
-            <p>준비됐나요?</p>
-            <h2>이제 첫 내전에서 같이 부딪혀봅시다.</h2>
-            <div>
-              <Link href="/glossary">초보 단어장 열기</Link>
-              <Link href="/match-history">최근 내전 구경하기</Link>
-            </div>
-          </footer>
-        </article>
+            <section aria-label="초보 추천 영웅" className="mt-7 rounded-xl border border-white/10 bg-white/3 p-5">
+              <h2 className="text-sm font-semibold text-gray-300">역할은 달라도 원칙은 하나</h2>
+              <p className="mt-1 text-sm text-gray-400">혼자 빛나기보다, 팀이 싸울 수 있는 자리를 만듭니다.</p>
+              <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+                {fieldRoster.map((hero) => (
+                  <li key={hero.name} className="flex items-center gap-3">
+                    <Image src={hero.src} alt="" width={40} height={40} className="h-10 w-10 rounded-full border border-white/10 object-cover" />
+                    <span>
+                      <span className="block text-sm font-semibold text-white">{hero.name}</span>
+                      <span className="block text-xs text-gray-400">{hero.role}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <article className={styles.article}>
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                {markdown}
+              </ReactMarkdown>
+            </article>
+
+            <footer className="mt-16 max-w-3xl rounded-xl border border-white/10 bg-white/3 p-6">
+              <p className="text-sm text-gray-400">준비됐나요?</p>
+              <h2 className="mt-1 text-xl font-bold text-white sm:text-2xl">이제 첫 내전에서 같이 부딪혀봅시다.</h2>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Link href="/glossary" className={`rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-cyan-400 ${focusRing}`}>
+                  초보 단어장 열기
+                </Link>
+                <Link href="/match-history" className={`rounded-lg border border-white/15 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 ${focusRing}`}>
+                  최근 내전 구경하기
+                </Link>
+              </div>
+            </footer>
+          </main>
+        </div>
       </div>
-    </main>
+    </div>
   );
 }

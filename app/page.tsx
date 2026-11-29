@@ -3,11 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLandingMotion } from "@/app/hooks/useLandingMotion";
-
-type NavigationItem = {
-  href: string;
-  label: string;
-};
+import { TopBar } from "@/components/TopBar";
 
 type HeroFact = {
   value: string;
@@ -46,15 +42,6 @@ type DestinationLink = {
   title: string;
   description: string;
 };
-
-const navigationItems: NavigationItem[] = [
-  { href: "/", label: "홈" },
-  { href: "/guide", label: "가이드" },
-  { href: "/stats", label: "통계" },
-  { href: "/glossary", label: "단어장" },
-  { href: "/gallery", label: "갤러리" },
-  { href: "/match-history", label: "전적" },
-];
 
 const heroFacts: HeroFact[] = [
   { value: "13+", label: "활동 멤버" },
@@ -192,10 +179,13 @@ export default function Home() {
   useLandingMotion();
 
   return (
-    <main className="home-landing min-h-screen overflow-x-hidden bg-[#05070b] text-white">
+    <>
+      {/* main은 overflow-x-hidden이라 sticky가 동작하지 않으므로 TopBar를 바깥에 둔다. */}
+      <TopBar title="🏠 히오스 동호회" value="home" />
+      <main className="home-landing min-h-screen overflow-x-hidden bg-[#05070b] text-white">
       <section
         id="landing-hero"
-        className="relative isolate min-h-svh overflow-hidden [--pointer-x:52%] [--pointer-y:38%]"
+        className="relative isolate min-h-[calc(100svh-4.5rem)] overflow-hidden [--pointer-x:52%] [--pointer-y:38%]"
       >
         <Image
           fill
@@ -217,39 +207,7 @@ export default function Home() {
           aria-hidden="true"
         />
 
-        <header className="absolute inset-x-0 top-0 z-30">
-          <div className="mx-auto flex max-w-[1520px] flex-col gap-4 px-5 pt-5 md:px-8 lg:px-12 xl:px-16">
-            <div className="flex items-center justify-between gap-4">
-              <Link href="/" className="min-w-0">
-                <p className="text-[11px] uppercase tracking-[0.5em] text-white/55">YONHAP INFOMAX</p>
-                <p className="mt-1 text-sm font-medium text-white/92 sm:text-base">히어로즈 오브 더 스톰 동호회</p>
-              </Link>
-            </div>
-
-            <nav className="-mx-2 overflow-x-auto px-2 scrollbar-hide">
-              <div className="inline-flex min-w-full gap-2 border border-white/12 bg-black/18 p-2 backdrop-blur-xl sm:min-w-max sm:rounded-full">
-                {navigationItems.map((item) => {
-                  const isCurrentPage = item.href === "/";
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={isCurrentPage ? "page" : undefined}
-                      className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium tracking-[0.18em] uppercase transition duration-300 sm:text-[11px] ${
-                        isCurrentPage ? "bg-white text-[#090b10]" : "text-white/72 hover:bg-white/10 hover:text-white"
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            </nav>
-          </div>
-        </header>
-
-        <div className="relative z-10 flex min-h-svh items-end px-5 pb-12 pt-32 md:px-8 md:pb-14 lg:px-12 xl:px-16">
+        <div className="relative z-10 flex min-h-[calc(100svh-4.5rem)] items-end px-5 pb-12 pt-16 md:px-8 md:pb-14 lg:px-12 xl:px-16">
           <div className="mx-auto grid w-full max-w-[1520px] gap-10 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,0.74fr)] lg:items-end">
             <div className="max-w-152">
               <p
@@ -517,6 +475,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }

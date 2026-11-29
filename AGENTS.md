@@ -22,3 +22,13 @@ Git history mixes concise English and Korean subjects (`css fix`, `점심 저녁
 
 ## Data & Configuration Tips
 Create `.env.local` with `DATABASE_URL` for Postgres (Prisma) and `MONGODB_URI` for the helper in `config/mongodb.ts`. `npm install` triggers `postinstall` → `prisma generate`, producing `generated/prisma`; rerun it whenever the schema changes. After editing `prisma/schema.prisma` run `npx prisma migrate dev` and commit both the SQL and generated artifacts. Never store production credentials or ad-hoc seed data outside migrations.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
