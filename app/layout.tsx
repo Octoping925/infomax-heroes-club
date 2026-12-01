@@ -22,9 +22,9 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="ko" suppressHydrationWarning>
+    <html lang="ko" className={pretendard.variable} suppressHydrationWarning>
       <head></head>
-      <body className={pretendard.variable} style={{ margin: 0, padding: 0, minHeight: "100vh" }}>
+      <body style={{ margin: 0, padding: 0, minHeight: "100vh" }}>
         <AppQueryProvider>{children}</AppQueryProvider>
       </body>
     </html>

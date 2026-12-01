@@ -1,19 +1,22 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-pretendard), "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-mono: "Geist Mono", "SFMono-Regular", "SF Mono", "Consolas", monospace;
+}
+
 :root {
   --background: #05070b;
   --foreground: #f4f7fb;
   --primary: #7de3f2;
   --secondary: #f5b971;
   --accent: #9cd3ff;
-  --font-sans: var(--font-pretendard), "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-  --font-mono: "Geist Mono", "SFMono-Regular", "SF Mono", "Consolas", monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+  font-family: var(--font-pretendard), "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   margin: 0;
   padding: 0;
   text-rendering: optimizeLegibility;
