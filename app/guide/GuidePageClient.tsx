@@ -145,12 +145,12 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
             <p className="mt-2 text-sm leading-6 text-gray-400">
               {isCombination
                 ? "메인탱부터 서브딜러까지, 조합을 구성하는 기준과 각 포지션의 역할을 알아봅니다. 라인 경험치와 캠프를 챙기며 함께 운영하는 법을 익혀보세요."
-                : "개인 캐리의 감각을 잠시 내려놓고, 다섯 명이 같은 타이밍에 강해지는 법부터 익혀봅시다. 첫 내전에서 필요한 내용은 이 한 페이지에 모두 담았습니다."}
+                : "롤이랑 뭐가 다른지, 첫 내전에서 뭘 챙기면 되는지 정리했습니다. 처음이라 막막해도 이 글만 훑고 들어오면 됩니다."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <p className="text-sm text-gray-400">
-              {headings.length}개 챕터 · 약 <span className="font-semibold tabular-nums text-white">{isCombination ? "7" : "25"}분</span>
+              {headings.length}개 챕터 · 약 <span className="font-semibold tabular-nums text-white">{isCombination ? "7" : "15"}분</span>
             </p>
             <a href={`#${quickStartId}`} className={`rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-cyan-400 ${focusRing}`}>
               {isCombination ? "조합 구성법 읽기" : "첫 내전 체크리스트"}
@@ -200,8 +200,8 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
             </nav>
 
             <section aria-label="초보 추천 영웅" className="mt-7 rounded-xl border border-white/10 bg-white/3 p-5">
-              <h2 className="text-sm font-semibold text-gray-300">역할은 달라도 원칙은 하나</h2>
-              <p className="mt-1 text-sm text-gray-400">혼자 빛나기보다, 팀이 싸울 수 있는 자리를 만듭니다.</p>
+              <h2 className="text-sm font-semibold text-gray-300">입문 추천 영웅</h2>
+              <p className="mt-1 text-sm text-gray-400">조작이 단순해서 첫 내전에 들고 가기 좋은 포지션별 영웅입니다.</p>
               <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
                 {fieldRoster.map((hero) => (
                   <li key={hero.name} className="flex items-center gap-3">
@@ -222,8 +222,8 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
             </article>
 
             <footer className="mt-16 max-w-3xl rounded-xl border border-white/10 bg-white/3 p-6">
-              <p className="text-sm text-gray-400">준비됐나요?</p>
-              <h2 className="mt-1 text-xl font-bold text-white sm:text-2xl">이제 첫 내전에서 같이 부딪혀봅시다.</h2>
+              <p className="text-sm text-gray-400">같이 보면 좋은 페이지</p>
+              <h2 className="mt-1 text-xl font-bold text-white sm:text-2xl">일단 한 판 같이 해보면서 익히는 게 제일 빠릅니다.</h2>
               <div className="mt-5 flex flex-wrap gap-2">
                 <Link href="/glossary" className={`rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-cyan-400 ${focusRing}`}>
                   초보 단어장 열기
