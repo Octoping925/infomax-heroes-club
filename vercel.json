@@ -9,12 +9,44 @@
       "schedule": "10 21 * * *"
     },
     {
+      "path": "/api/cron/hero-meta/quick-match",
+      "schedule": "15 21 * * *"
+    },
+    {
       "path": "/api/cron/hero-meta/maps",
       "schedule": "20 21 * * *"
     },
     {
       "path": "/api/cron/hero-meta/maps/platinum-plus",
       "schedule": "30 21 * * *"
+    },
+    {
+      "path": "/api/cron/hero-meta/maps/quick-match",
+      "schedule": "35 21 * * *"
+    },
+    {
+      "path": "/api/cron/hero-meta/talents",
+      "schedule": "40 21 * * 0,3"
+    },
+    {
+      "path": "/api/cron/hero-meta/talents/platinum-plus",
+      "schedule": "50 21 * * 0,3"
+    },
+    {
+      "path": "/api/cron/hero-meta/talents/quick-match",
+      "schedule": "0 22 * * 0,3"
+    },
+    {
+      "path": "/api/cron/hero-meta/talents?pollOnly=1",
+      "schedule": "10 22 * * 0,3"
+    },
+    {
+      "path": "/api/cron/hero-meta/talents/platinum-plus?pollOnly=1",
+      "schedule": "20 22 * * 0,3"
+    },
+    {
+      "path": "/api/cron/hero-meta/talents/quick-match?pollOnly=1",
+      "schedule": "30 22 * * 0,3"
     }
   ]
 }

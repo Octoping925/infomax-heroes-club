@@ -5,7 +5,16 @@ import type { HeroMetaAudience } from "@/domain/hots/service/hero-meta/hero-meta
 import type { HeroMetaRow } from "@/domain/hots/service/hero-meta/hero-meta-tier";
 import type { HeroMapRow } from "../rank-hero-maps";
 import { HeroMapRankingSection } from "./HeroMapRankingSection";
-import { AUDIENCES, FilterSelect, formatRate, HERO_CHOICES, type PageResult, TierBadge } from "./tier-shared";
+import { HeroTalentBuildsSection } from "./HeroTalentBuildsSection";
+import {
+  AUDIENCES,
+  FilterSelect,
+  formatRate,
+  HERO_CHOICES,
+  type PageResult,
+  type TalentBuildsPageResult,
+  TierBadge,
+} from "./tier-shared";
 
 interface HeroDetailTabProps {
   readonly audience: HeroMetaAudience;
@@ -14,6 +23,7 @@ interface HeroDetailTabProps {
   readonly onHeroChange: (hero: Hero | "") => void;
   readonly overallRow: HeroMetaRow | null;
   readonly heroMapResult: PageResult<HeroMapRow> | null;
+  readonly heroTalentResult: TalentBuildsPageResult | null;
   readonly onBackToTierList: () => void;
 }
 
@@ -24,6 +34,7 @@ export function HeroDetailTab({
   onHeroChange,
   overallRow,
   heroMapResult,
+  heroTalentResult,
   onBackToTierList,
 }: HeroDetailTabProps) {
   const heroInfo = hero ? HERO_CATALOG[hero] : null;
@@ -34,7 +45,7 @@ export function HeroDetailTab({
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold">영웅 상세 조건</h3>
-            <p className="mt-1 text-sm text-slate-400">영웅을 선택해 맵별 순위 등 세부 통계를 확인합니다.</p>
+            <p className="mt-1 text-sm text-slate-400">영웅을 선택해 맵별 순위와 특성 빌드 통계를 확인합니다.</p>
           </div>
           <button
             type="button"
@@ -46,7 +57,7 @@ export function HeroDetailTab({
         </div>
         <div className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
           <FilterSelect
-            label="플레이어 리그"
+            label="모드 · 리그"
             value={audience}
             onChange={(value) => onAudienceChange(value as HeroMetaAudience)}
             choices={AUDIENCES}
@@ -124,9 +135,10 @@ export function HeroDetailTab({
             )}
           </section>
 
-          {/* 영웅별 세부 통계 섹션 영역: 추후 특성, 상성, 시너지 등 통계를 이곳에 추가 */}
+          {/* 영웅별 세부 통계 섹션 영역: 맵별 순위 다음 세 번째로 특성 빌드 순위 배치 */}
           <div className="space-y-8">
             <HeroMapRankingSection result={heroMapResult} />
+            <HeroTalentBuildsSection result={heroTalentResult} />
           </div>
         </>
       )}

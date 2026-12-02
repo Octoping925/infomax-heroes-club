@@ -361,3 +361,37 @@ model HeroMetaSnapshot {
 
   @@map("hero_meta_snapshots")
 }
+
+/// Heroes Profile 메타 구간별 특성 빌드 수집 상태
+model HeroTalentBuildSnapshot {
+  key          String    @id
+  patch        String?
+  fetchedAt    DateTime?
+  jobPath      String?
+  pendingPatch String?
+  nextPollAt   DateTime?
+  leaseUntil   DateTime?
+  lastRunDate  String?
+  lastError    String?
+  updatedAt    DateTime  @updatedAt
+
+  builds HeroTalentBuildHero[]
+
+  @@map("hero_talent_build_snapshots")
+}
+
+/// 메타 구간·영웅별 특성 빌드 목록
+model HeroTalentBuildHero {
+  audience  String
+  hero      Hero
+  patch     String
+  builds    Json
+  fetchedAt DateTime
+  updatedAt DateTime @updatedAt
+
+  snapshot HeroTalentBuildSnapshot @relation(fields: [audience], references: [key], onDelete: Cascade)
+
+  @@id([audience, hero])
+  @@index([hero])
+  @@map("hero_talent_build_heroes")
+}

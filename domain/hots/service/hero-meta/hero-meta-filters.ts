@@ -3,12 +3,25 @@ export interface FilterOptions {
   readonly maps: ReadonlyArray<string>;
 }
 
-export type HeroMetaAudience = "all" | "platinum_plus";
+export type HeroMetaAudience = "all" | "platinum_plus" | "quick_match";
 
 export function parseHeroMetaAudience(value: string | null): HeroMetaAudience | null {
   if (value === null || value === "all") return "all";
-  if (value === "platinum_plus") return value;
+  if (value === "platinum_plus" || value === "quick_match") return value;
   return null;
+}
+
+export function heroMetaQueryForAudience(audience: HeroMetaAudience): {
+  readonly mode: "sl" | "qm";
+  readonly leagueTier: string | null;
+} {
+  if (audience === "platinum_plus") {
+    return { mode: "sl", leagueTier: "4,5,6" };
+  }
+  if (audience === "quick_match") {
+    return { mode: "qm", leagueTier: null };
+  }
+  return { mode: "sl", leagueTier: null };
 }
 
 export interface HeroMetaFilters {

@@ -2,6 +2,7 @@ import { HERO_CATALOG } from "@/domain/hots/constants";
 import type { GameMap, Hero } from "@/domain/hots/models";
 import type { HeroMetaAudience } from "@/domain/hots/service/hero-meta/hero-meta-filters";
 import type { HeroMetaGrade, HeroMetaRow } from "@/domain/hots/service/hero-meta/hero-meta-tier";
+import type { HeroTalentBuildRow } from "@/domain/hots/service/hero-meta/hero-talent-builds";
 import { OpTier, Tier1, Tier2, Tier3, Tier4, Tier5 } from "@/components/tier";
 
 export interface PageResult<Row extends HeroMetaRow = HeroMetaRow> {
@@ -15,9 +16,19 @@ export interface PageResult<Row extends HeroMetaRow = HeroMetaRow> {
   readonly error?: string;
 }
 
+export interface TalentBuildsPageResult {
+  readonly status: "ready" | "pending" | "error";
+  readonly builds: HeroTalentBuildRow[];
+  readonly updatedAt: string | null;
+  readonly patch: string | null;
+  readonly stale?: boolean;
+  readonly error?: string;
+}
+
 export const AUDIENCES = [
-  { value: "all", label: "전체" },
-  { value: "platinum_plus", label: "상위 티어 (플래티넘 이상)" },
+  { value: "all", label: "폭풍 리그 · 전체" },
+  { value: "platinum_plus", label: "폭풍 리그 · 플래티넘 이상" },
+  { value: "quick_match", label: "빠른 대전" },
 ] as const satisfies ReadonlyArray<{ value: HeroMetaAudience; label: string }>;
 
 export const HERO_CHOICES = (Object.keys(HERO_CATALOG) as Hero[])
@@ -78,6 +89,16 @@ export function parsePageResult<Row extends HeroMetaRow = HeroMetaRow>(status: n
 
   if (!Array.isArray(value.rows)) throw new Error("티어 정보 형식이 올바르지 않습니다.");
   return value as unknown as PageResult<Row>;
+}
+
+export function parseTalentBuildsResult(status: number, body: unknown): TalentBuildsPageResult {
+  const value = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+  if (status >= 400) {
+    throw new Error(typeof value.error === "string" ? value.error : "특성 빌드 정보를 불러오지 못했습니다.");
+  }
+
+  if (!Array.isArray(value.builds)) throw new Error("특성 빌드 정보 형식이 올바르지 않습니다.");
+  return value as unknown as TalentBuildsPageResult;
 }
 
 export function SnapshotMeta({

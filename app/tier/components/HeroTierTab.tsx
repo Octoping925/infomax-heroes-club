@@ -50,12 +50,12 @@ export function HeroTierTab({
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold">통계 조건</h3>
-            <p className="mt-1 text-sm text-slate-400">하루 한 번 저장한 폭풍 리그 통계를 표시합니다.</p>
+            <p className="mt-1 text-sm text-slate-400">하루 한 번 저장한 폭풍 리그·빠른 대전 통계를 표시합니다.</p>
           </div>
         </div>
         <div className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
           <FilterSelect
-            label="플레이어 리그"
+            label="모드 · 리그"
             value={audience}
             onChange={(value) => onAudienceChange(value as HeroMetaAudience)}
             choices={AUDIENCES}

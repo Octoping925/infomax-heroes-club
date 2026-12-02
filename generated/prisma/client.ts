@@ -94,3 +94,13 @@ export type GameTeamMemberTalent = Prisma.GameTeamMemberTalentModel
  * Heroes Profile audience별 현재 스냅샷과 일일 수집 작업 상태
  */
 export type HeroMetaSnapshot = Prisma.HeroMetaSnapshotModel
+/**
+ * Model HeroTalentBuildSnapshot
+ * Heroes Profile 메타 구간별 특성 빌드 수집 상태
+ */
+export type HeroTalentBuildSnapshot = Prisma.HeroTalentBuildSnapshotModel
+/**
+ * Model HeroTalentBuildHero
+ * 메타 구간·영웅별 특성 빌드 목록
+ */
+export type HeroTalentBuildHero = Prisma.HeroTalentBuildHeroModel

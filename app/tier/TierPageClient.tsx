@@ -9,7 +9,12 @@ import { selectHoneyPicks } from "./select-honey-picks";
 import { selectVisibleRows, type VisibleRowsSelection } from "./select-visible-rows";
 import { HeroDetailTab } from "./components/HeroDetailTab";
 import { HeroTierTab } from "./components/HeroTierTab";
-import { parsePageResult, type PageResult } from "./components/tier-shared";
+import {
+  parsePageResult,
+  parseTalentBuildsResult,
+  type PageResult,
+  type TalentBuildsPageResult,
+} from "./components/tier-shared";
 import { type TierTab, useTierTabState } from "./tier-hash";
 
 export { parsePageResult };
@@ -36,6 +41,7 @@ export function TierPageClient({ initialTab = "tier", initialHero = "" }: TierPa
   const [selection, setSelection] = useState<VisibleRowsSelection>({ role: "ALL", search: "", sort: "tier" });
   const [tierCache, setTierCache] = useState<Record<string, PageResult>>({});
   const [heroMapCache, setHeroMapCache] = useState<Record<string, PageResult<HeroMapRow>>>({});
+  const [heroTalentCache, setHeroTalentCache] = useState<Record<string, TalentBuildsPageResult>>({});
   const [availableMapsByAudience, setAvailableMapsByAudience] = useState<
     Partial<Record<HeroMetaAudience, ReadonlyArray<{ readonly id: GameMap; readonly name: string }>>>
   >({});
@@ -117,6 +123,42 @@ export function TierPageClient({ initialTab = "tier", initialHero = "" }: TierPa
     void loadHeroMaps();
     return () => controller.abort();
   }, [activeTab, audience, selectedHero, heroMapKey, hasValidHeroMapResult]);
+
+  const currentHeroTalentResult = heroMapKey ? (heroTalentCache[heroMapKey] ?? null) : null;
+  const hasValidHeroTalentResult = currentHeroTalentResult !== null && currentHeroTalentResult.status !== "error";
+
+  useEffect(() => {
+    if (activeTab !== "hero" || !selectedHero || !heroMapKey || hasValidHeroTalentResult) return;
+    const controller = new AbortController();
+
+    async function loadHeroTalents() {
+      try {
+        const response = await fetch(
+          `/api/tier/heroes/talents?audience=${audience}&hero=${encodeURIComponent(selectedHero)}`,
+          { signal: controller.signal },
+        );
+        const next = parseTalentBuildsResult(response.status, await response.json());
+        if (!controller.signal.aborted) {
+          setHeroTalentCache((prev) => ({ ...prev, [heroMapKey!]: next }));
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setHeroTalentCache((prev) => ({
+            ...prev,
+            [heroMapKey!]: {
+              status: "error",
+              builds: [],
+              updatedAt: null,
+              patch: null,
+              error: error instanceof Error ? error.message : "특성 빌드 정보를 불러오지 못했습니다.",
+            },
+          }));
+        }
+      }
+    }
+    void loadHeroTalents();
+    return () => controller.abort();
+  }, [activeTab, audience, selectedHero, heroMapKey, hasValidHeroTalentResult]);
 
   const availableMaps = availableMapsByAudience[audience] ?? currentTierResult?.maps ?? [];
   const rows = useMemo(
@@ -217,6 +259,7 @@ export function TierPageClient({ initialTab = "tier", initialHero = "" }: TierPa
           onHeroChange={(nextHero) => selectHero(nextHero)}
           overallRow={overallHeroRow}
           heroMapResult={currentHeroMapResult}
+          heroTalentResult={currentHeroTalentResult}
           onBackToTierList={() => setActiveTab("tier")}
         />
       )}

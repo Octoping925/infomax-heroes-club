@@ -394,7 +394,9 @@ export const ModelName = {
   GameTeamBan: 'GameTeamBan',
   GameTeamMember: 'GameTeamMember',
   GameTeamMemberTalent: 'GameTeamMemberTalent',
-  HeroMetaSnapshot: 'HeroMetaSnapshot'
+  HeroMetaSnapshot: 'HeroMetaSnapshot',
+  HeroTalentBuildSnapshot: 'HeroTalentBuildSnapshot',
+  HeroTalentBuildHero: 'HeroTalentBuildHero'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -410,7 +412,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "player" | "match" | "matchHighlight" | "matchTeam" | "matchTeamMember" | "game" | "gameTeam" | "gameTeamBan" | "gameTeamMember" | "gameTeamMemberTalent" | "heroMetaSnapshot"
+    modelProps: "player" | "match" | "matchHighlight" | "matchTeam" | "matchTeamMember" | "game" | "gameTeam" | "gameTeamBan" | "gameTeamMember" | "gameTeamMemberTalent" | "heroMetaSnapshot" | "heroTalentBuildSnapshot" | "heroTalentBuildHero"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1228,6 +1230,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HeroTalentBuildSnapshot: {
+      payload: Prisma.$HeroTalentBuildSnapshotPayload<ExtArgs>
+      fields: Prisma.HeroTalentBuildSnapshotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HeroTalentBuildSnapshotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildSnapshotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HeroTalentBuildSnapshotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildSnapshotPayload>
+        }
+        findFirst: {
+          args: Prisma.HeroTalentBuildSnapshotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildSnapshotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HeroTalentBuildSnapshotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildSnapshotPayload>
+        }
+        findMany: {
+          args: Prisma.HeroTalentBuildSnapshotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildSnapshotPayload>[]
+        }
+        create: {
+          args: Prisma.HeroTalentBuildSnapshotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildSnapshotPayload>
+        }
+        createMany: {
+          args: Prisma.HeroTalentBuildSnapshotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HeroTalentBuildSnapshotCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildSnapshotPayload>[]
+        }
+        delete: {
+          args: Prisma.HeroTalentBuildSnapshotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildSnapshotPayload>
+        }
+        update: {
+          args: Prisma.HeroTalentBuildSnapshotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildSnapshotPayload>
+        }
+        deleteMany: {
+          args: Prisma.HeroTalentBuildSnapshotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HeroTalentBuildSnapshotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HeroTalentBuildSnapshotUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildSnapshotPayload>[]
+        }
+        upsert: {
+          args: Prisma.HeroTalentBuildSnapshotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildSnapshotPayload>
+        }
+        aggregate: {
+          args: Prisma.HeroTalentBuildSnapshotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHeroTalentBuildSnapshot>
+        }
+        groupBy: {
+          args: Prisma.HeroTalentBuildSnapshotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HeroTalentBuildSnapshotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HeroTalentBuildSnapshotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HeroTalentBuildSnapshotCountAggregateOutputType> | number
+        }
+      }
+    }
+    HeroTalentBuildHero: {
+      payload: Prisma.$HeroTalentBuildHeroPayload<ExtArgs>
+      fields: Prisma.HeroTalentBuildHeroFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HeroTalentBuildHeroFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildHeroPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HeroTalentBuildHeroFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildHeroPayload>
+        }
+        findFirst: {
+          args: Prisma.HeroTalentBuildHeroFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildHeroPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HeroTalentBuildHeroFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildHeroPayload>
+        }
+        findMany: {
+          args: Prisma.HeroTalentBuildHeroFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildHeroPayload>[]
+        }
+        create: {
+          args: Prisma.HeroTalentBuildHeroCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildHeroPayload>
+        }
+        createMany: {
+          args: Prisma.HeroTalentBuildHeroCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HeroTalentBuildHeroCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildHeroPayload>[]
+        }
+        delete: {
+          args: Prisma.HeroTalentBuildHeroDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildHeroPayload>
+        }
+        update: {
+          args: Prisma.HeroTalentBuildHeroUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildHeroPayload>
+        }
+        deleteMany: {
+          args: Prisma.HeroTalentBuildHeroDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HeroTalentBuildHeroUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HeroTalentBuildHeroUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildHeroPayload>[]
+        }
+        upsert: {
+          args: Prisma.HeroTalentBuildHeroUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HeroTalentBuildHeroPayload>
+        }
+        aggregate: {
+          args: Prisma.HeroTalentBuildHeroAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHeroTalentBuildHero>
+        }
+        groupBy: {
+          args: Prisma.HeroTalentBuildHeroGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HeroTalentBuildHeroGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HeroTalentBuildHeroCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HeroTalentBuildHeroCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1422,6 +1572,34 @@ export const HeroMetaSnapshotScalarFieldEnum = {
 export type HeroMetaSnapshotScalarFieldEnum = (typeof HeroMetaSnapshotScalarFieldEnum)[keyof typeof HeroMetaSnapshotScalarFieldEnum]
 
 
+export const HeroTalentBuildSnapshotScalarFieldEnum = {
+  key: 'key',
+  patch: 'patch',
+  fetchedAt: 'fetchedAt',
+  jobPath: 'jobPath',
+  pendingPatch: 'pendingPatch',
+  nextPollAt: 'nextPollAt',
+  leaseUntil: 'leaseUntil',
+  lastRunDate: 'lastRunDate',
+  lastError: 'lastError',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HeroTalentBuildSnapshotScalarFieldEnum = (typeof HeroTalentBuildSnapshotScalarFieldEnum)[keyof typeof HeroTalentBuildSnapshotScalarFieldEnum]
+
+
+export const HeroTalentBuildHeroScalarFieldEnum = {
+  audience: 'audience',
+  hero: 'hero',
+  patch: 'patch',
+  builds: 'builds',
+  fetchedAt: 'fetchedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HeroTalentBuildHeroScalarFieldEnum = (typeof HeroTalentBuildHeroScalarFieldEnum)[keyof typeof HeroTalentBuildHeroScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1436,6 +1614,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1714,6 +1899,8 @@ export type GlobalOmitConfig = {
   gameTeamMember?: Prisma.GameTeamMemberOmit
   gameTeamMemberTalent?: Prisma.GameTeamMemberTalentOmit
   heroMetaSnapshot?: Prisma.HeroMetaSnapshotOmit
+  heroTalentBuildSnapshot?: Prisma.HeroTalentBuildSnapshotOmit
+  heroTalentBuildHero?: Prisma.HeroTalentBuildHeroOmit
 }
 
 /* Types for Logging */

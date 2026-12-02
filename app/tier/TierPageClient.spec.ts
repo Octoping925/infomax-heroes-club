@@ -13,7 +13,10 @@ describe("TierPageClient", () => {
     expect(html).toContain("영웅 티어");
     expect(html).toContain("영웅 상세");
     expect(html).toContain("영웅 티어리스트");
-    expect(html).toContain("플레이어 리그");
+    expect(html).toContain("모드 · 리그");
+    expect(html).toContain("폭풍 리그 · 전체");
+    expect(html).toContain("폭풍 리그 · 플래티넘 이상");
+    expect(html).toContain("빠른 대전");
     expect(html).toContain('<option value="ALL" selected="">전체 맵</option>');
     expect(html).toContain("맵");
     expect(html).toContain("티어별 점수");
@@ -29,11 +32,13 @@ describe("TierPageClient", () => {
     expect(html).not.toContain('id="tier-panel-list"');
   });
 
-  it("renders the selected hero badge, summary header, and map ranking section on the hero detail tab", () => {
+  it("renders the selected hero badge, summary header, map ranking, and talent builds section in order", () => {
     const html = renderToStaticMarkup(createElement(TierPageClient, { initialTab: "hero", initialHero: "Abathur" }));
     expect(html).toContain('id="tier-panel-hero"');
     expect(html).toContain("아바투르");
     expect(html).toContain("맵별 순위");
+    expect(html).toContain("특성 빌드 순위");
+    expect(html.indexOf("맵별 순위")).toBeLessThan(html.indexOf("특성 빌드 순위"));
     expect(html).toContain("서브딜러");
     expect(html).toContain("← 영웅 티어 보기");
   });

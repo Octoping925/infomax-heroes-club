@@ -1,7 +1,8 @@
-import type {
-  FilterOptions,
-  HeroMetaAudience,
-  HeroMetaFilters,
+import {
+  heroMetaQueryForAudience,
+  type FilterOptions,
+  type HeroMetaAudience,
+  type HeroMetaFilters,
 } from "@/domain/hots/service/hero-meta/hero-meta-filters";
 import type { HeroMetaSource, HeroMetaSourceResult } from "@/domain/hots/service/hero-meta/hero-meta-loader";
 import { uniq } from "es-toolkit";
@@ -138,6 +139,9 @@ export function heroesProfileSource(
   beforeRequest: () => Promise<void> = async () => {},
 ): HeroMetaSource & {
   fetchGroupedMapStats(filters: HeroMetaFilters): Promise<HeroMetaSourceResult>;
+  fetchAllTalentBuilds(
+    filters: HeroMetaFilters & { readonly talentBuildType?: string; readonly totalBuilds?: number },
+  ): Promise<HeroMetaSourceResult>;
 } {
   async function request(path: string): Promise<HeroMetaSourceResult> {
     await beforeRequest();
@@ -183,6 +187,20 @@ export function heroesProfileSource(
 
       return request(`/heroes/stats?${params.toString()}`);
     },
+    fetchAllTalentBuilds: async (filters) => {
+      const params = new URLSearchParams({
+        timeframe_type: "major_grouped",
+        timeframe: filters.patch,
+        game_type: filters.mode,
+        talentbuildtype: filters.talentBuildType ?? "Popular",
+        total_builds: String(filters.totalBuilds ?? 5),
+      });
+
+      if (filters.region !== "ALL") params.set("region", filters.region);
+      if (filters.leagueTier) params.set("league_tier", filters.leagueTier);
+
+      return request(`/heroes/talents/builds/all?${params.toString()}`);
+    },
     pollJob: async (path: string) => {
       if (!/^\/jobs\/[a-zA-Z0-9-]+$/.test(path)) throw new Error("Heroes Profile 작업 주소가 올바르지 않습니다.");
       return request(path);
@@ -197,6 +215,7 @@ export function heroesProfileDailySource(
   getLatestMajorSubPatch(): Promise<string>;
   fetchStats(patch: string, audience: HeroMetaAudience): Promise<HeroMetaSourceResult>;
   fetchMapStats(patch: string, audience: HeroMetaAudience): Promise<HeroMetaSourceResult>;
+  fetchTalentBuilds(patch: string, audience: HeroMetaAudience): Promise<HeroMetaSourceResult>;
   pollJob(path: string): Promise<HeroMetaSourceResult>;
 } {
   let nextRequestAt = 0;
@@ -212,22 +231,38 @@ export function heroesProfileDailySource(
 
   return {
     getLatestMajorSubPatch: () => getLatestMajorSubPatch(apiKey, fetcher, beforeRequest),
-    fetchStats: (patch, audience) =>
-      source.fetchStats({
-        mode: "sl",
+    fetchStats: (patch, audience) => {
+      const { mode, leagueTier } = heroMetaQueryForAudience(audience);
+      return source.fetchStats({
+        mode,
         region: "ALL",
         patch,
         map: null,
-        leagueTier: audience === "platinum_plus" ? "4,5,6" : null,
-      }),
-    fetchMapStats: (patch, audience) =>
-      source.fetchGroupedMapStats({
-        mode: "sl",
+        leagueTier,
+      });
+    },
+    fetchMapStats: (patch, audience) => {
+      const { mode, leagueTier } = heroMetaQueryForAudience(audience);
+      return source.fetchGroupedMapStats({
+        mode,
         region: "ALL",
         patch,
         map: null,
-        leagueTier: audience === "platinum_plus" ? "4,5,6" : null,
-      }),
+        leagueTier,
+      });
+    },
+    fetchTalentBuilds: (patch, audience) => {
+      const { mode, leagueTier } = heroMetaQueryForAudience(audience);
+      return source.fetchAllTalentBuilds({
+        mode,
+        region: "ALL",
+        patch,
+        map: null,
+        leagueTier,
+        talentBuildType: "Popular",
+        totalBuilds: 5,
+      });
+    },
     pollJob: (path) => source.pollJob(path),
   };
 }

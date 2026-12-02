@@ -61,7 +61,9 @@ export const ModelName = {
   GameTeamBan: 'GameTeamBan',
   GameTeamMember: 'GameTeamMember',
   GameTeamMemberTalent: 'GameTeamMemberTalent',
-  HeroMetaSnapshot: 'HeroMetaSnapshot'
+  HeroMetaSnapshot: 'HeroMetaSnapshot',
+  HeroTalentBuildSnapshot: 'HeroTalentBuildSnapshot',
+  HeroTalentBuildHero: 'HeroTalentBuildHero'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -235,6 +237,34 @@ export const HeroMetaSnapshotScalarFieldEnum = {
 export type HeroMetaSnapshotScalarFieldEnum = (typeof HeroMetaSnapshotScalarFieldEnum)[keyof typeof HeroMetaSnapshotScalarFieldEnum]
 
 
+export const HeroTalentBuildSnapshotScalarFieldEnum = {
+  key: 'key',
+  patch: 'patch',
+  fetchedAt: 'fetchedAt',
+  jobPath: 'jobPath',
+  pendingPatch: 'pendingPatch',
+  nextPollAt: 'nextPollAt',
+  leaseUntil: 'leaseUntil',
+  lastRunDate: 'lastRunDate',
+  lastError: 'lastError',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HeroTalentBuildSnapshotScalarFieldEnum = (typeof HeroTalentBuildSnapshotScalarFieldEnum)[keyof typeof HeroTalentBuildSnapshotScalarFieldEnum]
+
+
+export const HeroTalentBuildHeroScalarFieldEnum = {
+  audience: 'audience',
+  hero: 'hero',
+  patch: 'patch',
+  builds: 'builds',
+  fetchedAt: 'fetchedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HeroTalentBuildHeroScalarFieldEnum = (typeof HeroTalentBuildHeroScalarFieldEnum)[keyof typeof HeroTalentBuildHeroScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -249,6 +279,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: 'JsonNull'
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

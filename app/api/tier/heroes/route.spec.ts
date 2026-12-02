@@ -84,4 +84,13 @@ describe("GET /api/tier/heroes", () => {
     expect(response.status).toBe(400);
     expect(getSnapshot).not.toHaveBeenCalled();
   });
+
+  it("accepts quick_match audience", async () => {
+    const response = await GET(new NextRequest("http://localhost/api/tier/heroes?audience=quick_match"));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.audience).toBe("quick_match");
+    expect(getSnapshot).toHaveBeenCalledWith("quick_match");
+  });
 });

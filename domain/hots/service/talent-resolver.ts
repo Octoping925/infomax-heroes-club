@@ -70,6 +70,46 @@ export function resolveTalentKey(hero: Hero, rawCode: string): string | null {
   return candidates[0]?.fileName ?? null;
 }
 
+export function resolveTalentImagePath(
+  hero: Hero,
+  candidates: ReadonlyArray<string | null | undefined>,
+): string | null {
+  const folder = HERO_CATALOG[hero].icyVeinKey;
+  const fileNames = getTalentFileNames(folder);
+  if (fileNames.length === 0) {
+    return null;
+  }
+
+  const fileNameByNormalized = new Map<string, string>();
+  for (const fileName of fileNames) {
+    const normalized = normalizeTalentToken(fileName);
+    if (normalized && !fileNameByNormalized.has(normalized)) {
+      fileNameByNormalized.set(normalized, fileName);
+    }
+  }
+
+  for (const rawCandidate of candidates) {
+    if (!rawCandidate) continue;
+    const stripped = rawCandidate.replace(/\.png$/i, "");
+    const normalized = normalizeTalentToken(stripped);
+    if (!normalized) continue;
+    const exact = fileNameByNormalized.get(normalized);
+    if (exact) {
+      return `/talents/${folder}/${exact}.png`;
+    }
+  }
+
+  for (const rawCandidate of candidates) {
+    if (!rawCandidate) continue;
+    const key = resolveTalentKey(hero, rawCandidate.replace(/\.png$/i, ""));
+    if (key) {
+      return buildTalentImagePath(folder, key);
+    }
+  }
+
+  return null;
+}
+
 function getTalentFileNames(heroFolder: string): ReadonlyArray<string> {
   const cached = talentFileNameCache.get(heroFolder);
   if (cached) {
