@@ -2,18 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { HeroTierTable } from "@/components/HeroTierTable";
-import type { HeroRole } from "@/domain/hots/models";
+import type { Hero, HeroRole } from "@/domain/hots/models";
+import { HERO_CATALOG, MAP_CATALOG } from "@/domain/hots/constants";
 import type { HeroMetaAudience } from "@/domain/hots/service/hero-meta/hero-meta-filters";
 import type { HeroMetaGrade, HeroMetaRow } from "@/domain/hots/service/hero-meta/hero-meta-tier";
 import type { GameMap } from "@/domain/hots/models/map";
 import { selectVisibleRows, type VisibleRowsSelection } from "./select-visible-rows";
 import { selectHoneyPicks } from "./select-honey-picks";
+import type { HeroMapRow } from "./rank-hero-maps";
 import { Tier1, Tier2, Tier3, Tier4, Tier5, OpTier } from "@/components/tier";
 import { Loading } from "@/components/Loading";
 
-interface PageResult {
+interface PageResult<Row extends HeroMetaRow = HeroMetaRow> {
   readonly status: "ready" | "pending" | "error";
-  readonly rows: HeroMetaRow[];
+  readonly rows: Row[];
   readonly updatedAt: string | null;
   readonly patch: string | null;
   readonly stale?: boolean;
@@ -82,14 +84,153 @@ function formatRate(value: number | null): string {
   return `${rounded.toFixed(1)}%`;
 }
 
-export function parsePageResult(status: number, body: unknown): PageResult {
+export function parsePageResult<Row extends HeroMetaRow = HeroMetaRow>(status: number, body: unknown): PageResult<Row> {
   const value = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
   if (status >= 400) {
     throw new Error(typeof value.error === "string" ? value.error : "티어 정보를 불러오지 못했습니다.");
   }
 
   if (!Array.isArray(value.rows)) throw new Error("티어 정보 형식이 올바르지 않습니다.");
-  return value as unknown as PageResult;
+  return value as unknown as PageResult<Row>;
+}
+
+const HERO_CHOICES = (Object.keys(HERO_CATALOG) as Hero[])
+  .map((hero) => ({ value: hero, label: HERO_CATALOG[hero].nameKo }))
+  .sort((a, b) => a.label.localeCompare(b.label, "ko"));
+
+const HERO_MAP_RANKING_ID = "hero-map-ranking";
+
+function HeroMapRanking({
+  audience,
+  hero,
+  onHeroChange,
+}: {
+  readonly audience: HeroMetaAudience;
+  readonly hero: Hero | "";
+  readonly onHeroChange: (hero: Hero | "") => void;
+}) {
+  const [result, setResult] = useState<{ readonly key: string; readonly value: PageResult<HeroMapRow> } | null>(null);
+  const key = `${audience}:${hero}`;
+
+  useEffect(() => {
+    if (!hero) return;
+    const controller = new AbortController();
+    const requestKey = `${audience}:${hero}`;
+
+    async function load() {
+      try {
+        const response = await fetch(`/api/tier/heroes?audience=${audience}&hero=${encodeURIComponent(hero)}`, {
+          signal: controller.signal,
+        });
+        const value = parsePageResult<HeroMapRow>(response.status, await response.json());
+        if (!controller.signal.aborted) setResult({ key: requestKey, value });
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setResult({
+            key: requestKey,
+            value: {
+              status: "error",
+              rows: [],
+              updatedAt: null,
+              patch: null,
+              error: error instanceof Error ? error.message : "맵 순위를 불러오지 못했습니다.",
+            },
+          });
+        }
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [audience, hero]);
+
+  const current = result?.key === key ? result.value : null;
+
+  return (
+    <section className="space-y-4 border-t border-white/10 pt-8" aria-label="영웅별 맵 순위">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h3 id={HERO_MAP_RANKING_ID} tabIndex={-1} className="scroll-mt-24 text-xl font-bold outline-none">
+            영웅별 맵 순위
+          </h3>
+          <p className="mt-1 text-sm text-slate-400">각 맵에서 같은 역할 영웅들과 비교한 티어 순으로 맵을 나열합니다.</p>
+        </div>
+        <div className="w-full sm:w-56">
+          <FilterSelect
+            label="영웅"
+            value={hero}
+            onChange={(value) => onHeroChange(value as Hero | "")}
+            choices={[{ value: "", label: "영웅 선택" }, ...HERO_CHOICES]}
+          />
+        </div>
+      </div>
+
+      {!hero && <p className="text-sm text-slate-400">영웅을 고르면 맵별 티어를 보여줍니다.</p>}
+      {hero && current === null && <Loading />}
+      {current?.updatedAt && (
+        <p className="text-xs text-slate-400">
+          패치 {current.patch} · 마지막 갱신{" "}
+          {new Date(current.updatedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })} KST{" "}
+          {current.stale && "· 이전 저장 결과"}
+        </p>
+      )}
+      {current?.status === "pending" && (
+        <output className="block rounded-lg border border-cyan-400/30 bg-cyan-400/10 p-6 text-center text-cyan-100">
+          맵별 데이터 준비 중입니다. 하루 한 번 통계를 수집합니다.
+        </output>
+      )}
+      {current?.status === "error" && (
+        <output className="block rounded-lg border border-rose-400/30 bg-rose-400/10 p-6 text-center text-rose-100">
+          {current.error ?? "맵 순위를 불러오지 못했습니다."}
+        </output>
+      )}
+      {current?.status === "ready" && current.rows.length === 0 && (
+        <p className="rounded-lg border border-white/15 bg-white/5 p-6 text-center text-slate-300">
+          이 영웅의 맵별 기록이 없습니다.
+        </p>
+      )}
+      {current?.status === "ready" && current.rows.length > 0 && (
+        <div className="rounded-[14px] border border-white/10 bg-white/3 px-2 py-3 sm:px-4">
+          <table className="w-full text-sm lg:text-base">
+            <thead className="text-xs text-gray-400 lg:text-sm">
+              <tr>
+                <th className="w-8 px-1 py-2 text-right font-medium sm:px-2">#</th>
+                <th className="w-12 px-1 py-2 text-center font-medium">티어</th>
+                <th className="px-1 py-2 text-left font-medium sm:px-2">맵</th>
+                <th className="px-1 py-2 text-right font-medium sm:px-2">승률</th>
+                <th className="px-1 py-2 text-right font-medium sm:px-2">픽률</th>
+                <th className="px-1 py-2 text-right font-medium sm:px-2">밴률</th>
+                <th className="px-1 py-2 text-right font-medium max-sm:hidden sm:px-2">티어 점수</th>
+              </tr>
+            </thead>
+            <tbody className="tabular-nums">
+              {current.rows.map((row, index) => (
+                <tr key={row.map} className="border-t border-white/6">
+                  <td className="px-1 py-2 text-right text-gray-400 sm:px-2">{index + 1}</td>
+                  <td className="px-1 py-2">
+                    <div className="flex justify-center whitespace-nowrap text-xs text-gray-400">
+                      <TierBadge tier={row.tier} games={row.games} />
+                    </div>
+                  </td>
+                  <td className="px-1 py-2 font-semibold text-white sm:px-2">{MAP_CATALOG[row.map].nameKo}</td>
+                  <td className="whitespace-nowrap px-1 py-2 text-right sm:px-2">
+                    <div className={`font-semibold ${row.winRate >= 50 ? "text-emerald-200" : "text-rose-200"}`}>
+                      {formatRate(row.winRate)}
+                    </div>
+                    <div className="text-xs text-gray-400 lg:text-sm">{row.games.toLocaleString("ko-KR")}경기</div>
+                  </td>
+                  <td className="px-1 py-2 text-right text-gray-200 sm:px-2">{formatRate(row.pickRate)}</td>
+                  <td className="px-1 py-2 text-right text-gray-200 sm:px-2">{formatRate(row.banRate)}</td>
+                  <td className="px-1 py-2 text-right text-gray-200 max-sm:hidden sm:px-2">
+                    {row.tierScore?.toFixed(1) ?? "-"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
 }
 
 export function TierPageClient() {
@@ -98,6 +239,7 @@ export function TierPageClient() {
   const [selection, setSelection] = useState<VisibleRowsSelection>({ role: "ALL", search: "", sort: "tier" });
   const [result, setResult] = useState<PageResult | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
+  const [mapRankingHero, setMapRankingHero] = useState<Hero | "">("");
   const [availableMaps, setAvailableMaps] = useState<ReadonlyArray<{ readonly id: GameMap; readonly name: string }>>(
     [],
   );
@@ -138,6 +280,14 @@ export function TierPageClient() {
   const rows = useMemo(() => selectVisibleRows(currentResult?.rows ?? [], selection), [currentResult, selection]);
   const honeyPicks = useMemo(() => selectHoneyPicks(currentResult?.rows ?? []), [currentResult]);
 
+  function showMapRanking(hero: Hero) {
+    setMapRankingHero(hero);
+    const heading = document.getElementById(HERO_MAP_RANKING_ID);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    heading?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    heading?.focus({ preventScroll: true });
+  }
+
   return (
     <>
       <section className="rounded-xl border border-white/15 bg-white/5 p-4 md:p-6" aria-label="통계 조건">
@@ -175,7 +325,7 @@ export function TierPageClient() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h3 className="text-xl font-bold">영웅 티어리스트</h3>
-            <p className="mt-1 text-sm text-slate-400">승률 중심 점수로 역할 안에서 비교합니다.</p>
+            <p className="mt-1 text-sm text-slate-400">승률 중심 점수로 역할 안에서 비교합니다. 영웅을 누르면 맵별 순위를 볼 수 있습니다.</p>
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-xs text-slate-400">
@@ -237,6 +387,7 @@ export function TierPageClient() {
           <>
             {rows.length > 0 ? (
               <HeroTierTable
+                onHeroClick={showMapRanking}
                 rows={rows.map((row, index) => ({
                   hero: row.hero,
                   rank: index + 1,
@@ -264,6 +415,8 @@ export function TierPageClient() {
           </p>
         )}
       </section>
+
+      <HeroMapRanking audience={audience} hero={mapRankingHero} onHeroChange={setMapRankingHero} />
     </>
   );
 }

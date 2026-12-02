@@ -8,7 +8,7 @@ export interface VisibleRowsSelection {
   readonly sort: "tier" | "win" | "pick";
 }
 
-const TIER_ORDER = {
+export const TIER_ORDER = {
   OP: 0,
   "1티어": 1,
   "2티어": 2,

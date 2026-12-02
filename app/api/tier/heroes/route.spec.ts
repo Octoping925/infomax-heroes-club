@@ -63,6 +63,22 @@ describe("GET /api/tier/heroes", () => {
     expect(body.rows).toEqual([]);
   });
 
+  it("returns the hero's per-map rows with map freshness", async () => {
+    const response = await GET(new NextRequest("http://localhost/api/tier/heroes?audience=all&hero=Jaina"));
+    const body = await response.json();
+
+    expect(body.status).toBe("ready");
+    expect(body.hero).toBe("Jaina");
+    expect(body.patch).toBe("2.54");
+    expect(body.rows).toEqual([expect.objectContaining({ map: "SkyTemple", hero: "Jaina", winRate: 55 })]);
+  });
+
+  it("rejects unknown heroes", async () => {
+    const response = await GET(new NextRequest("http://localhost/api/tier/heroes?audience=all&hero=nope"));
+    expect(response.status).toBe(400);
+    expect(getSnapshot).not.toHaveBeenCalled();
+  });
+
   it("rejects unknown maps", async () => {
     const response = await GET(new NextRequest("http://localhost/api/tier/heroes?audience=all&map=not-a-map"));
     expect(response.status).toBe(400);
