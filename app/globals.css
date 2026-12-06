@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../vendor";
+@source not "../generated";
 
 @theme inline {
   --font-sans: var(--font-pretendard), "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
