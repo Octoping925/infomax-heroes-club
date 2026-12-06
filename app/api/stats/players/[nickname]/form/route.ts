@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
 import { PlayerFormPointResponse, PlayerFormTrendResponse } from "@/app/api/stats/types";
-import { buildPlayedAtYearFilter, parseClampedInteger, parseYearParam } from "@/app/api/stats/utils/query";
+import {
+  buildPlayedAtYearFilter,
+  parseClampedInteger,
+  parseYearParam,
+  STATS_CACHE_HEADERS,
+} from "@/app/api/stats/utils/query";
 
 type RouteParams = {
   params: Promise<{ nickname: string }>;
@@ -117,11 +122,14 @@ export async function GET(
     dpm: row.dpm,
   }));
 
-  return NextResponse.json({
-    playerId: player.id,
-    playerName: player.name,
-    playerNickname: player.nickname,
-    totalGames: points.length,
-    points,
-  });
+  return NextResponse.json(
+    {
+      playerId: player.id,
+      playerName: player.name,
+      playerNickname: player.nickname,
+      totalGames: points.length,
+      points,
+    },
+    { headers: STATS_CACHE_HEADERS },
+  );
 }

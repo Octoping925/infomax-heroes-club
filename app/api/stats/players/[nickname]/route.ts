@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
 import { PlayerWinRateResponse } from "@/app/api/stats/types";
+import { STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 import { buildWinRateStatsFromResults } from "@/app/api/stats/utils/stats";
 
 type RouteParams = {
@@ -50,5 +51,5 @@ export async function GET(
     ...stats,
   };
 
-  return NextResponse.json(response);
+  return NextResponse.json(response, { headers: STATS_CACHE_HEADERS });
 }

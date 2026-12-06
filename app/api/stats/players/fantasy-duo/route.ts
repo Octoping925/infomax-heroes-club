@@ -2,12 +2,13 @@ import { calculateGameResult } from "@/domain/hots/service/match/common";
 import { NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
 import { FantasyDuoWinRateResponse } from "@/app/api/stats/types";
-import { fetchPlayerMap, PlayerMap } from "../../utils/player";
+import { fetchPlayerMap } from "../../utils/player";
 import {
   buildPlayedAtYearFilter,
   parseClampedIntegerParam,
   parseEnumParam,
   parseYearParam,
+  STATS_CACHE_HEADERS,
 } from "@/app/api/stats/utils/query";
 import { buildWinRateStatsFromCounts, calculateTotalGames, updateCountsByResult } from "@/app/api/stats/utils/stats";
 
@@ -43,9 +44,7 @@ const MAX_LIMIT = 200;
 export async function GET(req: Request): Promise<NextResponse<FantasyDuoWinRateResponse[]>> {
   const { limit, minCount, unit, year } = parseQueryParams(req.url);
 
-  const playerMap = await fetchPlayerMap();
-  const duoMap =
-    unit === "game" ? await calculateDuoStatsByGame(playerMap, year) : await calculateDuoStatsByMatch(playerMap, year);
+  const duoMap = unit === "game" ? await calculateDuoStatsByGame(year) : await calculateDuoStatsByMatch(year);
 
   const response: FantasyDuoWinRateResponse[] = Array.from(duoMap.values())
     .map((acc) => {
@@ -64,7 +63,7 @@ export async function GET(req: Request): Promise<NextResponse<FantasyDuoWinRateR
     .sort((a, b) => b.winRate - a.winRate || b.totalGames - a.totalGames)
     .slice(0, limit);
 
-  return NextResponse.json(response);
+  return NextResponse.json(response, { headers: STATS_CACHE_HEADERS });
 }
 
 type UnitType = "match" | "game";
@@ -112,30 +111,33 @@ function createAccumulator(input: {
   };
 }
 
-async function calculateDuoStatsByMatch(playerMap: PlayerMap, year?: number): Promise<Map<string, DuoAccumulator>> {
+async function calculateDuoStatsByMatch(year?: number): Promise<Map<string, DuoAccumulator>> {
   const playedAt = buildPlayedAtYearFilter(year);
-  const matchTeams = await prisma.matchTeam.findMany({
-    where: playedAt
-      ? {
-          match: {
-            playedAt,
+  const [playerMap, matchTeams] = await Promise.all([
+    fetchPlayerMap(),
+    prisma.matchTeam.findMany({
+      where: playedAt
+        ? {
+            match: {
+              playedAt,
+            },
+          }
+        : undefined,
+      select: {
+        teamNumber: true,
+        match: {
+          select: {
+            winnerTeamNumber: true,
           },
-        }
-      : undefined,
-    select: {
-      teamNumber: true,
-      match: {
-        select: {
-          winnerTeamNumber: true,
+        },
+        members: {
+          select: {
+            playerId: true,
+          },
         },
       },
-      members: {
-        select: {
-          playerId: true,
-        },
-      },
-    },
-  });
+    }),
+  ]);
 
   const duoMap = new Map<string, DuoAccumulator>();
 
@@ -183,27 +185,30 @@ async function calculateDuoStatsByMatch(playerMap: PlayerMap, year?: number): Pr
   return duoMap;
 }
 
-async function calculateDuoStatsByGame(playerMap: PlayerMap, year?: number): Promise<Map<string, DuoAccumulator>> {
+async function calculateDuoStatsByGame(year?: number): Promise<Map<string, DuoAccumulator>> {
   const playedAt = buildPlayedAtYearFilter(year);
-  const gameTeams = await prisma.gameTeam.findMany({
-    where: playedAt
-      ? {
-          game: {
-            match: {
-              playedAt,
+  const [playerMap, gameTeams] = await Promise.all([
+    fetchPlayerMap(),
+    prisma.gameTeam.findMany({
+      where: playedAt
+        ? {
+            game: {
+              match: {
+                playedAt,
+              },
             },
+          }
+        : undefined,
+      select: {
+        result: true,
+        members: {
+          select: {
+            playerId: true,
           },
-        }
-      : undefined,
-    select: {
-      result: true,
-      members: {
-        select: {
-          playerId: true,
         },
       },
-    },
-  });
+    }),
+  ]);
 
   const duoMap = new Map<string, DuoAccumulator>();
 

@@ -6,7 +6,7 @@ import { GameResult, Hero } from "@/domain/hots/models";
 import { calculateConservativeWinRateScore } from "@/app/stats/utils/conservative-win-rate";
 import { round } from "es-toolkit";
 import { updateCountsByResult } from "@/app/api/stats/utils/stats";
-import { buildPlayedAtYearFilter, parseYearParam } from "@/app/api/stats/utils/query";
+import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 
 /**
  * 영웅 티어리스트 통계 조회
@@ -16,7 +16,7 @@ export async function GET(request: Request): Promise<NextResponse<HeroTierRespon
   const year = parseYearParam(new URL(request.url).searchParams.get("year"));
   const [pickStats, banStats] = await Promise.all([fetchPickStats(year), fetchBanStats(year)]);
   const heroTiers = buildHeroTiers(pickStats, banStats);
-  return NextResponse.json(heroTiers);
+  return NextResponse.json(heroTiers, { headers: STATS_CACHE_HEADERS });
 }
 
 type PickStat = {

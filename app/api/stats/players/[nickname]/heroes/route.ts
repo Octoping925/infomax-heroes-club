@@ -8,7 +8,7 @@ import {
   updateCountsByResult,
 } from "@/app/api/stats/utils/stats";
 import { GameMap, Hero, GameResult } from "@/domain/hots/models";
-import { buildPlayedAtYearFilter, parseYearParam } from "@/app/api/stats/utils/query";
+import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 
 type RouteParams = {
   params: Promise<{ nickname: string }>;
@@ -80,7 +80,7 @@ export async function GET(
     heroStatsByMap,
   };
 
-  return NextResponse.json(response);
+  return NextResponse.json(response, { headers: STATS_CACHE_HEADERS });
 }
 
 type GameResultWithHero = {

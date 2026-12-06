@@ -12,7 +12,7 @@ import {
   updateCountsByResult,
   updateStreakByResult,
 } from "@/app/api/stats/utils/stats";
-import { buildPlayedAtYearFilter, parseYearParam } from "@/app/api/stats/utils/query";
+import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 
 type PlayerAccumulator = {
   readonly playerId: string;
@@ -26,9 +26,8 @@ type PlayerAccumulator = {
 export async function GET(request: Request): Promise<NextResponse<ReadonlyArray<PlayerOverallWinRateResponse>>> {
   const year = parseYearParam(new URL(request.url).searchParams.get("year"));
   const playedAt = buildPlayedAtYearFilter(year);
-  const playerMap = await fetchPlayerMap();
-
-  const [matchMemberships, gameMemberships] = await Promise.all([
+  const [playerMap, matchMemberships, gameMemberships] = await Promise.all([
+    fetchPlayerMap(),
     prisma.matchTeamMember.findMany({
       where: playedAt
         ? {
@@ -133,5 +132,5 @@ export async function GET(request: Request): Promise<NextResponse<ReadonlyArray<
     .filter((entry) => entry.matchStats.totalGames > 0 || entry.gameStats.totalGames > 0)
     .toArray();
 
-  return NextResponse.json(response);
+  return NextResponse.json(response, { headers: STATS_CACHE_HEADERS });
 }

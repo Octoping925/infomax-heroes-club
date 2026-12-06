@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
 import { isValidHero } from "@/domain/hots/service/hero-service";
 import { HeroWinRateResponse } from "@/app/api/stats/types";
+import { STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 import { buildWinRateStatsFromResults } from "@/app/api/stats/utils/stats";
 
 type RouteParams = {
@@ -35,5 +36,5 @@ export async function GET(
 
   const stats = buildWinRateStatsFromResults(gameResults.map((r) => r.gameTeam.result));
 
-  return NextResponse.json({ hero, ...stats });
+  return NextResponse.json({ hero, ...stats }, { headers: STATS_CACHE_HEADERS });
 }

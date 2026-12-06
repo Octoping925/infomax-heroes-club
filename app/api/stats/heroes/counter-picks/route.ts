@@ -4,7 +4,7 @@ import { GameResult, Hero } from "@/domain/hots/models";
 import { HeroCounterPickResponse } from "@/app/api/stats/types";
 import { calculateWinRate } from "@/utils/win-rate";
 import { updateCountsByResult } from "@/app/api/stats/utils/stats";
-import { buildPlayedAtYearFilter, parseYearParam } from "@/app/api/stats/utils/query";
+import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 import { round } from "es-toolkit";
 
 type ResultCounts = {
@@ -116,7 +116,7 @@ export async function GET(request: Request): Promise<NextResponse<HeroCounterPic
     };
   }).toSorted((a, b) => b.totalGames - a.totalGames || b.baseWinRate - a.baseWinRate);
 
-  return NextResponse.json(rows);
+  return NextResponse.json(rows, { headers: STATS_CACHE_HEADERS });
 }
 
 function updateResultCounts(map: Map<Hero, ResultCounts>, hero: Hero, result: GameResult): void {

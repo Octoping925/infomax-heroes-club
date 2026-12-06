@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
 import { PlayerAverageStatsResponse, calculateAverage } from "@/app/api/stats/types";
 import { fetchPlayerMap } from "../../utils/player";
-import { buildPlayedAtYearFilter, parseYearParam } from "@/app/api/stats/utils/query";
+import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 
 type PlayerAccumulator = {
   readonly playerId: string;
@@ -25,30 +25,32 @@ type PlayerAccumulator = {
 export async function GET(request: Request): Promise<NextResponse<PlayerAverageStatsResponse[]>> {
   const year = parseYearParam(new URL(request.url).searchParams.get("year"));
   const playedAt = buildPlayedAtYearFilter(year);
-  const playerMap = await fetchPlayerMap();
-  const participations = await prisma.gameTeamMember.findMany({
-    where: playedAt
-      ? {
-          gameTeam: {
-            game: {
-              match: {
-                playedAt,
+  const [playerMap, participations] = await Promise.all([
+    fetchPlayerMap(),
+    prisma.gameTeamMember.findMany({
+      where: playedAt
+        ? {
+            gameTeam: {
+              game: {
+                match: {
+                  playedAt,
+                },
               },
             },
-          },
-        }
-      : undefined,
-    select: {
-      playerId: true,
-      kills: true,
-      deaths: true,
-      takedowns: true,
-      heroDamage: true,
-      siegeDamage: true,
-      healingDone: true,
-      damageTaken: true,
-    },
-  });
+          }
+        : undefined,
+      select: {
+        playerId: true,
+        kills: true,
+        deaths: true,
+        takedowns: true,
+        heroDamage: true,
+        siegeDamage: true,
+        healingDone: true,
+        damageTaken: true,
+      },
+    }),
+  ]);
 
   const accumulatorMap = new Map<string, PlayerAccumulator>();
 
@@ -82,7 +84,7 @@ export async function GET(request: Request): Promise<NextResponse<PlayerAverageS
     averageDamageTaken: calculateAverage(it.totalDamageTaken, it.totalGames),
   }));
 
-  return NextResponse.json(response);
+  return NextResponse.json(response, { headers: STATS_CACHE_HEADERS });
 }
 
 function createAccumulator(playerId: string, playerName: string, playerNickname: string): PlayerAccumulator {

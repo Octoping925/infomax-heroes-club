@@ -1,3 +1,7 @@
+export const STATS_CACHE_HEADERS = {
+  "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+} as const;
+
 export function parseNumber(input: string | null): number | undefined {
   if (input === null) return undefined;
   const parsed = Number(input);

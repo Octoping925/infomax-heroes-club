@@ -9,7 +9,7 @@ import {
   updateCountsByResult,
 } from "@/app/api/stats/utils/stats";
 import { fetchPlayerMap, PlayerMap } from "../utils/player";
-import { buildPlayedAtYearFilter, parseYearParam } from "@/app/api/stats/utils/query";
+import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 
 /**
  * 맵별 플레이어 승률 조회
@@ -18,33 +18,35 @@ import { buildPlayedAtYearFilter, parseYearParam } from "@/app/api/stats/utils/q
 export async function GET(request: Request): Promise<NextResponse<MapPlayerWinRateResponse[]>> {
   const year = parseYearParam(new URL(request.url).searchParams.get("year"));
   const playedAt = buildPlayedAtYearFilter(year);
-  const playerMap = await fetchPlayerMap();
-  const gameParticipations = await prisma.gameTeamMember.findMany({
-    where: playedAt
-      ? {
-          gameTeam: {
-            game: {
-              match: {
-                playedAt,
+  const [playerMap, gameParticipations] = await Promise.all([
+    fetchPlayerMap(),
+    prisma.gameTeamMember.findMany({
+      where: playedAt
+        ? {
+            gameTeam: {
+              game: {
+                match: {
+                  playedAt,
+                },
               },
             },
-          },
-        }
-      : undefined,
-    select: {
-      playerId: true,
-      gameTeam: {
-        select: {
-          result: true,
-          game: {
-            select: {
-              map: true,
+          }
+        : undefined,
+      select: {
+        playerId: true,
+        gameTeam: {
+          select: {
+            result: true,
+            game: {
+              select: {
+                map: true,
+              },
             },
           },
         },
       },
-    },
-  });
+    }),
+  ]);
 
   const mapStats = aggregateMapPlayerStats(gameParticipations, playerMap);
 
@@ -58,6 +60,7 @@ export async function GET(request: Request): Promise<NextResponse<MapPlayerWinRa
       }))
       .toArray()
       .sort((a, b) => a.map.localeCompare(b.map)),
+    { headers: STATS_CACHE_HEADERS },
   );
 }
 

@@ -8,7 +8,7 @@ import {
   updateCountsByResult,
 } from "@/app/api/stats/utils/stats";
 import { GameMap, Hero, GameResult } from "@/domain/hots/models";
-import { buildPlayedAtYearFilter, parseYearParam } from "@/app/api/stats/utils/query";
+import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 
 /**
  * 맵별 영웅 승률 조회
@@ -51,6 +51,7 @@ export async function GET(request: Request): Promise<NextResponse<MapHeroWinRate
       map,
       heroStats: Array.from(heroStats.values()).sort((a, b) => b.totalGames - a.totalGames),
     })).sort((a, b) => a.map.localeCompare(b.map)),
+    { headers: STATS_CACHE_HEADERS },
   );
 }
 

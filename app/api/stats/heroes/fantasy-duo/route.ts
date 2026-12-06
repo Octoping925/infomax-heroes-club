@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
 import { HeroDuoWinRateResponse } from "@/app/api/stats/types";
-import { buildPlayedAtYearFilter, parseClampedIntegerParam, parseYearParam } from "@/app/api/stats/utils/query";
+import {
+  buildPlayedAtYearFilter,
+  parseClampedIntegerParam,
+  parseYearParam,
+  STATS_CACHE_HEADERS,
+} from "@/app/api/stats/utils/query";
 import { buildWinRateStatsFromCounts, calculateTotalGames, updateCountsByResult } from "@/app/api/stats/utils/stats";
 import { Hero } from "@/domain/hots/models";
 
@@ -100,7 +105,7 @@ export async function GET(req: Request): Promise<NextResponse<HeroDuoWinRateResp
     .sort((a, b) => b.winRate - a.winRate || b.totalGames - a.totalGames)
     .slice(0, limit);
 
-  return NextResponse.json(response);
+  return NextResponse.json(response, { headers: STATS_CACHE_HEADERS });
 }
 
 function parseQueryParams(url: string): {

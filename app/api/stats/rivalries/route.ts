@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
 import type { RivalryListResponse } from "@/app/api/stats/types";
 import { fetchRivalries, normalizeFetchRivalriesParams } from "@/domain/hots/service/rivalry-service";
-import { parseBoolean, parseNumber, parseYearParam } from "@/app/api/stats/utils/query";
+import { parseBoolean, parseNumber, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 
 /**
  * 라이벌리 (A vs B) 카드 목록
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<RivalryLis
     });
 
     const response = await fetchRivalries(prisma, params);
-    return NextResponse.json(response);
+    return NextResponse.json(response, { headers: STATS_CACHE_HEADERS });
   } catch (err) {
     console.error("라이벌리 조회 오류:", err);
     const message = err instanceof Error ? err.message : "알 수 없는 오류";

@@ -2,6 +2,7 @@ import { calculateGameResult } from "@/domain/hots/service/match/common";
 import { NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
 import { PlayerWinRateResponse } from "@/app/api/stats/types";
+import { STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 import { fetchPlayerMap } from "../../utils/player";
 import {
   buildWinRateStatsFromCounts,
@@ -26,22 +27,24 @@ type PlayerAccumulator = {
  * - match.winnerTeamNumber 기준으로 승/패/무를 계산합니다.
  */
 export async function GET(): Promise<NextResponse<PlayerWinRateResponse[]>> {
-  const playerMap = await fetchPlayerMap();
-  const memberships = await prisma.matchTeamMember.findMany({
-    select: {
-      playerId: true,
-      matchTeam: {
-        select: {
-          teamNumber: true,
-          match: {
-            select: {
-              winnerTeamNumber: true,
+  const [playerMap, memberships] = await Promise.all([
+    fetchPlayerMap(),
+    prisma.matchTeamMember.findMany({
+      select: {
+        playerId: true,
+        matchTeam: {
+          select: {
+            teamNumber: true,
+            match: {
+              select: {
+                winnerTeamNumber: true,
+              },
             },
           },
         },
       },
-    },
-  });
+    }),
+  ]);
 
   const accumulatorMap = new Map<string, PlayerAccumulator>();
 
@@ -77,7 +80,7 @@ export async function GET(): Promise<NextResponse<PlayerWinRateResponse[]>> {
     .filter((item) => item.totalGames > 0)
     .sort((a, b) => b.winRate - a.winRate || b.totalGames - a.totalGames);
 
-  return NextResponse.json(response);
+  return NextResponse.json(response, { headers: STATS_CACHE_HEADERS });
 }
 
 function createAccumulator(playerId: string, playerName: string, playerNickname: string): PlayerAccumulator {
