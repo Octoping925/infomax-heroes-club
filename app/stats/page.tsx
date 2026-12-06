@@ -4,6 +4,8 @@ import { prisma } from "@/config/prisma";
 import { getKoreanYear } from "@/app/api/stats/utils/query";
 import { uniq } from "es-toolkit";
 
+export const dynamic = "force-dynamic";
+
 /**
  * 통계 대시보드 페이지
  */
