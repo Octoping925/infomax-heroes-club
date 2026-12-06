@@ -7,12 +7,12 @@
 - `npm run dev`: Start the hot-reloading Next.js server on port 3000.
 - `npm run build`: Produce the production bundle and regenerate the Prisma client.
 - `npm run start`: Serve the built output locally to mirror deployment.
-- `npm run lint`: Enforce the shared ESLint + Next.js config.
+- `npm run lint`: Enforce the shared Biome lint config (`biome.json`).
 - `npx prisma migrate dev`: Apply migrations in `prisma/migrations` to the `DATABASE_URL` database.
 - `npx prisma studio`: Inspect or edit the schema defined in `prisma/schema.prisma` through a UI.
 
 ## Coding Style & Naming Conventions
-TypeScript runs in `strict` mode (see `tsconfig.json`), so favor explicit interfaces and avoid `any`. Follow the established 2-space indentation, double quotes, and trailing commas shown in `app/page.tsx`. Components are PascalCase modules exporting default functions; hooks and utilities use camelCase. Keep Tailwind strings ordered logically, then run `npm run lint` so `eslint.config.mjs` enforces imports and accessibility rules.
+TypeScript runs in `strict` mode (see `tsconfig.json`), so favor explicit interfaces and avoid `any`. Follow the established 2-space indentation, double quotes, and trailing commas shown in `app/page.tsx`. Components are PascalCase modules exporting default functions; hooks and utilities use camelCase. Keep Tailwind strings ordered logically, then run `npm run lint` so `biome.json` enforces correctness and accessibility rules.
 
 ## Testing Guidelines
 Automated tests are not wired up yet, so every change must include manual verification notes (steps and screenshots for `/stats` or `/admin`). When you add a runner, colocate `*.spec.ts` files beside each module and expose it as `npm test`. Mock Prisma/Mongo clients or inject repositories so deterministic tests never hit shared databases.

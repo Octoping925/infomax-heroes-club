@@ -9,11 +9,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [new URL("https://nexuscompendium.com/images/portraits/*")],
   },
   reactCompiler: true,
-  typescript: {
-    // npm run build already runs `next typegen && npm run ts:check` via TypeScript 7 native.
-    // Skipping Next.js's built-in check avoids re-running the slower JS TypeScript 6 compiler.
-    ignoreBuildErrors: true,
-  },
   experimental: {
     turbopackRustReactCompiler: true,
     optimizePackageImports: ["es-toolkit"],
