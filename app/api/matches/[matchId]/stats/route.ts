@@ -163,11 +163,20 @@ export async function PUT(
       }
     }
 
-    const games = body.gameOrder === undefined ? null : await prisma.game.findMany({
-      where: { matchId },
-      select: { id: true, gameNumber: true },
-    });
-    if (games && !validateGameOrder(body.gameOrder, games.map((game) => game.id))) {
+    const games =
+      body.gameOrder === undefined
+        ? null
+        : await prisma.game.findMany({
+            where: { matchId },
+            select: { id: true, gameNumber: true },
+          });
+    if (
+      games &&
+      !validateGameOrder(
+        body.gameOrder,
+        games.map((game) => game.id),
+      )
+    ) {
       return NextResponse.json({ error: "경기 순서가 올바르지 않습니다." }, { status: 400 });
     }
 

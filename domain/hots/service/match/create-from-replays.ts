@@ -380,8 +380,8 @@ function matchesExactly(
       const requestedTeam = requested.teams.find((team) => team.teamNumber === existingTeam.teamNumber);
       return Boolean(
         requestedTeam &&
-        existingTeam.sourceMatchTeamId === matchTeamIdByNumber.get(requestedTeam.sourceTeamNumber) &&
-        sameMembers(existingTeam.members, requestedTeam.players),
+          existingTeam.sourceMatchTeamId === matchTeamIdByNumber.get(requestedTeam.sourceTeamNumber) &&
+          sameMembers(existingTeam.members, requestedTeam.players),
       );
     });
   });

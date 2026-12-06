@@ -55,7 +55,14 @@ describe("GET /api/tier/heroes", () => {
   });
 
   it("returns pending when a requested map snapshot is not stored yet", async () => {
-    getSnapshot.mockResolvedValueOnce({ stats: [row], patch: "2.55", fetchedAt: new Date(), mapStats: null, mapPatch: null, mapFetchedAt: null });
+    getSnapshot.mockResolvedValueOnce({
+      stats: [row],
+      patch: "2.55",
+      fetchedAt: new Date(),
+      mapStats: null,
+      mapPatch: null,
+      mapFetchedAt: null,
+    });
     const response = await GET(new NextRequest("http://localhost/api/tier/heroes?audience=all&map=Hanamura"));
     const body = await response.json();
 

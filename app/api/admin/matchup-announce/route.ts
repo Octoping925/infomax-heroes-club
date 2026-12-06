@@ -26,7 +26,9 @@ const ROOM_URLS: Record<AnnounceRoomKey, string> = {
  * 관리자 전용 두레이 매치업 대진표 공지 발송
  * POST /api/admin/matchup-announce
  */
-export async function POST(request: NextRequest): Promise<NextResponse<{ ok: true; room: AnnounceRoomKey } | { error: string }>> {
+export async function POST(
+  request: NextRequest,
+): Promise<NextResponse<{ ok: true; room: AnnounceRoomKey } | { error: string }>> {
   try {
     const body = (await request.json().catch(() => null)) as MatchupAnnounceRequest | null;
     if (!body) {
@@ -55,10 +57,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<{ ok: tru
     const response = await sendDoorayBotMessage(ROOM_URLS[room], botMessage);
 
     if (!response.ok) {
-      return NextResponse.json(
-        { error: `두레이 전송에 실패했습니다. (HTTP ${response.status})` },
-        { status: 502 },
-      );
+      return NextResponse.json({ error: `두레이 전송에 실패했습니다. (HTTP ${response.status})` }, { status: 502 });
     }
 
     return NextResponse.json(

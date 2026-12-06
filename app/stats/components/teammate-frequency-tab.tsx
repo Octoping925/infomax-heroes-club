@@ -50,7 +50,10 @@ export function TeammateFrequencyTab() {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.player.playerId} className="border-t border-white/10 transition-colors hover:bg-white/[0.06]">
+              <tr
+                key={row.player.playerId}
+                className="border-t border-white/10 transition-colors hover:bg-white/[0.06]"
+              >
                 <td className="px-4 py-3 text-white">
                   <span className="font-medium">{row.player.playerName}</span>
                   <span className="ml-2 text-xs text-gray-400">{row.player.playerNickname}</span>
@@ -59,8 +62,7 @@ export function TeammateFrequencyTab() {
                 <td className="px-4 py-3 text-right text-gray-200">{row.encounterMatches}</td>
                 <td className="px-4 py-3 text-right font-medium text-cyan-300">{row.sameTeamRate.toFixed(1)}%</td>
                 <td className="px-4 py-3 text-right text-gray-200">
-                  {row.sameTeamWins}승 {row.sameTeamLosses}패
-                  {row.sameTeamDraws > 0 ? ` ${row.sameTeamDraws}무` : ""}
+                  {row.sameTeamWins}승 {row.sameTeamLosses}패{row.sameTeamDraws > 0 ? ` ${row.sameTeamDraws}무` : ""}
                 </td>
                 <td className="px-4 py-3 text-right font-medium text-emerald-300">
                   {row.sameTeamMatches > 0 ? `${row.sameTeamWinRate.toFixed(1)}%` : "-"}

@@ -60,10 +60,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return errorResponse(error.code, error.status);
     }
     if (error instanceof ReplayParseError) {
-      return jsonResponse(
-        { error: { code: error.code, message: error.userMessage } },
-        { status: 422 },
-      );
+      return jsonResponse({ error: { code: error.code, message: error.userMessage } }, { status: 422 });
     }
     if (error instanceof ReplayImportConfigurationError) {
       return errorResponse("REPLAY_IMPORT_NOT_CONFIGURED", 503);

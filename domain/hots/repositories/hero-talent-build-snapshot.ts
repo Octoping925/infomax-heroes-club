@@ -82,9 +82,7 @@ function readBuilds(raw: unknown): HeroTalentBuildRecord[] {
     }
     const row = value as Record<string, unknown>;
     if (
-      ![row.games, row.wins, row.losses, row.winRate].every(
-        (num) => typeof num === "number" && Number.isFinite(num),
-      ) ||
+      ![row.games, row.wins, row.losses, row.winRate].every((num) => typeof num === "number" && Number.isFinite(num)) ||
       (row.buildCopyCode !== null && typeof row.buildCopyCode !== "string") ||
       !Array.isArray(row.talents)
     ) {
@@ -101,10 +99,7 @@ function readBuilds(raw: unknown): HeroTalentBuildRecord[] {
   });
 }
 
-type TalentBuildPrismaClient = Pick<
-  PrismaClient,
-  "heroTalentBuildSnapshot" | "heroTalentBuildHero" | "$transaction"
->;
+type TalentBuildPrismaClient = Pick<PrismaClient, "heroTalentBuildSnapshot" | "heroTalentBuildHero" | "$transaction">;
 
 export function createHeroTalentBuildStore(client: TalentBuildPrismaClient): HeroTalentBuildStore {
   const snapshots = client.heroTalentBuildSnapshot;

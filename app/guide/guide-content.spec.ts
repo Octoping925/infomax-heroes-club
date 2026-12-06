@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  extractGuideHeadings,
-  prepareGuideMarkdown,
-  slugifyGuideHeading,
-} from "./guide-content";
+import { extractGuideHeadings, prepareGuideMarkdown, slugifyGuideHeading } from "./guide-content";
 
 describe("prepareGuideMarkdown", () => {
   it("keeps the first repeated level-two section and preserves later sections", () => {
@@ -37,14 +33,7 @@ describe("prepareGuideMarkdown", () => {
   });
 
   it("does not deduplicate level-three headings with the same text", () => {
-    const markdown = [
-      "## One",
-      "### Tip",
-      "First tip",
-      "## Two",
-      "### Tip",
-      "Second tip",
-    ].join("\n");
+    const markdown = ["## One", "### Tip", "First tip", "## Two", "### Tip", "Second tip"].join("\n");
 
     const result = prepareGuideMarkdown(markdown);
 
@@ -54,12 +43,9 @@ describe("prepareGuideMarkdown", () => {
 
 describe("guide headings", () => {
   it("extracts unique level-two headings with stable ids", () => {
-    const markdown = [
-      "# Guide",
-      "## 1. 히오스는 어떤 게임인가요?",
-      "### 작은 제목",
-      "## 내전 신입용 빠른 시작",
-    ].join("\n");
+    const markdown = ["# Guide", "## 1. 히오스는 어떤 게임인가요?", "### 작은 제목", "## 내전 신입용 빠른 시작"].join(
+      "\n",
+    );
 
     expect(extractGuideHeadings(markdown)).toEqual([
       {

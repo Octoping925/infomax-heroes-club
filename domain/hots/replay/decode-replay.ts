@@ -33,9 +33,10 @@ export function parseAndNormalizeReplay(
 ): NormalizedReplay {
   const runtime = parseReplayBuffer(source, createReplayArchive);
   if (!runtime.ok) {
-    throw new ReplayParseError(runtime.error.code, "build" in runtime.error
-      ? { build: runtime.error.build }
-      : undefined);
+    throw new ReplayParseError(
+      runtime.error.code,
+      "build" in runtime.error ? { build: runtime.error.build } : undefined,
+    );
   }
 
   try {
@@ -89,10 +90,7 @@ export function decodeReplayRuntime(runtime: ParsedReplayRuntime): unknown {
       continue;
     }
 
-    if (
-      event._eventid === TRACKER_UNIT_DIED_EVENT_ID &&
-      coreUnitTags.has(readUnitTag(event))
-    ) {
+    if (event._eventid === TRACKER_UNIT_DIED_EVENT_ID && coreUnitTags.has(readUnitTag(event))) {
       finalGameLoop = readNonNegativeNumber(event._gameloop);
       continue;
     }
@@ -214,11 +212,7 @@ function readBans(attributes: Record<string, unknown>): Record<0 | 1, Array<{ he
   const draft = readObject(scopes["16"] ?? {});
   for (const [attributeId, rawEntries] of Object.entries(draft)) {
     const id = Number(attributeId);
-    const team = TEAM_BAN_ATTRIBUTE_IDS[0].has(id)
-      ? 0
-      : TEAM_BAN_ATTRIBUTE_IDS[1].has(id)
-        ? 1
-        : null;
+    const team = TEAM_BAN_ATTRIBUTE_IDS[0].has(id) ? 0 : TEAM_BAN_ATTRIBUTE_IDS[1].has(id) ? 1 : null;
     if (team === null) {
       continue;
     }
@@ -236,9 +230,7 @@ function readBans(attributes: Record<string, unknown>): Record<0 | 1, Array<{ he
 
 function readToonHandle(value: unknown): string {
   const toon = readObject(value);
-  return [toon.m_region, toon.m_programId, toon.m_realm, toon.m_id]
-    .map(readIdentifierPart)
-    .join("-");
+  return [toon.m_region, toon.m_programId, toon.m_realm, toon.m_id].map(readIdentifierPart).join("-");
 }
 
 function windowsFileTimeToDate(value: unknown): Date {

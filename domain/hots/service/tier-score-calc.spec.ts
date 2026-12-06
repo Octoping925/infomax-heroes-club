@@ -19,13 +19,10 @@ describe("scoreHeroes", () => {
   });
 
   it("음수 wins/losses를 0으로 보정한다", () => {
-    const result = scoreHeroes(
-      [{ hero: "Ana", wins: -3, losses: -1 }],
-      {
-        priorWinRate: 1.2,
-        priorGames: 5,
-      },
-    );
+    const result = scoreHeroes([{ hero: "Ana", wins: -3, losses: -1 }], {
+      priorWinRate: 1.2,
+      priorGames: 5,
+    });
 
     expect(result.Ana?.games).toBe(0);
     expect(result.Ana?.rawWinRate).toBe(0);

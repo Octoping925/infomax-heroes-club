@@ -278,7 +278,8 @@ export function TeamComposerTab() {
                   aria-pressed={active}
                   onClick={() => {
                     setSelectedCandidateIds((current) => {
-                      const base = current === null ? effectiveCandidateIds : normalizeCandidateIds(current, playerById);
+                      const base =
+                        current === null ? effectiveCandidateIds : normalizeCandidateIds(current, playerById);
                       if (base.includes(player.playerId)) {
                         return base.filter((id) => id !== player.playerId);
                       }

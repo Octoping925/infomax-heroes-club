@@ -153,16 +153,23 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <p className="text-sm text-gray-400">
-              {headings.length}개 챕터 · 약 <span className="font-semibold tabular-nums text-white">{isCombination ? "7" : "15"}분</span>
+              {headings.length}개 챕터 · 약{" "}
+              <span className="font-semibold tabular-nums text-white">{isCombination ? "7" : "15"}분</span>
             </p>
-            <a href={`#${quickStartId}`} className={`rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-cyan-400 ${focusRing}`}>
+            <a
+              href={`#${quickStartId}`}
+              className={`rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-cyan-400 ${focusRing}`}
+            >
               {isCombination ? "조합 구성법 읽기" : "첫 내전 체크리스트"}
             </a>
           </div>
         </div>
 
         <div className="grid gap-8 pt-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10 lg:pt-8">
-          <nav aria-label="가이드 목차" className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
+          <nav
+            aria-label="가이드 목차"
+            className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto"
+          >
             <p className="mb-2 hidden px-3 text-xs font-semibold text-gray-400 lg:block">목차</p>
             <ol className="flex gap-1 overflow-x-auto border-b border-white/10 lg:flex-col lg:overflow-visible lg:border-b-0">
               {headings.map((heading, index) => {
@@ -174,10 +181,14 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
                       href={`#${heading.id}`}
                       aria-current={isActive ? "location" : undefined}
                       className={`flex gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm transition-colors lg:whitespace-normal lg:border-b-0 lg:py-2 ${focusRing} ${
-                        isActive ? "border-cyan-400 font-semibold text-white lg:bg-white/10" : "border-transparent text-gray-400 hover:bg-white/5 hover:text-white"
+                        isActive
+                          ? "border-cyan-400 font-semibold text-white lg:bg-white/10"
+                          : "border-transparent text-gray-400 hover:bg-white/5 hover:text-white"
                       }`}
                     >
-                      <span className={`tabular-nums ${isActive ? "text-cyan-400" : "text-gray-500"}`}>{String(index + 1).padStart(2, "0")}</span>
+                      <span className={`tabular-nums ${isActive ? "text-cyan-400" : "text-gray-500"}`}>
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
                       {heading.label.replace(/^\d+\.\s*/, "")}
                     </a>
                   </li>
@@ -194,7 +205,9 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
                   href={guide.href}
                   aria-current={guide.isCurrent ? "page" : undefined}
                   className={`min-h-11 shrink-0 whitespace-nowrap border-b-2 py-3 text-sm transition-colors ${focusRing} ${
-                    guide.isCurrent ? "border-cyan-400 font-semibold text-white" : "border-transparent text-gray-400 hover:text-white"
+                    guide.isCurrent
+                      ? "border-cyan-400 font-semibold text-white"
+                      : "border-transparent text-gray-400 hover:text-white"
                   }`}
                 >
                   {guide.label}
@@ -204,11 +217,19 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
 
             <section aria-label="초보 추천 영웅" className="mt-7 rounded-xl border border-white/10 bg-white/3 p-5">
               <h2 className="text-sm font-semibold text-gray-300">입문 추천 영웅</h2>
-              <p className="mt-1 text-sm text-gray-400">조작이 단순해서 첫 내전에 들고 가기 좋은 포지션별 영웅입니다.</p>
+              <p className="mt-1 text-sm text-gray-400">
+                조작이 단순해서 첫 내전에 들고 가기 좋은 포지션별 영웅입니다.
+              </p>
               <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
                 {fieldRoster.map((hero) => (
                   <li key={hero.name} className="flex items-center gap-3">
-                    <Image src={hero.src} alt="" width={40} height={40} className="h-10 w-10 rounded-full border border-white/10 object-cover" />
+                    <Image
+                      src={hero.src}
+                      alt=""
+                      width={40}
+                      height={40}
+                      className="h-10 w-10 rounded-full border border-white/10 object-cover"
+                    />
                     <span>
                       <span className="block text-sm font-semibold text-white">{hero.name}</span>
                       <span className="block text-xs text-gray-400">{hero.role}</span>
@@ -226,12 +247,20 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
 
             <footer className="mt-16 max-w-3xl rounded-xl border border-white/10 bg-white/3 p-6">
               <p className="text-sm text-gray-400">같이 보면 좋은 페이지</p>
-              <h2 className="mt-1 text-xl font-bold text-white sm:text-2xl">일단 한 판 같이 해보면서 익히는 게 제일 빠릅니다.</h2>
+              <h2 className="mt-1 text-xl font-bold text-white sm:text-2xl">
+                일단 한 판 같이 해보면서 익히는 게 제일 빠릅니다.
+              </h2>
               <div className="mt-5 flex flex-wrap gap-2">
-                <Link href="/glossary" className={`rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-cyan-400 ${focusRing}`}>
+                <Link
+                  href="/glossary"
+                  className={`rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-cyan-400 ${focusRing}`}
+                >
                   초보 단어장 열기
                 </Link>
-                <Link href="/match-history" className={`rounded-lg border border-white/15 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 ${focusRing}`}>
+                <Link
+                  href="/match-history"
+                  className={`rounded-lg border border-white/15 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 ${focusRing}`}
+                >
                   최근 내전 구경하기
                 </Link>
               </div>

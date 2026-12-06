@@ -1,8 +1,4 @@
-import type {
-  TeamingPairStatResponse,
-  TeamingPlayerProfileResponse,
-  TeamingWindowStats,
-} from "@/app/api/stats/types";
+import type { TeamingPairStatResponse, TeamingPlayerProfileResponse, TeamingWindowStats } from "@/app/api/stats/types";
 
 type TeammatePlayer = Pick<TeamingPlayerProfileResponse, "playerId" | "playerName" | "playerNickname">;
 

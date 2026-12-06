@@ -47,14 +47,21 @@ function transactionMock(talentError?: Error, banError?: Error) {
   let gameTeam = 0;
   const tx = {
     match: { create: vi.fn().mockResolvedValue({ id: "m1" }) },
-    matchTeam: { createManyAndReturn: vi.fn().mockResolvedValue([{ id: "mt1", teamNumber: 1 }, { id: "mt2", teamNumber: 2 }]) },
+    matchTeam: {
+      createManyAndReturn: vi.fn().mockResolvedValue([
+        { id: "mt1", teamNumber: 1 },
+        { id: "mt2", teamNumber: 2 },
+      ]),
+    },
     matchTeamMember: { createMany: vi.fn().mockResolvedValue({ count: 10 }) },
     game: { create: vi.fn().mockResolvedValue({ id: "g1" }) },
     gameTeam: { create: vi.fn().mockImplementation(async () => ({ id: `gt${++gameTeam}` })) },
     gameTeamMember: {
-      createManyAndReturn: vi.fn().mockImplementation(async ({ data }) =>
-        data.map((row: { playerId: string }) => ({ id: `member-${row.playerId}`, playerId: row.playerId })),
-      ),
+      createManyAndReturn: vi
+        .fn()
+        .mockImplementation(async ({ data }) =>
+          data.map((row: { playerId: string }) => ({ id: `member-${row.playerId}`, playerId: row.playerId })),
+        ),
     },
     gameTeamMemberTalent: { createMany: talentError ? vi.fn().mockRejectedValue(talentError) : vi.fn() },
     gameTeamBan: { createMany: banError ? vi.fn().mockRejectedValue(banError) : vi.fn() },
@@ -67,18 +74,24 @@ describe("createMatchesFromJson", () => {
   beforeEach(() => {
     mockPrisma.player.findMany.mockReset();
     mockPrisma.$transaction.mockReset();
-    mockPrisma.player.findMany
-      .mockResolvedValueOnce([{ id: "p1" }, { id: "p6" }])
-      .mockResolvedValueOnce(PLAYERS);
+    mockPrisma.player.findMany.mockResolvedValueOnce([{ id: "p1" }, { id: "p6" }]).mockResolvedValueOnce(PLAYERS);
   });
 
   it("keeps the manual JSON fallback on the shared writer with a null replay hash", async () => {
     const tx = transactionMock();
-    await expect(createMatchesFromJson(request())).resolves.toEqual({ matchesCreated: 1, gamesCreated: 1, matchIds: ["m1"] });
-    expect(tx.match.create).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ replayImportFingerprint: null }),
-    }));
-    expect(tx.game.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ sourceReplayHash: null }) }));
+    await expect(createMatchesFromJson(request())).resolves.toEqual({
+      matchesCreated: 1,
+      gamesCreated: 1,
+      matchIds: ["m1"],
+    });
+    expect(tx.match.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ replayImportFingerprint: null }),
+      }),
+    );
+    expect(tx.game.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ sourceReplayHash: null }) }),
+    );
   });
 
   it("contains a talent failure inside the one match transaction", async () => {

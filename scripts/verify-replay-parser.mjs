@@ -7,17 +7,14 @@ import { performance } from "node:perf_hooks";
 import { parseAndNormalizeReplay } from "../domain/hots/replay/decode-replay";
 import { normalizeDecodedReplay } from "../domain/hots/replay/normalize-replay";
 import { issueReplayDraft } from "../domain/hots/replay/replay-draft";
-import {
-  matchesAcceptedCorrection,
-  readAcceptedCorrections,
-} from "./replay-corpus-expectations";
+import { matchesAcceptedCorrection, readAcceptedCorrections } from "./replay-corpus-expectations";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const corpusDirectory = requireDirectory("REPLAY_CORPUS_DIR");
 const legacyRoot = requireDirectory("LEGACY_HOTS_DIR");
-const acceptedCorrections = readAcceptedCorrections(JSON.parse(
-  readFileSync(join(repositoryRoot, "scripts", "replay-accepted-corrections.json"), "utf8"),
-));
+const acceptedCorrections = readAcceptedCorrections(
+  JSON.parse(readFileSync(join(repositoryRoot, "scripts", "replay-accepted-corrections.json"), "utf8")),
+);
 const replayFiles = readdirSync(corpusDirectory)
   .filter((name) => name.toLowerCase().endsWith(".stormreplay"))
   .sort();
@@ -30,9 +27,7 @@ process.env.LOGLEVEL = "fatal";
 process.env.REPLAY_TOKEN_SECRET ??= Buffer.alloc(32, 7).toString("base64url");
 
 {
-  const legacyModule = await import(
-    pathToFileURL(join(legacyRoot, "hots-parser", "parser.js")).href
-  );
+  const legacyModule = await import(pathToFileURL(join(legacyRoot, "hots-parser", "parser.js")).href);
 
   const report = createReport(replayFiles.length);
   const successfulDrafts = [];
@@ -74,29 +69,24 @@ process.env.REPLAY_TOKEN_SECRET ??= Buffer.alloc(32, 7).toString("base64url");
     if (normalized) {
       const draft = issueReplayDraft({ normalizedReplay: normalized, sourceReplayHash });
       successfulDrafts.push({ draft, normalized });
-      const responseBytes = Buffer.byteLength(JSON.stringify({
-        preview: normalized,
-        draft,
-        sourceReplayHash,
-        duplicatePreflight: { status: "unknown" },
-      }));
+      const responseBytes = Buffer.byteLength(
+        JSON.stringify({
+          preview: normalized,
+          draft,
+          sourceReplayHash,
+          duplicatePreflight: { status: "unknown" },
+        }),
+      );
       largestResponseBytes = Math.max(largestResponseBytes, responseBytes);
     }
   }
 
   for (const fileName of replayFiles) {
     const production = productionResults.get(fileName);
-    const legacy = parseLegacySilently(
-      legacyModule.processReplay,
-      join(corpusDirectory, fileName),
-    );
+    const legacy = parseLegacySilently(legacyModule.processReplay, join(corpusDirectory, fileName));
     if (production?.rejection) {
       if (legacy?.status === 1) {
-        if (matchesAcceptedCorrection(
-          acceptedCorrections,
-          production.sourceReplayHash,
-          production.rejection,
-        )) {
+        if (matchesAcceptedCorrection(acceptedCorrections, production.sourceReplayHash, production.rejection)) {
           matchedCorrections.add(production.sourceReplayHash);
           report.acceptedLegacyCorrections += 1;
         } else {
@@ -121,21 +111,27 @@ process.env.REPLAY_TOKEN_SECRET ??= Buffer.alloc(32, 7).toString("base64url");
   const tenLargestDrafts = successfulDrafts
     .toSorted((left, right) => Buffer.byteLength(right.draft) - Buffer.byteLength(left.draft))
     .slice(0, 10);
-  const playerMappings = Object.fromEntries(tenLargestDrafts.flatMap(({ normalized }) =>
-    [...normalized.game.team1.players, ...normalized.game.team2.players]
-      .map((player) => [player.rawName, "00000000-0000-0000-0000-000000000000"]),
-  ));
-  const confirmBodyBytes = Buffer.byteLength(JSON.stringify({
-    drafts: tenLargestDrafts.map(({ draft }, index) => ({
-      token: draft,
-      gameNumber: index + 1,
-      orientation: "NORMAL",
-    })),
-    playerMappings,
-    team1LeaderId: "00000000-0000-0000-0000-000000000001",
-    team2LeaderId: "00000000-0000-0000-0000-000000000002",
-    type: "LUNCH",
-  }));
+  const playerMappings = Object.fromEntries(
+    tenLargestDrafts.flatMap(({ normalized }) =>
+      [...normalized.game.team1.players, ...normalized.game.team2.players].map((player) => [
+        player.rawName,
+        "00000000-0000-0000-0000-000000000000",
+      ]),
+    ),
+  );
+  const confirmBodyBytes = Buffer.byteLength(
+    JSON.stringify({
+      drafts: tenLargestDrafts.map(({ draft }, index) => ({
+        token: draft,
+        gameNumber: index + 1,
+        orientation: "NORMAL",
+      })),
+      playerMappings,
+      team1LeaderId: "00000000-0000-0000-0000-000000000001",
+      team2LeaderId: "00000000-0000-0000-0000-000000000002",
+      type: "LUNCH",
+    }),
+  );
 
   report.performance.averageParseMs = round(report.performance.totalParseMs / report.performance.samples);
   report.performance.coldParseMs = round(report.performance.coldParseMs);
@@ -261,8 +257,9 @@ function teamBans(replay) {
 }
 
 function sortedPlayers(replay) {
-  return [...replay.game.team1.players, ...replay.game.team2.players]
-    .toSorted((left, right) => left.rawName.localeCompare(right.rawName));
+  return [...replay.game.team1.players, ...replay.game.team2.players].toSorted((left, right) =>
+    left.rawName.localeCompare(right.rawName),
+  );
 }
 
 function createReport(total) {
@@ -290,7 +287,17 @@ function createReport(total) {
 }
 
 function readTraceSize() {
-  const tracePath = join(repositoryRoot, ".next", "server", "app", "api", "matches", "replays", "parse", "route.js.nft.json");
+  const tracePath = join(
+    repositoryRoot,
+    ".next",
+    "server",
+    "app",
+    "api",
+    "matches",
+    "replays",
+    "parse",
+    "route.js.nft.json",
+  );
   if (!existsSync(tracePath)) return null;
   const trace = JSON.parse(readFileSync(tracePath, "utf8"));
   return trace.files.reduce((total, file) => {
@@ -310,9 +317,7 @@ function requireDirectory(name) {
 }
 
 function readErrorCode(error) {
-  return typeof error === "object" && error !== null && "code" in error
-    ? String(error.code)
-    : "UNKNOWN";
+  return typeof error === "object" && error !== null && "code" in error ? String(error.code) : "UNKNOWN";
 }
 
 function increment(record, key) {

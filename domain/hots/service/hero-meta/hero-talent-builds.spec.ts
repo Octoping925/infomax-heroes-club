@@ -13,7 +13,9 @@ function makeRawSlot(tierTitle: string, talentName: string, sort: number) {
   };
 }
 
-function makeRawBuild(overrides: Partial<{ games: number; wins: number; losses: number; winRate: number; suffix: string }> = {}) {
+function makeRawBuild(
+  overrides: Partial<{ games: number; wins: number; losses: number; winRate: number; suffix: string }> = {},
+) {
   const games = overrides.games ?? 50;
   const wins = overrides.wins ?? 30;
   const losses = overrides.losses ?? games - wins;
@@ -45,7 +47,7 @@ describe("parseAllHeroTalentBuilds", () => {
         makeRawBuild({ suffix: "5", games: 60, wins: 30 }),
         makeRawBuild({ suffix: "6", games: 50, wins: 25 }),
       ],
-      "Lúcio": [makeRawBuild({ suffix: "Lucio", games: 40, wins: 22 })],
+      Lúcio: [makeRawBuild({ suffix: "Lucio", games: 40, wins: 22 })],
       Anduin: { error: "Query timed out" },
       UnknownHero: [makeRawBuild()],
     };

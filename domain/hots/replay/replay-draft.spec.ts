@@ -10,11 +10,7 @@ import {
 } from "@/config/replay-import";
 import decodedReplay from "./__fixtures__/synthetic/decoded-replay.json";
 import { normalizeDecodedReplay } from "./normalize-replay";
-import {
-  issueReplayDraft,
-  ReplayDraftError,
-  verifyReplayDraft,
-} from "./replay-draft";
+import { issueReplayDraft, ReplayDraftError, verifyReplayDraft } from "./replay-draft";
 
 const SECRET = Buffer.alloc(32, 7).toString("base64url");
 const SOURCE_HASH = "a".repeat(64);
@@ -61,9 +57,7 @@ describe("replay drafts", () => {
     const claims = JSON.parse(Buffer.from(payload!, "base64url").toString("utf8"));
     claims.parserVersion = "obsolete-parser";
     const changedPayload = Buffer.from(JSON.stringify(claims)).toString("base64url");
-    const signature = createHmac("sha256", Buffer.from(SECRET, "base64url"))
-      .update(changedPayload)
-      .digest("base64url");
+    const signature = createHmac("sha256", Buffer.from(SECRET, "base64url")).update(changedPayload).digest("base64url");
 
     expectDraftError(`${changedPayload}.${signature}`, "PARSER_VERSION_MISMATCH");
   });
@@ -85,19 +79,21 @@ describe("replay drafts", () => {
       } else {
         process.env.REPLAY_TOKEN_SECRET = value;
       }
-      expect(() => issueReplayDraft({
-        normalizedReplay: normalizeDecodedReplay(decodedReplay),
-        sourceReplayHash: SOURCE_HASH,
-      }, { now: NOW })).toThrowError("REPLAY_TOKEN_SECRET");
+      expect(() =>
+        issueReplayDraft(
+          {
+            normalizedReplay: normalizeDecodedReplay(decodedReplay),
+            sourceReplayHash: SOURCE_HASH,
+          },
+          { now: NOW },
+        ),
+      ).toThrowError("REPLAY_TOKEN_SECRET");
     }
   });
 
   it("keeps ten bounded drafts and all bounded choices below the confirm-body budget", () => {
     const body = JSON.stringify({
-      drafts: Array.from(
-        { length: REPLAY_MAX_BATCH_FILES },
-        () => "x".repeat(REPLAY_DRAFT_MAX_TOKEN_BYTES),
-      ),
+      drafts: Array.from({ length: REPLAY_MAX_BATCH_FILES }, () => "x".repeat(REPLAY_DRAFT_MAX_TOKEN_BYTES)),
       choices: "x".repeat(REPLAY_MAX_REVIEW_CHOICES_BYTES),
     });
 

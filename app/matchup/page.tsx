@@ -2,10 +2,7 @@ import { cookies } from "next/headers";
 import { TopBar } from "@/components/TopBar";
 import { prisma } from "@/config/prisma";
 import { ADMIN_SESSION_COOKIE_NAME, verifyAdminSessionToken } from "@/config/admin-auth";
-import {
-  buildMatchupPreview,
-  type MatchupPreviewResponse,
-} from "@/domain/hots/service/matchup-preview";
+import { buildMatchupPreview, type MatchupPreviewResponse } from "@/domain/hots/service/matchup-preview";
 import type { MatchType } from "@/generated/prisma/client";
 import { MatchupPreviewClient } from "./MatchupPreviewClient";
 

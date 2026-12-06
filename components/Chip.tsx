@@ -14,16 +14,9 @@ interface ChipProps {
   readonly className?: string;
 }
 
-export function Chip({
-  children,
-  bold = false,
-  textSize = "sm",
-  className = "",
-}: ChipProps) {
+export function Chip({ children, bold = false, textSize = "sm", className = "" }: ChipProps) {
   return (
-    <span
-      className={`px-2 py-0.5 rounded ${TEXT_SIZE_CLASSES[textSize]} ${bold ? "font-bold" : ""} ${className}`}
-    >
+    <span className={`px-2 py-0.5 rounded ${TEXT_SIZE_CLASSES[textSize]} ${bold ? "font-bold" : ""} ${className}`}>
       {children}
     </span>
   );

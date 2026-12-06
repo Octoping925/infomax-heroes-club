@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  matchesAcceptedCorrection,
-  readAcceptedCorrections,
-} from "./replay-corpus-expectations";
+import { matchesAcceptedCorrection, readAcceptedCorrections } from "./replay-corpus-expectations";
 
 const HASH = "a".repeat(64);
 

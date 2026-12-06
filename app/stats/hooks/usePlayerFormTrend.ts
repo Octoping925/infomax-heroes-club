@@ -10,7 +10,9 @@ export function usePlayerFormTrend(nickname: string, take = 20) {
   const { data, error } = useSuspenseQuery<PlayerFormTrendResponse>({
     queryKey: statsQueryKeys.stats.players.formTrend(nickname, take, year),
     queryFn: async () => {
-      const response = await fetch(buildStatsUrl(`/api/stats/players/${encodeURIComponent(nickname)}/form`, { take, year }));
+      const response = await fetch(
+        buildStatsUrl(`/api/stats/players/${encodeURIComponent(nickname)}/form`, { take, year }),
+      );
 
       if (response.ok) return (await response.json()) as PlayerFormTrendResponse;
 

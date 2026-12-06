@@ -14,11 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function GuidePage() {
-  const sourcePath = path.join(
-    process.cwd(),
-    "docs",
-    "hots-beginner-guide-for-lol-players.md",
-  );
+  const sourcePath = path.join(process.cwd(), "docs", "hots-beginner-guide-for-lol-players.md");
   const source = await readFile(sourcePath, "utf8");
   const markdown = prepareGuideMarkdown(source);
   const headings = extractGuideHeadings(markdown);

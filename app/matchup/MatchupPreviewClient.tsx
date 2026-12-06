@@ -291,9 +291,7 @@ export function MatchupPreviewClient({
                     aria-pressed={matchType === type}
                     onClick={() => setMatchType(type)}
                     className={`min-h-9 rounded-lg px-3.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                      matchType === type
-                        ? "bg-cyan-500 text-black"
-                        : "text-gray-300 hover:bg-white/10 hover:text-white"
+                      matchType === type ? "bg-cyan-500 text-black" : "text-gray-300 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     {type === "LUNCH" ? "점심 내전" : "저녁 내전"}
@@ -370,8 +368,7 @@ export function MatchupPreviewClient({
                           : "border-white/15 bg-white/[0.03] text-gray-300 hover:bg-white/10 hover:text-white"
                     }`}
                   >
-                    {player.name} ({player.nickname})
-                    {inA ? " · A" : inB ? " · B" : ""}
+                    {player.name} ({player.nickname}){inA ? " · A" : inB ? " · B" : ""}
                   </button>
                 );
               })}
@@ -485,9 +482,7 @@ export function MatchupPreviewClient({
                   {preview.matchType === "LUNCH" ? "점심 내전" : "저녁 내전"}
                 </span>
               </div>
-              <span className="text-xs text-gray-400">
-                최근 폼 · 통산 승률 · 맞대결 상성 · 팀 시너지 기반
-              </span>
+              <span className="text-xs text-gray-400">최근 폼 · 통산 승률 · 맞대결 상성 · 팀 시너지 기반</span>
             </div>
 
             <div className="space-y-2">
@@ -503,10 +498,7 @@ export function MatchupPreviewClient({
               </div>
 
               <div className="flex h-3 w-full overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full bg-cyan-500 transition-all"
-                  style={{ width: `${preview.probability.teamA}%` }}
-                />
+                <div className="h-full bg-cyan-500 transition-all" style={{ width: `${preview.probability.teamA}%` }} />
                 <div
                   className="h-full bg-amber-400/80 transition-all"
                   style={{ width: `${preview.probability.teamB}%` }}
@@ -533,11 +525,7 @@ export function MatchupPreviewClient({
                             : "font-semibold text-amber-200"
                       }
                     >
-                      {isEven
-                        ? "동률"
-                        : isTeamA
-                          ? `A +${factor.teamAEdge}%p`
-                          : `B +${Math.abs(factor.teamAEdge)}%p`}
+                      {isEven ? "동률" : isTeamA ? `A +${factor.teamAEdge}%p` : `B +${Math.abs(factor.teamAEdge)}%p`}
                     </span>
                   </span>
                 );
@@ -648,17 +636,10 @@ function TeamDraftSlot({
     : "border-white/10 bg-white/[0.02]";
 
   return (
-    <div
-      onClick={onActivate}
-      className={`cursor-pointer rounded-[14px] border p-4 transition ${borderClass}`}
-    >
+    <div onClick={onActivate} className={`cursor-pointer rounded-[14px] border p-4 transition ${borderClass}`}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span
-            className={`text-sm font-bold ${accent === "cyan" ? "text-cyan-300" : "text-amber-300"}`}
-          >
-            {label}
-          </span>
+          <span className={`text-sm font-bold ${accent === "cyan" ? "text-cyan-300" : "text-amber-300"}`}>{label}</span>
           {active && <span className="text-[11px] font-semibold text-gray-300">선택 중</span>}
         </div>
         <span className="text-xs text-gray-400 tabular-nums">
@@ -849,8 +830,11 @@ function TeamSummaryPanel({
             </div>
             {team.bestDuo && (
               <span>
-                최고 듀오: <strong className="text-gray-200">{team.bestDuo.playerA}·{team.bestDuo.playerB}</strong> (
-                {team.bestDuo.winRate}%)
+                최고 듀오:{" "}
+                <strong className="text-gray-200">
+                  {team.bestDuo.playerA}·{team.bestDuo.playerB}
+                </strong>{" "}
+                ({team.bestDuo.winRate}%)
               </span>
             )}
           </div>

@@ -66,7 +66,9 @@ describe("refreshHeroTalentBuilds", () => {
   });
 
   it("does not call any Heroes Profile endpoint in poll-only mode when no job is pending", async () => {
-    const deps = setup({ snapshot: { patch: "2.55.17", fetchedAt: new Date(), jobPath: null, pendingPatch: null, nextPollAt: null } });
+    const deps = setup({
+      snapshot: { patch: "2.55.17", fetchedAt: new Date(), jobPath: null, pendingPatch: null, nextPollAt: null },
+    });
     const result = await refreshHeroTalentBuilds({
       audience: "all",
       mode: "poll-only",

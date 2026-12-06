@@ -164,10 +164,7 @@ export function FantasyDuoRankingChart() {
             </thead>
             <tbody>
               {rows.map((row, index) => (
-                <tr
-                  key={row.duoName}
-                  className="border-t border-white/10 hover:bg-white/6 transition-colors"
-                >
+                <tr key={row.duoName} className="border-t border-white/10 hover:bg-white/6 transition-colors">
                   <td className="px-4 py-3 text-gray-400">{index + 1}</td>
                   <td className="px-4 py-3 font-medium text-white">{row.duoName}</td>
                   <td className="px-4 py-3">

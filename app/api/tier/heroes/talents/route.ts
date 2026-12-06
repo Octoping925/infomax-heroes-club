@@ -17,7 +17,10 @@ export async function GET(request: NextRequest) {
   const headers = { "Cache-Control": "no-store" };
 
   if (!audience) {
-    return NextResponse.json({ status: "invalid", error: "지원하지 않는 모드·리그 분류입니다." }, { status: 400, headers });
+    return NextResponse.json(
+      { status: "invalid", error: "지원하지 않는 모드·리그 분류입니다." },
+      { status: 400, headers },
+    );
   }
 
   if (!heroValue || !Object.hasOwn(HERO_CATALOG, heroValue)) {

@@ -110,7 +110,11 @@ export function HeroTalentBuildsSection({ result }: HeroTalentBuildsSectionProps
           </p>
         </div>
         {result?.status === "ready" && result.builds.length > 1 && (
-          <div className="inline-flex rounded-lg border border-white/15 bg-white/5 p-1" role="group" aria-label="특성 빌드 정렬">
+          <div
+            className="inline-flex rounded-lg border border-white/15 bg-white/5 p-1"
+            role="group"
+            aria-label="특성 빌드 정렬"
+          >
             {SORT_OPTIONS.map((option) => {
               const selected = sort === option.value;
               return (
@@ -154,14 +158,14 @@ export function HeroTalentBuildsSection({ result }: HeroTalentBuildsSectionProps
           {rankedBuilds.map((build, index) => {
             const buildKey = build.buildCopyCode ?? build.talents.map((t) => t.talentName).join("-") ?? String(index);
             const slotByTier = new Map(build.talents.map((slot) => [slot.tier, slot] as const));
-            const activeInRow = activeSlot?.buildKey === buildKey ? slotByTier.get(activeSlot.tier as (typeof HOTS_TALENT_TIERS)[number]) ?? null : null;
+            const activeInRow =
+              activeSlot?.buildKey === buildKey
+                ? (slotByTier.get(activeSlot.tier as (typeof HOTS_TALENT_TIERS)[number]) ?? null)
+                : null;
             const isCopied = build.buildCopyCode !== null && copiedCode === build.buildCopyCode;
 
             return (
-              <div
-                key={buildKey}
-                className={`p-3.5 sm:px-5 sm:py-4 ${build.isLowSample ? "bg-white/1.5" : ""}`}
-              >
+              <div key={buildKey} className={`p-3.5 sm:px-5 sm:py-4 ${build.isLowSample ? "bg-white/1.5" : ""}`}>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3 sm:gap-4">
                     <div className="flex w-16 shrink-0 items-center justify-center">
@@ -290,9 +294,7 @@ function TalentDetailCard({ slot }: { readonly slot: HeroMetaTalentSlotWithImage
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="rounded bg-cyan-300/15 px-1.5 py-0.5 text-[11px] font-bold text-cyan-200">
-          Lv {slot.tier}
-        </span>
+        <span className="rounded bg-cyan-300/15 px-1.5 py-0.5 text-[11px] font-bold text-cyan-200">Lv {slot.tier}</span>
         <span className="text-sm font-bold text-white">{slot.title}</span>
       </div>
       {(slot.hotkey || slot.cooldown) && (

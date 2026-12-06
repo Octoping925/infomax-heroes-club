@@ -3,9 +3,7 @@ import type { StrategyReportRequest, StrategyReportResponse } from "@/app/admin/
 import { prisma } from "@/config/prisma";
 import { buildStrategyReport, StrategyReportError } from "@/domain/hots/service/strategy-report";
 
-export async function POST(
-  request: NextRequest,
-): Promise<NextResponse<StrategyReportResponse | { error: string }>> {
+export async function POST(request: NextRequest): Promise<NextResponse<StrategyReportResponse | { error: string }>> {
   try {
     const body = (await request.json().catch(() => null)) as StrategyReportRequest | null;
     if (!body) {

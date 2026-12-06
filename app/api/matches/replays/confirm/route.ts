@@ -57,10 +57,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
     if (error instanceof MatchServiceError && error.status >= 400 && error.status < 500) {
       const code = error.status === 409 ? "MATCH_CONFIRM_CONFLICT" : "MATCH_CONFIRM_INVALID";
-      return jsonResponse(
-        { error: { code, message: error.message } },
-        { status: error.status },
-      );
+      return jsonResponse({ error: { code, message: error.message } }, { status: error.status });
     }
     console.error("[replays/confirm] unexpected error", error);
     return errorResponse("MATCH_CONFIRM_FAILED", 500);

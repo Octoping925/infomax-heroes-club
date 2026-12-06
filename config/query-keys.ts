@@ -36,8 +36,14 @@ export const statsQueryKeys = {
     players: {
       winRate: (nickname: string) => ["stats", "players", "win-rate", nickname],
       heroStats: (nickname: string, year?: number) => ["stats", "players", "hero-stats", nickname, year],
-      formTrend: (nickname: string, take: number, year?: number) =>
-        ["stats", "players", "form-trend", nickname, take, year],
+      formTrend: (nickname: string, take: number, year?: number) => [
+        "stats",
+        "players",
+        "form-trend",
+        nickname,
+        take,
+        year,
+      ],
       fantasyDuo: (params: FantasyDuoParams) => ["stats", "players", "fantasy-duo", params],
       matchWinRate: () => ["stats", "players", "match-win-rate"],
       overallWinRate: (year?: number) => ["stats", "players", "overall-win-rate", year],

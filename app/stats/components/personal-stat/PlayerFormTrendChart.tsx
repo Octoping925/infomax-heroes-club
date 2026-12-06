@@ -62,7 +62,10 @@ export function PlayerFormTrendChart({ nickname }: Props) {
         meanBy(windowPoints, (item) => (item.kills + item.takedowns) / Math.max(item.deaths, 1)),
         2,
       );
-      const rollingDpm = round(meanBy(windowPoints, (item) => item.dpm), 0);
+      const rollingDpm = round(
+        meanBy(windowPoints, (item) => item.dpm),
+        0,
+      );
 
       return {
         point,

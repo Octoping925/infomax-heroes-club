@@ -406,8 +406,7 @@ function buildTeamSummary(input: {
       updateCountsByResult(recentCounts, row.gameTeam.result);
     }
 
-    const primaryRole =
-      Array.from(roleCounts.entries()).toSorted((left, right) => right[1] - left[1])[0]?.[0] ?? null;
+    const primaryRole = Array.from(roleCounts.entries()).toSorted((left, right) => right[1] - left[1])[0]?.[0] ?? null;
 
     const topHeroes: MatchupPlayerHeroChip[] = Array.from(heroCounts.entries(), ([hero, counts]) => {
       const stats = buildWinRateStatsFromCounts(counts);
@@ -439,11 +438,26 @@ function buildTeamSummary(input: {
   const qualifiedType = roster.filter((player) => player.matchTypeStats.totalGames > 0);
 
   const averageOverallWinRate =
-    qualifiedOverall.length > 0 ? round(meanBy(qualifiedOverall, (p) => p.overallStats.winRate), 1) : 50;
+    qualifiedOverall.length > 0
+      ? round(
+          meanBy(qualifiedOverall, (p) => p.overallStats.winRate),
+          1,
+        )
+      : 50;
   const averageRecentWinRate =
-    qualifiedRecent.length > 0 ? round(meanBy(qualifiedRecent, (p) => p.recentStats.winRate), 1) : averageOverallWinRate;
+    qualifiedRecent.length > 0
+      ? round(
+          meanBy(qualifiedRecent, (p) => p.recentStats.winRate),
+          1,
+        )
+      : averageOverallWinRate;
   const averageMatchTypeWinRate =
-    qualifiedType.length > 0 ? round(meanBy(qualifiedType, (p) => p.matchTypeStats.winRate), 1) : averageOverallWinRate;
+    qualifiedType.length > 0
+      ? round(
+          meanBy(qualifiedType, (p) => p.matchTypeStats.winRate),
+          1,
+        )
+      : averageOverallWinRate;
 
   const roleCoverage: MatchupRoleCoverage[] = ROLE_ORDER.map((role) => {
     const specialists = roster.filter((player) => player.primaryRole === role).map((player) => player.playerNickname);
@@ -470,7 +484,12 @@ function buildTeamSummary(input: {
     null;
 
   const averageSynergyWinRate =
-    qualifiedPairs.length > 0 ? round(meanBy(qualifiedPairs, (pair) => pair.winRate), 1) : null;
+    qualifiedPairs.length > 0
+      ? round(
+          meanBy(qualifiedPairs, (pair) => pair.winRate),
+          1,
+        )
+      : null;
 
   return {
     label: input.label,
@@ -482,7 +501,8 @@ function buildTeamSummary(input: {
     roleCoverage,
     missingRoles,
     bestDuo,
-    jinxDuo: bestDuo && jinxDuo && bestDuo.playerA === jinxDuo.playerA && bestDuo.playerB === jinxDuo.playerB ? null : jinxDuo,
+    jinxDuo:
+      bestDuo && jinxDuo && bestDuo.playerA === jinxDuo.playerA && bestDuo.playerB === jinxDuo.playerB ? null : jinxDuo,
     leaderStat: chosenLeader,
   };
 }
@@ -653,9 +673,7 @@ function buildCrossTeamStats(
 
   const qualifiedForEdge = allRivalries.filter((row) => row.matches >= 2);
   const headToHeadEdge =
-    qualifiedForEdge.length > 0
-      ? round(meanBy(qualifiedForEdge, (row) => row.teamAWinRate - 50) * 2, 1)
-      : 0;
+    qualifiedForEdge.length > 0 ? round(meanBy(qualifiedForEdge, (row) => row.teamAWinRate - 50) * 2, 1) : 0;
 
   const rivalries = allRivalries
     .toSorted(
@@ -687,11 +705,7 @@ function calculateWinProbability(input: {
 
   // Weighted composite edge in percentage points (-50 ~ +50), scaled smoothly to 20% ~ 80%
   const compositeEdge =
-    recentFormEdge * 0.35 +
-    overallEdge * 0.25 +
-    synergyEdge * 0.15 +
-    input.headToHeadEdge * 0.15 +
-    matchTypeEdge * 0.1;
+    recentFormEdge * 0.35 + overallEdge * 0.25 + synergyEdge * 0.15 + input.headToHeadEdge * 0.15 + matchTypeEdge * 0.1;
 
   const rawTeamA = 50 + compositeEdge * 0.55;
   const teamA = round(Math.max(20, Math.min(80, rawTeamA)), 1);
@@ -746,8 +760,7 @@ function buildStorylines(input: {
   if (standoutRivalry) {
     const diff = Math.abs(standoutRivalry.teamAWinRate - 50);
     if (diff >= 12) {
-      const winner =
-        standoutRivalry.teamAWinRate > 50 ? standoutRivalry.teamANickname : standoutRivalry.teamBNickname;
+      const winner = standoutRivalry.teamAWinRate > 50 ? standoutRivalry.teamANickname : standoutRivalry.teamBNickname;
       const challenger =
         standoutRivalry.teamAWinRate > 50 ? standoutRivalry.teamBNickname : standoutRivalry.teamANickname;
       const wins = Math.max(standoutRivalry.teamAWins, standoutRivalry.teamBWins);
@@ -773,7 +786,9 @@ function buildStorylines(input: {
     input.teamB.bestDuo ? { team: "B팀", duo: input.teamB.bestDuo } : null,
   ]
     .filter((item): item is { team: string; duo: MatchupSynergyHighlight } => Boolean(item && item.duo.winRate >= 58))
-    .toSorted((left, right) => right.duo.winRate - left.duo.winRate || right.duo.sameTeamMatches - left.duo.sameTeamMatches);
+    .toSorted(
+      (left, right) => right.duo.winRate - left.duo.winRate || right.duo.sameTeamMatches - left.duo.sameTeamMatches,
+    );
 
   if (hotDuos[0]) {
     const { team, duo } = hotDuos[0];
@@ -789,8 +804,12 @@ function buildStorylines(input: {
     input.teamA.jinxDuo ? { team: "A팀", duo: input.teamA.jinxDuo } : null,
     input.teamB.jinxDuo ? { team: "B팀", duo: input.teamB.jinxDuo } : null,
   ]
-    .filter((item): item is { team: string; duo: MatchupSynergyHighlight } => Boolean(item && item.duo.sameTeamMatches >= 3))
-    .toSorted((left, right) => left.duo.winRate - right.duo.winRate || right.duo.sameTeamMatches - left.duo.sameTeamMatches);
+    .filter((item): item is { team: string; duo: MatchupSynergyHighlight } =>
+      Boolean(item && item.duo.sameTeamMatches >= 3),
+    )
+    .toSorted(
+      (left, right) => left.duo.winRate - right.duo.winRate || right.duo.sameTeamMatches - left.duo.sameTeamMatches,
+    );
 
   if (jinxDuos[0]) {
     const { team, duo } = jinxDuos[0];
@@ -828,7 +847,9 @@ function buildStorylines(input: {
   const leaderHighlights = [
     input.teamA.leaderStat ? { team: "A팀", stat: input.teamA.leaderStat } : null,
     input.teamB.leaderStat ? { team: "B팀", stat: input.teamB.leaderStat } : null,
-  ].filter((item): item is { team: string; stat: MatchupLeaderStat } => Boolean(item && item.stat.matchesAsLeader >= 2));
+  ].filter((item): item is { team: string; stat: MatchupLeaderStat } =>
+    Boolean(item && item.stat.matchesAsLeader >= 2),
+  );
 
   if (leaderHighlights.length > 0 && storylines.length < 5) {
     const topLeader = leaderHighlights.toSorted(

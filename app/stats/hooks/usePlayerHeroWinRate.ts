@@ -10,7 +10,9 @@ export function usePlayerHeroWinRate(nickname: string) {
   const { data, error } = useSuspenseQuery<PlayerHeroWinRateResponse>({
     queryKey: statsQueryKeys.stats.players.heroStats(nickname, year),
     queryFn: async () => {
-      const response = await fetch(buildStatsUrl(`/api/stats/players/${encodeURIComponent(nickname)}/heroes`, { year }));
+      const response = await fetch(
+        buildStatsUrl(`/api/stats/players/${encodeURIComponent(nickname)}/heroes`, { year }),
+      );
 
       if (response.ok) return (await response.json()) as PlayerHeroWinRateResponse;
 

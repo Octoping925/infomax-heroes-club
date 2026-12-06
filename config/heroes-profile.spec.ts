@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { getLatestMajorSubPatch, heroesProfileDailySource, heroesProfileSource, HeroesProfileRequestError, parseLatestMajorSubPatch, parseReferenceOptions, validateJobLocation } from "./heroes-profile";
+import {
+  getLatestMajorSubPatch,
+  heroesProfileDailySource,
+  heroesProfileSource,
+  HeroesProfileRequestError,
+  parseLatestMajorSubPatch,
+  parseReferenceOptions,
+  validateJobLocation,
+} from "./heroes-profile";
 
 describe("validateJobLocation", () => {
   it("accepts only Heroes Profile v1 jobs", () => {
@@ -12,28 +20,41 @@ describe("validateJobLocation", () => {
 
 describe("parseReferenceOptions", () => {
   it("extracts unique major patches and playable map names", () => {
-    expect(parseReferenceOptions(
-      { patches: [{ version: "2.55.17.97771" }, { version: "2.55.16.97039" }, { version: "2.54.4.1" }] },
-      { maps: [{ name: "Alterac Pass", playable: 1 }, { name: "Old Map", playable: 0 }] },
-    )).toEqual({ patches: ["2.55", "2.54"], maps: ["Alterac Pass"] });
+    expect(
+      parseReferenceOptions(
+        { patches: [{ version: "2.55.17.97771" }, { version: "2.55.16.97039" }, { version: "2.54.4.1" }] },
+        {
+          maps: [
+            { name: "Alterac Pass", playable: 1 },
+            { name: "Old Map", playable: 0 },
+          ],
+        },
+      ),
+    ).toEqual({ patches: ["2.55", "2.54"], maps: ["Alterac Pass"] });
   });
 
   it("accepts a flat patch list containing version strings", () => {
-    expect(parseReferenceOptions(
-      { patches: ["2.55.17.97771", "2.54.4.1"] },
-      { maps: [{ name: "Alterac Pass", playable: 1 }] },
-    ).patches).toEqual(["2.55", "2.54"]);
+    expect(
+      parseReferenceOptions(
+        { patches: ["2.55.17.97771", "2.54.4.1"] },
+        { maps: [{ name: "Alterac Pass", playable: 1 }] },
+      ).patches,
+    ).toEqual(["2.55", "2.54"]);
   });
 });
 
 describe("parseLatestMajorSubPatch", () => {
   it("selects the newest valid subpatch rather than the major patch aggregate", () => {
-    expect(parseLatestMajorSubPatch({ patches: [
-      { game_version: "2.55.9.98000" },
-      { game_version: "2.55.17.97771" },
-      { game_version: "2.55.16.97039" },
-      { game_version: "2.56.1.1", valid_globals: false },
-    ] })).toBe("2.55.17");
+    expect(
+      parseLatestMajorSubPatch({
+        patches: [
+          { game_version: "2.55.9.98000" },
+          { game_version: "2.55.17.97771" },
+          { game_version: "2.55.16.97039" },
+          { game_version: "2.56.1.1", valid_globals: false },
+        ],
+      }),
+    ).toBe("2.55.17");
   });
 
   it("throws when patch options do not include a major subpatch", () => {
@@ -41,29 +62,46 @@ describe("parseLatestMajorSubPatch", () => {
   });
 
   it("reads the current subpatch from the Heroes Profile patches endpoint", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({
-      patches: [{ game_version: "2.55.17.97771" }],
-    })));
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          patches: [{ game_version: "2.55.17.97771" }],
+        }),
+      ),
+    );
     await expect(getLatestMajorSubPatch("test-key", fetcher)).resolves.toBe("2.55.17");
   });
 });
 
 describe("heroesProfileSource", () => {
   it("keeps polling the same job when a 202 response omits Location", async () => {
-    const fetcher = vi.fn<typeof fetch>()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ async: true }), {
-        status: 202,
-        headers: { Location: "/v1/jobs/abc-123", "Retry-After": "10" },
-      }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ async: true }), {
-        status: 202,
-        headers: { "Retry-After": "12" },
-      }));
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ async: true }), {
+          status: 202,
+          headers: { Location: "/v1/jobs/abc-123", "Retry-After": "10" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ async: true }), {
+          status: 202,
+          headers: { "Retry-After": "12" },
+        }),
+      );
     const source = heroesProfileSource("test-key", fetcher);
     const filters = { mode: "sl", region: "ALL", patch: "2.55", map: null, leagueTier: null } as const;
 
-    expect(await source.fetchStats(filters)).toEqual({ kind: "pending", jobPath: "/jobs/abc-123", retryAfterSeconds: 10 });
-    expect(await source.pollJob("/jobs/abc-123")).toEqual({ kind: "pending", jobPath: "/jobs/abc-123", retryAfterSeconds: 12 });
+    expect(await source.fetchStats(filters)).toEqual({
+      kind: "pending",
+      jobPath: "/jobs/abc-123",
+      retryAfterSeconds: 10,
+    });
+    expect(await source.pollJob("/jobs/abc-123")).toEqual({
+      kind: "pending",
+      jobPath: "/jobs/abc-123",
+      retryAfterSeconds: 12,
+    });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });
@@ -73,12 +111,15 @@ describe("heroesProfileDailySource", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-09-29T00:00:00.000Z"));
     try {
-      const fetcher = vi.fn<typeof fetch>()
+      const fetcher = vi
+        .fn<typeof fetch>()
         .mockResolvedValueOnce(new Response(JSON.stringify({ patches: [{ game_version: "2.57.0.1" }] })))
-        .mockResolvedValueOnce(new Response(null, {
-          status: 202,
-          headers: { Location: "/v1/jobs/map-123", "Retry-After": "10" },
-        }))
+        .mockResolvedValueOnce(
+          new Response(null, {
+            status: 202,
+            headers: { Location: "/v1/jobs/map-123", "Retry-After": "10" },
+          }),
+        )
         .mockResolvedValueOnce(new Response(JSON.stringify({ data: {} })));
       const source = heroesProfileDailySource("test-key", fetcher);
 

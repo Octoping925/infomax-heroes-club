@@ -19,9 +19,7 @@ function parseNicknamesParam(raw: string | null): string[] {
  * 공개 매치업 프리뷰 데이터 조회
  * GET /api/stats/matchup-preview?a=nick1,nick2&b=nick3,nick4&type=LUNCH&leaderA=nick1&leaderB=nick3
  */
-export async function GET(
-  request: NextRequest,
-): Promise<NextResponse<MatchupPreviewResponse | { error: string }>> {
+export async function GET(request: NextRequest): Promise<NextResponse<MatchupPreviewResponse | { error: string }>> {
   try {
     const searchParams = request.nextUrl.searchParams;
     const teamANicknames = parseNicknamesParam(searchParams.get("a"));

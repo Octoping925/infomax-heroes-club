@@ -65,10 +65,7 @@ export function issueReplayDraft(
   return token;
 }
 
-export function verifyReplayDraft(
-  token: string,
-  options: { readonly now?: Date } = {},
-): ReplayDraftClaims {
+export function verifyReplayDraft(token: string, options: { readonly now?: Date } = {}): ReplayDraftClaims {
   if (Buffer.byteLength(token) > REPLAY_DRAFT_MAX_TOKEN_BYTES) {
     throw new ReplayDraftError("DRAFT_TOO_LARGE");
   }

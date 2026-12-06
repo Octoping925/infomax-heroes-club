@@ -38,10 +38,7 @@ export default function HeroStatHighlights({ stats, onViewRecord }: Props) {
           const frequent = kind === "frequent";
 
           return (
-            <article
-              key={kind}
-              className="flex min-w-0 flex-col rounded-xl border border-white/10 bg-white/3 p-4"
-            >
+            <article key={kind} className="flex min-w-0 flex-col rounded-xl border border-white/10 bg-white/3 p-4">
               <h4 className="text-sm font-semibold text-gray-300">{title}</h4>
               <div className="my-3 flex min-h-[64px] items-center gap-3">
                 <Image
@@ -56,16 +53,19 @@ export default function HeroStatHighlights({ stats, onViewRecord }: Props) {
                   <p className={`mt-1 leading-none font-bold tracking-tight tabular-nums ${numberStyle}`}>
                     {frequent ? (
                       <>
-                        {stat.totalGames}<span className="ml-1 text-sm font-medium text-gray-300">경기</span>
+                        {stat.totalGames}
+                        <span className="ml-1 text-sm font-medium text-gray-300">경기</span>
                       </>
-                    ) : winRate}
+                    ) : (
+                      winRate
+                    )}
                   </p>
                 </div>
               </div>
               <div className="mt-auto border-t border-white/10 pt-2">
                 <p className="text-xs leading-relaxed text-gray-300 tabular-nums">
-                  {frequent ? `승률 ${winRate}` : games} · {stat.wins}승 {stat.draws > 0 && `${stat.draws}무 `}{stat.losses}패
-                  {!frequent && stat === mostPlayed && ` · ${mostPlayedLabel}`}
+                  {frequent ? `승률 ${winRate}` : games} · {stat.wins}승 {stat.draws > 0 && `${stat.draws}무 `}
+                  {stat.losses}패{!frequent && stat === mostPlayed && ` · ${mostPlayedLabel}`}
                 </p>
                 <button
                   type="button"
@@ -86,9 +86,8 @@ export default function HeroStatHighlights({ stats, onViewRecord }: Props) {
         </summary>
         <p className="pb-1 leading-relaxed">
           {MIN_HERO_HIGHLIGHT_GAMES}경기 이상 플레이한 영웅을 살펴봅니다. 승률과 패율은 50% 전적 15경기를 더해 계산하고,
-          경기 수가 적을수록 점수를 더 보수적으로 매깁니다. 무승부는 0.5승과 0.5패로 반영합니다.
-          승률과 패율 카드는 보정 점수가 50을 넘긴 영웅 중 점수가 가장 높은 영웅을 보여줍니다.
-          3경기 전승·전패도 후보에 오릅니다.
+          경기 수가 적을수록 점수를 더 보수적으로 매깁니다. 무승부는 0.5승과 0.5패로 반영합니다. 승률과 패율 카드는 보정
+          점수가 50을 넘긴 영웅 중 점수가 가장 높은 영웅을 보여줍니다. 3경기 전승·전패도 후보에 오릅니다.
         </p>
       </details>
     </section>

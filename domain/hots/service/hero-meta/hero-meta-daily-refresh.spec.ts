@@ -1,10 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
-import { refreshHeroMetaDaily, refreshHeroMetaMapsDaily, type HeroMetaDailySource, type HeroMetaDailyStore } from "./hero-meta-daily-refresh";
+import {
+  refreshHeroMetaDaily,
+  refreshHeroMetaMapsDaily,
+  type HeroMetaDailySource,
+  type HeroMetaDailyStore,
+} from "./hero-meta-daily-refresh";
 
 const overallRaw = { data: [{ name: "Ana", games_played: 120, wins: 60, losses: 60, win_rate: 50, pick_rate: 10 }] };
-const groupedRaw = { data: {
-  "Alterac Pass": [{ name: "Yrel", games_played: 120, wins: 60, losses: 60, win_rate: 50, pick_rate: 10 }],
-} };
+const groupedRaw = {
+  data: {
+    "Alterac Pass": [{ name: "Yrel", games_played: 120, wins: 60, losses: 60, win_rate: 50, pick_rate: 10 }],
+  },
+};
 
 function setup(mapResult: Awaited<ReturnType<HeroMetaDailySource["fetchStats"]>> = { kind: "ready", raw: groupedRaw }) {
   const store = {
@@ -31,7 +38,10 @@ describe("refreshHeroMetaDaily map datasets", () => {
   it("collects only the requested all-map audience", async () => {
     const deps = setup();
     const results = await refreshHeroMetaDaily({
-      now: new Date("2026-09-28T00:00:00.000Z"), deadline: Date.now() + 10_000, audience: "all", ...deps,
+      now: new Date("2026-09-28T00:00:00.000Z"),
+      deadline: Date.now() + 10_000,
+      audience: "all",
+      ...deps,
     });
 
     expect(results).toEqual([{ audience: "all", status: "ready", patch: "2.55.17", rows: 1, error: undefined }]);
@@ -43,10 +53,15 @@ describe("refreshHeroMetaDaily map datasets", () => {
   it("collects only the requested grouped-map audience", async () => {
     const deps = setup();
     const results = await refreshHeroMetaMapsDaily({
-      now: new Date("2026-09-28T00:00:00.000Z"), deadline: Date.now() + 10_000, audience: "platinum_plus", ...deps,
+      now: new Date("2026-09-28T00:00:00.000Z"),
+      deadline: Date.now() + 10_000,
+      audience: "platinum_plus",
+      ...deps,
     });
 
-    expect(results).toEqual([{ audience: "platinum_plus", status: "ready", patch: "2.55.17", rows: 0, mapRows: 1, error: undefined }]);
+    expect(results).toEqual([
+      { audience: "platinum_plus", status: "ready", patch: "2.55.17", rows: 0, mapRows: 1, error: undefined },
+    ]);
     expect(deps.source.fetchMapStats).toHaveBeenCalledTimes(1);
     expect(deps.source.fetchMapStats).toHaveBeenCalledWith("2.55.17", "platinum_plus");
     expect(deps.store.claimMapDaily).toHaveBeenCalledTimes(1);
@@ -54,7 +69,12 @@ describe("refreshHeroMetaDaily map datasets", () => {
 
   it("refreshes only overall stats without touching grouped map requests", async () => {
     const deps = setup();
-    const results = await refreshHeroMetaDaily({ now: new Date("2026-09-28T00:00:00.000Z"), deadline: Date.now() + 10_000, audience: "all", ...deps });
+    const results = await refreshHeroMetaDaily({
+      now: new Date("2026-09-28T00:00:00.000Z"),
+      deadline: Date.now() + 10_000,
+      audience: "all",
+      ...deps,
+    });
 
     expect(deps.source.fetchStats).toHaveBeenCalledTimes(1);
     expect(deps.source.fetchMapStats).not.toHaveBeenCalled();
@@ -65,7 +85,12 @@ describe("refreshHeroMetaDaily map datasets", () => {
 
   it("persists a pending grouped-map job in the map-only refresh", async () => {
     const deps = setup({ kind: "pending", jobPath: "/jobs/map-123", retryAfterSeconds: 60 });
-    const results = await refreshHeroMetaMapsDaily({ now: new Date("2026-09-28T00:00:00.000Z"), deadline: Date.now() + 5_000, audience: "all", ...deps });
+    const results = await refreshHeroMetaMapsDaily({
+      now: new Date("2026-09-28T00:00:00.000Z"),
+      deadline: Date.now() + 5_000,
+      audience: "all",
+      ...deps,
+    });
 
     expect(deps.source.fetchStats).not.toHaveBeenCalled();
     expect(deps.source.fetchMapStats).toHaveBeenCalledTimes(1);
@@ -77,7 +102,12 @@ describe("refreshHeroMetaDaily map datasets", () => {
 
   it("uses map-specific daily claims and only saves map datasets", async () => {
     const deps = setup();
-    const results = await refreshHeroMetaMapsDaily({ now: new Date("2026-09-28T00:00:00.000Z"), deadline: Date.now() + 10_000, audience: "all", ...deps });
+    const results = await refreshHeroMetaMapsDaily({
+      now: new Date("2026-09-28T00:00:00.000Z"),
+      deadline: Date.now() + 10_000,
+      audience: "all",
+      ...deps,
+    });
 
     expect(deps.store.claimMapDaily).toHaveBeenCalledTimes(1);
     expect(deps.store.claimDaily).not.toHaveBeenCalled();
@@ -85,6 +115,8 @@ describe("refreshHeroMetaDaily map datasets", () => {
     expect(deps.source.fetchMapStats).toHaveBeenCalledTimes(1);
     expect(deps.store.saveMapReady).toHaveBeenCalledTimes(1);
     expect(deps.store.saveReady).not.toHaveBeenCalled();
-    expect(results.every((result) => result.status === "ready" && result.rows === 0 && result.mapRows === 1)).toBe(true);
+    expect(results.every((result) => result.status === "ready" && result.rows === 0 && result.mapRows === 1)).toBe(
+      true,
+    );
   });
 });

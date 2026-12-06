@@ -60,9 +60,9 @@ describe("replay import state", () => {
           ...preview.game,
           team1: {
             ...preview.game.team1,
-            players: preview.game.team1.players.map((player, index) => index === 0
-              ? { ...player, suggestedNickname: "known" }
-              : player),
+            players: preview.game.team1.players.map((player, index) =>
+              index === 0 ? { ...player, suggestedNickname: "known" } : player,
+            ),
           },
         },
       }),
@@ -73,7 +73,11 @@ describe("replay import state", () => {
 
   it("rejects a wrong extension, oversized replay, and files beyond the batch limit", () => {
     const result = validateReplayFiles(
-      [file("notes.txt"), file("huge.StormReplay", 4_000_001), ...Array.from({ length: 11 }, (_, index) => file(`${index}.StormReplay`))],
+      [
+        file("notes.txt"),
+        file("huge.StormReplay", 4_000_001),
+        ...Array.from({ length: 11 }, (_, index) => file(`${index}.StormReplay`)),
+      ],
       0,
     );
 
@@ -116,10 +120,7 @@ describe("replay import state", () => {
     state = replayImportReducer(state, { type: "FILE_MOVED", id: "broken", direction: "up" });
     state = replayImportReducer(state, { type: "FILE_MOVED", id: "second", direction: "up" });
 
-    expect(buildConfirmRequest(state).drafts.map((draft) => draft.token)).toEqual([
-      "token-second",
-      "token-first",
-    ]);
+    expect(buildConfirmRequest(state).drafts.map((draft) => draft.token)).toEqual(["token-second", "token-first"]);
   });
 
   it("preserves choices for an unchanged hash after reparsing", () => {
@@ -202,12 +203,14 @@ describe("replay import state", () => {
   it("reports each blocking review reason while parse errors remain removable and non-blocking", () => {
     let state = readyState({ players });
 
-    expect(getBlockingReasons(state)).toEqual(expect.arrayContaining([
-      expect.objectContaining({ code: "MISSING_PLAYER_MAPPING" }),
-      expect.objectContaining({ code: "AMBIGUOUS_ORIENTATION" }),
-      expect.objectContaining({ code: "MISSING_TEAM1_LEADER" }),
-      expect.objectContaining({ code: "MISSING_TEAM2_LEADER" }),
-    ]));
+    expect(getBlockingReasons(state)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: "MISSING_PLAYER_MAPPING" }),
+        expect.objectContaining({ code: "AMBIGUOUS_ORIENTATION" }),
+        expect.objectContaining({ code: "MISSING_TEAM1_LEADER" }),
+        expect.objectContaining({ code: "MISSING_TEAM2_LEADER" }),
+      ]),
+    );
 
     state = replayImportReducer(state, {
       type: "FILES_ADDED",
@@ -240,10 +243,12 @@ describe("replay import state", () => {
       });
     }
 
-    expect(getBlockingReasons(state)).toEqual(expect.arrayContaining([
-      expect.objectContaining({ code: "MIXED_DATES" }),
-      expect.objectContaining({ code: "PLAYER_COLLISION" }),
-    ]));
+    expect(getBlockingReasons(state)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: "MIXED_DATES" }),
+        expect.objectContaining({ code: "PLAYER_COLLISION" }),
+      ]),
+    );
   });
 
   it("blocks the same replay hash from being confirmed twice", () => {
@@ -258,9 +263,11 @@ describe("replay import state", () => {
       parsed: parsed(first.parsed.sourceReplayHash, replay()),
     });
 
-    expect(getBlockingReasons(state)).toContainEqual(expect.objectContaining({
-      code: "DUPLICATE_REPLAY",
-    }));
+    expect(getBlockingReasons(state)).toContainEqual(
+      expect.objectContaining({
+        code: "DUPLICATE_REPLAY",
+      }),
+    );
   });
 });
 
@@ -290,10 +297,16 @@ function file(name: string, size = 100, id = name): ReplayFileDescriptor {
 }
 
 function parsed(sourceReplayHash: string, preview: NormalizedReplay): ParsedReplay {
-  return { sourceReplayHash, draft: `token-${sourceReplayHash[0] === "a" ? "first" : sourceReplayHash[0] === "b" ? "second" : "changed"}`, preview };
+  return {
+    sourceReplayHash,
+    draft: `token-${sourceReplayHash[0] === "a" ? "first" : sourceReplayHash[0] === "b" ? "second" : "changed"}`,
+    preview,
+  };
 }
 
-function replay(options: { readonly dateKey?: string; readonly map?: "CursedHollow" | "DragonShire"; readonly start?: number } = {}): NormalizedReplay {
+function replay(
+  options: { readonly dateKey?: string; readonly map?: "CursedHollow" | "DragonShire"; readonly start?: number } = {},
+): NormalizedReplay {
   const start = options.start ?? 1;
   const dateKey = options.dateKey ?? "20250805";
   const team = (offset: number, win: boolean) => ({

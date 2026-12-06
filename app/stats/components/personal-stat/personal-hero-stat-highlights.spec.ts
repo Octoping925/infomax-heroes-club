@@ -5,7 +5,14 @@ import { describe, expect, it } from "vitest";
 import { getPersonalHeroStatHighlights } from "./personal-hero-stat-highlights";
 
 function record(hero: Hero, wins: number, losses: number, draws = 0): HeroWinRateResponse {
-  return { hero, wins, losses, draws, totalGames: wins + losses + draws, winRate: calculateWinRate(wins, losses, draws) };
+  return {
+    hero,
+    wins,
+    losses,
+    draws,
+    totalGames: wins + losses + draws,
+    winRate: calculateWinRate(wins, losses, draws),
+  };
 }
 
 describe("getPersonalHeroStatHighlights", () => {
@@ -27,13 +34,9 @@ describe("getPersonalHeroStatHighlights", () => {
     const illidan = record("Illidan", 1, 3);
     const muradin = record("Muradin", 0, 0, 12);
 
-    expect(getPersonalHeroStatHighlights([
-      record("Genji", 2, 1),
-      record("Uther", 1, 2),
-      jaina,
-      illidan,
-      muradin,
-    ])).toEqual({
+    expect(
+      getPersonalHeroStatHighlights([record("Genji", 2, 1), record("Uther", 1, 2), jaina, illidan, muradin]),
+    ).toEqual({
       strong: undefined,
       weak: undefined,
       mostPlayed: muradin,

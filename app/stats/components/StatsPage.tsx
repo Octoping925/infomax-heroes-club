@@ -8,16 +8,30 @@ import { Loading } from "@/components/Loading";
 import { StatsYearContext, useStatsYearFilter } from "../hooks/useStatsYearFilter";
 import { StatsErrorBoundary } from "./StatsErrorBoundary";
 
-const TeamSwitchChart = lazy(() => import("./team-switch-chart").then((module) => ({ default: module.TeamSwitchChart })));
-const AvgStatsRankingChart = lazy(() => import("./avg-kills-deaths-ranking-chart").then((module) => ({ default: module.AvgStatsRankingChart })));
-const FantasyDuoRankingChart = lazy(() => import("./fantasy-duo-ranking-chart").then((module) => ({ default: module.FantasyDuoRankingChart })));
-const HeroDuoRankingChart = lazy(() => import("./hero-duo-ranking-chart").then((module) => ({ default: module.HeroDuoRankingChart })));
-const ScrimStatTab = lazy(() => import("./scrim-stat/scrim-stat-tab").then((module) => ({ default: module.ScrimStatTab })));
+const TeamSwitchChart = lazy(() =>
+  import("./team-switch-chart").then((module) => ({ default: module.TeamSwitchChart })),
+);
+const AvgStatsRankingChart = lazy(() =>
+  import("./avg-kills-deaths-ranking-chart").then((module) => ({ default: module.AvgStatsRankingChart })),
+);
+const FantasyDuoRankingChart = lazy(() =>
+  import("./fantasy-duo-ranking-chart").then((module) => ({ default: module.FantasyDuoRankingChart })),
+);
+const HeroDuoRankingChart = lazy(() =>
+  import("./hero-duo-ranking-chart").then((module) => ({ default: module.HeroDuoRankingChart })),
+);
+const ScrimStatTab = lazy(() =>
+  import("./scrim-stat/scrim-stat-tab").then((module) => ({ default: module.ScrimStatTab })),
+);
 const RivalryTab = lazy(() => import("../rivalry/rivalry-tab").then((module) => ({ default: module.RivalryTab })));
 const MapStatTab = lazy(() => import("./map-stat/map-stat-tab").then((module) => ({ default: module.MapStatTab })));
 const CounterPickTab = lazy(() => import("./counter-pick-tab").then((module) => ({ default: module.CounterPickTab })));
-const TeamComposerTab = lazy(() => import("./team-composer/team-composer-tab").then((module) => ({ default: module.TeamComposerTab })));
-const TeammateFrequencyTab = lazy(() => import("./teammate-frequency-tab").then((module) => ({ default: module.TeammateFrequencyTab })));
+const TeamComposerTab = lazy(() =>
+  import("./team-composer/team-composer-tab").then((module) => ({ default: module.TeamComposerTab })),
+);
+const TeammateFrequencyTab = lazy(() =>
+  import("./teammate-frequency-tab").then((module) => ({ default: module.TeammateFrequencyTab })),
+);
 
 type TabType =
   | "personalStats"
@@ -95,7 +109,11 @@ export function StatsPageLayout({ players, availableYears }: Props) {
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">내전 기록실</h1>
             <p className="mt-2 text-sm leading-6 text-gray-400">우리의 경기를 숫자로 돌아보세요.</p>
           </div>
-          {statsYear.selectedYear && <p className="text-sm text-gray-400">현재 기록 <span className="ml-2 font-semibold tabular-nums text-white">{statsYear.selectedYear}년</span></p>}
+          {statsYear.selectedYear && (
+            <p className="text-sm text-gray-400">
+              현재 기록 <span className="ml-2 font-semibold tabular-nums text-white">{statsYear.selectedYear}년</span>
+            </p>
+          )}
         </div>
         <div className="grid gap-8 pt-6 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-10 lg:pt-8">
           <nav aria-label="통계 탐색" className="min-w-0">
@@ -135,75 +153,83 @@ export function StatsPageLayout({ players, availableYears }: Props) {
                 </button>
               ))}
             </div>
-              <div className="flex flex-wrap items-end justify-between gap-4 pb-5 pt-7">
-                <div>
-                  <h2 className="text-xl font-bold text-white sm:text-2xl">{selectedTab.label}</h2>
-                  <p className="mt-1.5 text-sm text-gray-400">{selectedTab.group === "player" ? "선수를 선택해 기록을 살펴보세요." : selectedTab.group === "scrim" ? "내전의 기록과 흐름을 확인하세요." : selectedTab.group === "ranking" ? "함께한 경기에서 발견한 순위입니다." : "다음 경기를 위한 기록을 살펴보세요."}</p>
-                </div>
-                {SHOW_PLAYER_SELECT_TABS.has(activeTab) && (
-                  <select
-                    value={selectedPlayer?.id ?? ""}
-                    onChange={(event) => handleSelectPlayer(event.target.value)}
-                    aria-label="플레이어 선택"
-                    className="min-h-11 max-w-52 rounded-lg border border-white/15 bg-[#0a0a12] px-3 py-2.5 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-                  >
-                    {players.map((player) => (
-                      <option key={player.id} value={player.id}>
-                        {player.name} ({player.nickname})
-                      </option>
-                    ))}
-                  </select>
-                )}
+            <div className="flex flex-wrap items-end justify-between gap-4 pb-5 pt-7">
+              <div>
+                <h2 className="text-xl font-bold text-white sm:text-2xl">{selectedTab.label}</h2>
+                <p className="mt-1.5 text-sm text-gray-400">
+                  {selectedTab.group === "player"
+                    ? "선수를 선택해 기록을 살펴보세요."
+                    : selectedTab.group === "scrim"
+                      ? "내전의 기록과 흐름을 확인하세요."
+                      : selectedTab.group === "ranking"
+                        ? "함께한 경기에서 발견한 순위입니다."
+                        : "다음 경기를 위한 기록을 살펴보세요."}
+                </p>
               </div>
-
-              {availableYears.length > 0 && (
-                <div className="mb-7 border-y border-white/10 py-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="mr-2 text-xs font-semibold text-gray-400">기준 연도</span>
-                    {statsYear.availableYears.map((year) => (
-                      <button
-                        key={year}
-                        type="button"
-                        onClick={() => statsYear.setSelectedYear(year)}
-                        className={`min-h-11 min-w-11 rounded-md px-3 py-1.5 text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                          statsYear.selectedYear === year
-                            ? "bg-cyan-500 text-black"
-                            : "text-gray-400 hover:bg-white/10 hover:text-white"
-                        }`}
-                        aria-pressed={statsYear.selectedYear === year}
-                      >
-                        {year}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+              {SHOW_PLAYER_SELECT_TABS.has(activeTab) && (
+                <select
+                  value={selectedPlayer?.id ?? ""}
+                  onChange={(event) => handleSelectPlayer(event.target.value)}
+                  aria-label="플레이어 선택"
+                  className="min-h-11 max-w-52 rounded-lg border border-white/15 bg-[#0a0a12] px-3 py-2.5 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                >
+                  {players.map((player) => (
+                    <option key={player.id} value={player.id}>
+                      {player.name} ({player.nickname})
+                    </option>
+                  ))}
+                </select>
               )}
+            </div>
 
-              <SelectedPlayerContext.Provider value={selectedPlayer}>
-                <StatsErrorBoundary key={`${activeTab}-${statsYear.selectedYear}`}>
-                  <Suspense fallback={<Loading />}>
-                    {/* 각 탭별 차트 */}
-                    {activeTab === "personalStats" && <PersonalStatTab />}
-                    {activeTab === "scrimStats" && (
-                      <ScrimStatTab
-                        onPlayerRowClick={(playerId) => {
-                          handleSelectPlayer(playerId);
-                          handleTabSelect("personalStats");
-                        }}
-                      />
-                    )}
-                    {activeTab === "rivalry" && <RivalryTab />}
-                    {activeTab === "mapStats" && <MapStatTab />}
-                    {activeTab === "teamSwitch" && <TeamSwitchChart />}
-                    {activeTab === "avgKillsDeathsRanking" && <AvgStatsRankingChart />}
-                    {activeTab === "fantasyDuo" && <FantasyDuoRankingChart />}
-                    {activeTab === "teammateFrequency" && <TeammateFrequencyTab />}
-                    {activeTab === "heroDuo" && <HeroDuoRankingChart />}
-                    {activeTab === "counterPicks" && <CounterPickTab />}
-                    {activeTab === "teamComposer" && <TeamComposerTab />}
-                  </Suspense>
-                </StatsErrorBoundary>
-              </SelectedPlayerContext.Provider>
+            {availableYears.length > 0 && (
+              <div className="mb-7 border-y border-white/10 py-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="mr-2 text-xs font-semibold text-gray-400">기준 연도</span>
+                  {statsYear.availableYears.map((year) => (
+                    <button
+                      key={year}
+                      type="button"
+                      onClick={() => statsYear.setSelectedYear(year)}
+                      className={`min-h-11 min-w-11 rounded-md px-3 py-1.5 text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+                        statsYear.selectedYear === year
+                          ? "bg-cyan-500 text-black"
+                          : "text-gray-400 hover:bg-white/10 hover:text-white"
+                      }`}
+                      aria-pressed={statsYear.selectedYear === year}
+                    >
+                      {year}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <SelectedPlayerContext.Provider value={selectedPlayer}>
+              <StatsErrorBoundary key={`${activeTab}-${statsYear.selectedYear}`}>
+                <Suspense fallback={<Loading />}>
+                  {/* 각 탭별 차트 */}
+                  {activeTab === "personalStats" && <PersonalStatTab />}
+                  {activeTab === "scrimStats" && (
+                    <ScrimStatTab
+                      onPlayerRowClick={(playerId) => {
+                        handleSelectPlayer(playerId);
+                        handleTabSelect("personalStats");
+                      }}
+                    />
+                  )}
+                  {activeTab === "rivalry" && <RivalryTab />}
+                  {activeTab === "mapStats" && <MapStatTab />}
+                  {activeTab === "teamSwitch" && <TeamSwitchChart />}
+                  {activeTab === "avgKillsDeathsRanking" && <AvgStatsRankingChart />}
+                  {activeTab === "fantasyDuo" && <FantasyDuoRankingChart />}
+                  {activeTab === "teammateFrequency" && <TeammateFrequencyTab />}
+                  {activeTab === "heroDuo" && <HeroDuoRankingChart />}
+                  {activeTab === "counterPicks" && <CounterPickTab />}
+                  {activeTab === "teamComposer" && <TeamComposerTab />}
+                </Suspense>
+              </StatsErrorBoundary>
+            </SelectedPlayerContext.Provider>
           </main>
         </div>
       </div>

@@ -18,7 +18,9 @@ export function parseYearParam(input: string | null | undefined): number | undef
   return parsed;
 }
 
-export function buildPlayedAtYearFilter(year: number | undefined): { readonly gte: Date; readonly lt: Date } | undefined {
+export function buildPlayedAtYearFilter(
+  year: number | undefined,
+): { readonly gte: Date; readonly lt: Date } | undefined {
   if (year === undefined) {
     return undefined;
   }

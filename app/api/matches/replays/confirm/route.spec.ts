@@ -138,9 +138,7 @@ describe("POST /api/matches/replays/confirm", () => {
   });
 
   it("sanitizes unexpected failures", async () => {
-    mocks.createMatchFromReplays.mockRejectedValue(
-      new Error("private signed-draft stack and database details"),
-    );
+    mocks.createMatchFromReplays.mockRejectedValue(new Error("private signed-draft stack and database details"));
 
     const response = await POST(createJsonRequest(validBody));
     const text = await response.text();

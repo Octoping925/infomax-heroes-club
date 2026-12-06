@@ -21,9 +21,7 @@ describe("createReplayArchive", () => {
   });
 
   it("rejects member ranges outside the declared archive even when trailing bytes exist", () => {
-    const source = createSyntheticMpq([
-      { name: "replay.details", content: Buffer.from("details") },
-    ]);
+    const source = createSyntheticMpq([{ name: "replay.details", content: Buffer.from("details") }]);
     const mpqOffset = 16 + "synthetic-header".length;
     source.writeUInt32LE(64, mpqOffset + 8);
     const archive = createReplayArchive(source);
@@ -153,10 +151,7 @@ describe("createReplayArchive", () => {
   });
 
   it("stops the real bzip decoder at the declared output boundary", () => {
-    const encoded = Buffer.from(
-      "QlpoOTFBWSZTWZaw5OAAAAAIAH/gIAAiAaaYQAwVXmjj6Yu5IpwoSEtYcnAA",
-      "base64",
-    );
+    const encoded = Buffer.from("QlpoOTFBWSZTWZaw5OAAAAAIAH/gIAAiAaaYQAwVXmjj6Yu5IpwoSEtYcnAA", "base64");
     const archive = createReplayArchive(
       createSyntheticMpq([
         {

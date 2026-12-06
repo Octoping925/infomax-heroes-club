@@ -2,9 +2,7 @@ import type { DoorayBotMessage } from "@/domain/dooray/types";
 import type { MatchupPreviewResponse } from "@/domain/hots/service/matchup-preview";
 import { HeroRoleLabelMap } from "@/domain/hots/models";
 
-function formatMemberList(
-  roster: MatchupPreviewResponse["teamA"]["roster"],
-): string {
+function formatMemberList(roster: MatchupPreviewResponse["teamA"]["roster"]): string {
   return roster
     .map((member) => {
       const role = member.primaryRole ? HeroRoleLabelMap[member.primaryRole] : "-";
@@ -39,10 +37,7 @@ export function formatMatchupShareText(preview: MatchupPreviewResponse, pageUrl:
   return lines.join("\n");
 }
 
-export function buildDoorayMatchupBotMessage(
-  preview: MatchupPreviewResponse,
-  pageUrl: string,
-): DoorayBotMessage {
+export function buildDoorayMatchupBotMessage(preview: MatchupPreviewResponse, pageUrl: string): DoorayBotMessage {
   const typeLabel = preview.matchType === "LUNCH" ? "점심 내전" : "저녁 내전";
   const storylineText =
     preview.storylines.length > 0

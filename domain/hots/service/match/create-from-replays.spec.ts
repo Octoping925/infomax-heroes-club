@@ -88,8 +88,16 @@ function replayWithSubstitute(): NormalizedReplay {
 function request(secondOrientation: "NORMAL" | "SWAPPED" = "SWAPPED") {
   return {
     drafts: [
-      { token: issueReplayDraft({ normalizedReplay: replay(), sourceReplayHash: HASH_1 }), gameNumber: 1, orientation: "NORMAL" as const },
-      { token: issueReplayDraft({ normalizedReplay: swappedReplay(), sourceReplayHash: HASH_2 }), gameNumber: 2, orientation: secondOrientation },
+      {
+        token: issueReplayDraft({ normalizedReplay: replay(), sourceReplayHash: HASH_1 }),
+        gameNumber: 1,
+        orientation: "NORMAL" as const,
+      },
+      {
+        token: issueReplayDraft({ normalizedReplay: swappedReplay(), sourceReplayHash: HASH_2 }),
+        gameNumber: 2,
+        orientation: secondOrientation,
+      },
     ],
     playerMappings: Object.fromEntries(PLAYER_IDS.map((id) => [id, id])),
     team1LeaderId: "p1",
@@ -102,13 +110,28 @@ function transactionMock() {
   let gameId = 0;
   let gameTeamId = 0;
   const tx = {
-    game: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn().mockImplementation(async () => ({ id: `g${++gameId}` })) },
+    game: {
+      findMany: vi.fn().mockResolvedValue([]),
+      create: vi.fn().mockImplementation(async () => ({ id: `g${++gameId}` })),
+    },
     player: { findMany: vi.fn().mockResolvedValue(PLAYER_IDS.map((id) => ({ id }))) },
     match: { create: vi.fn().mockResolvedValue({ id: "match-new" }), findUnique: vi.fn() },
-    matchTeam: { createManyAndReturn: vi.fn().mockResolvedValue([{ id: "mt1", teamNumber: 1 }, { id: "mt2", teamNumber: 2 }]) },
+    matchTeam: {
+      createManyAndReturn: vi.fn().mockResolvedValue([
+        { id: "mt1", teamNumber: 1 },
+        { id: "mt2", teamNumber: 2 },
+      ]),
+    },
     matchTeamMember: { createMany: vi.fn().mockResolvedValue({ count: 10 }) },
     gameTeam: { create: vi.fn().mockImplementation(async () => ({ id: `gt${++gameTeamId}` })) },
-    gameTeamMember: { createManyAndReturn: vi.fn().mockImplementation(async ({ data }) => data.map((row: { playerId: string }, index: number) => ({ id: `member-${row.playerId}-${index}`, playerId: row.playerId }))) },
+    gameTeamMember: {
+      createManyAndReturn: vi.fn().mockImplementation(async ({ data }) =>
+        data.map((row: { playerId: string }, index: number) => ({
+          id: `member-${row.playerId}-${index}`,
+          playerId: row.playerId,
+        })),
+      ),
+    },
     gameTeamBan: { createMany: vi.fn().mockResolvedValue({ count: 0 }) },
     $executeRawUnsafe: vi.fn(),
   };
@@ -117,10 +140,11 @@ function transactionMock() {
 }
 
 function existingMatch() {
-  const members = (ids: ReadonlyArray<string>) => ids.map((playerId) => ({
-    playerId,
-    hero: Number(playerId.slice(1)) % 2 === 1 ? "Ana" : "Jaina",
-  }));
+  const members = (ids: ReadonlyArray<string>) =>
+    ids.map((playerId) => ({
+      playerId,
+      hero: Number(playerId.slice(1)) % 2 === 1 ? "Ana" : "Jaina",
+    }));
   return {
     id: "match-existing",
     type: "DINNER",
@@ -161,8 +185,7 @@ function baselineFingerprint(): string {
       { sourceReplayHash: HASH_1, gameNumber: 1, orientation: "NORMAL" },
       { sourceReplayHash: HASH_2, gameNumber: 2, orientation: "SWAPPED" },
     ],
-    playerMappings: PLAYER_IDS.toSorted((left, right) => left.localeCompare(right))
-      .map((id) => [id, id]),
+    playerMappings: PLAYER_IDS.toSorted((left, right) => left.localeCompare(right)).map((id) => [id, id]),
   };
   return createHash("sha256").update(JSON.stringify(canonicalChoices)).digest("hex");
 }
@@ -186,33 +209,53 @@ describe("createMatchFromReplays", () => {
 
   it("maps a reviewed swapped later side back to the original MatchTeams", async () => {
     const tx = transactionMock();
-    await expect(createMatchFromReplays(request())).resolves.toEqual({ matchId: "match-new", gamesCreated: 2, idempotent: false });
-    expect(tx.gameTeam.create).toHaveBeenNthCalledWith(3, expect.objectContaining({ data: expect.objectContaining({ teamNumber: 1, sourceMatchTeamId: "mt2" }) }));
-    expect(tx.gameTeam.create).toHaveBeenNthCalledWith(4, expect.objectContaining({ data: expect.objectContaining({ teamNumber: 2, sourceMatchTeamId: "mt1" }) }));
+    await expect(createMatchFromReplays(request())).resolves.toEqual({
+      matchId: "match-new",
+      gamesCreated: 2,
+      idempotent: false,
+    });
+    expect(tx.gameTeam.create).toHaveBeenNthCalledWith(
+      3,
+      expect.objectContaining({ data: expect.objectContaining({ teamNumber: 1, sourceMatchTeamId: "mt2" }) }),
+    );
+    expect(tx.gameTeam.create).toHaveBeenNthCalledWith(
+      4,
+      expect.objectContaining({ data: expect.objectContaining({ teamNumber: 2, sourceMatchTeamId: "mt1" }) }),
+    );
   });
 
   it("returns an exact retry without creating rows", async () => {
     const tx = existingTransaction();
-    await expect(createMatchFromReplays(request())).resolves.toEqual({ matchId: "match-existing", gamesCreated: 2, idempotent: true });
+    await expect(createMatchFromReplays(request())).resolves.toEqual({
+      matchId: "match-existing",
+      gamesCreated: 2,
+      idempotent: true,
+    });
     expect(tx.match.create).not.toHaveBeenCalled();
     expect(tx.game.create).not.toHaveBeenCalled();
   });
 
   it.each([
     ["subset", () => ({ ...request(), drafts: [request().drafts[0]] })],
-    ["different order", () => {
-      const base = request();
-      return {
-        ...base,
-        team1LeaderId: "p6",
-        team2LeaderId: "p1",
-        drafts: [
-          { ...base.drafts[1], gameNumber: 1, orientation: "NORMAL" as const },
-          { ...base.drafts[0], gameNumber: 2, orientation: "SWAPPED" as const },
-        ],
-      };
-    }],
-    ["different mapping", () => ({ ...request(), playerMappings: { ...request().playerMappings, p1: "p2", p2: "p1" } })],
+    [
+      "different order",
+      () => {
+        const base = request();
+        return {
+          ...base,
+          team1LeaderId: "p6",
+          team2LeaderId: "p1",
+          drafts: [
+            { ...base.drafts[1], gameNumber: 1, orientation: "NORMAL" as const },
+            { ...base.drafts[0], gameNumber: 2, orientation: "SWAPPED" as const },
+          ],
+        };
+      },
+    ],
+    [
+      "different mapping",
+      () => ({ ...request(), playerMappings: { ...request().playerMappings, p1: "p2", p2: "p1" } }),
+    ],
     ["different leader", () => ({ ...request(), team1LeaderId: "p2" })],
     ["different type", () => ({ ...request(), type: "LUNCH" as const })],
   ])("conflicts on an existing match with %s", async (_label, buildRequest) => {
@@ -244,36 +287,71 @@ describe("createMatchFromReplays", () => {
       .mockReset()
       .mockImplementationOnce(async (callback: (value: typeof losing) => Promise<unknown>) => callback(losing))
       .mockImplementationOnce(async (callback: (value: typeof winner) => Promise<unknown>) => callback(winner));
-    await expect(createMatchFromReplays(request())).resolves.toEqual({ matchId: "match-existing", gamesCreated: 2, idempotent: true });
+    await expect(createMatchFromReplays(request())).resolves.toEqual({
+      matchId: "match-existing",
+      gamesCreated: 2,
+      idempotent: true,
+    });
   });
 
   it.each([
-    ["mixed dates", () => ({ ...request(), drafts: [{ ...request().drafts[0] }, { token: issueReplayDraft({ normalizedReplay: replay("20260806"), sourceReplayHash: HASH_2 }), gameNumber: 2, orientation: "SWAPPED" as const }] })],
-    ["swapped first game", () => {
-      const base = request();
-      return { ...base, drafts: [{ ...base.drafts[0], orientation: "SWAPPED" as const }, base.drafts[1]] };
-    }],
-    ["duplicate order", () => ({ ...request(), drafts: request().drafts.map((draft) => ({ ...draft, gameNumber: 1 })) })],
-    ["non-contiguous order", () => ({ ...request(), drafts: request().drafts.map((draft, index) => ({ ...draft, gameNumber: index + 2 })) })],
+    [
+      "mixed dates",
+      () => ({
+        ...request(),
+        drafts: [
+          { ...request().drafts[0] },
+          {
+            token: issueReplayDraft({ normalizedReplay: replay("20260806"), sourceReplayHash: HASH_2 }),
+            gameNumber: 2,
+            orientation: "SWAPPED" as const,
+          },
+        ],
+      }),
+    ],
+    [
+      "swapped first game",
+      () => {
+        const base = request();
+        return { ...base, drafts: [{ ...base.drafts[0], orientation: "SWAPPED" as const }, base.drafts[1]] };
+      },
+    ],
+    [
+      "duplicate order",
+      () => ({ ...request(), drafts: request().drafts.map((draft) => ({ ...draft, gameNumber: 1 })) }),
+    ],
+    [
+      "non-contiguous order",
+      () => ({ ...request(), drafts: request().drafts.map((draft, index) => ({ ...draft, gameNumber: index + 2 })) }),
+    ],
     ["colliding players", () => ({ ...request(), playerMappings: { ...request().playerMappings, p2: "p1" } })],
     ["invalid leader", () => ({ ...request(), team1LeaderId: "p6" })],
-    ["unresolved player", () => {
-      const base = request();
-      const playerMappings = { ...base.playerMappings };
-      delete playerMappings.p10;
-      return { ...base, playerMappings };
-    }],
-    ["substitute", () => {
-      const base = request();
-      return {
-        ...base,
-        drafts: [
-          base.drafts[0],
-          { ...base.drafts[1], token: issueReplayDraft({ normalizedReplay: replayWithSubstitute(), sourceReplayHash: HASH_2 }) },
-        ],
-        playerMappings: { ...base.playerMappings, p11: "p11" },
-      };
-    }],
+    [
+      "unresolved player",
+      () => {
+        const base = request();
+        const playerMappings = { ...base.playerMappings };
+        delete playerMappings.p10;
+        return { ...base, playerMappings };
+      },
+    ],
+    [
+      "substitute",
+      () => {
+        const base = request();
+        return {
+          ...base,
+          drafts: [
+            base.drafts[0],
+            {
+              ...base.drafts[1],
+              token: issueReplayDraft({ normalizedReplay: replayWithSubstitute(), sourceReplayHash: HASH_2 }),
+            },
+          ],
+          playerMappings: { ...base.playerMappings, p11: "p11" },
+        };
+      },
+    ],
   ])("rejects %s before creating rows", async (_label, buildRequest) => {
     await expect(createMatchFromReplays(buildRequest())).rejects.toMatchObject({ status: 400 });
     expect(mockPrisma.$transaction).not.toHaveBeenCalled();

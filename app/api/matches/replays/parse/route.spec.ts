@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import {
-  REPLAY_FILE_MAX_BYTES,
-  REPLAY_PARSE_RESPONSE_MAX_BYTES,
-} from "@/config/replay-import";
+import { REPLAY_FILE_MAX_BYTES, REPLAY_PARSE_RESPONSE_MAX_BYTES } from "@/config/replay-import";
 import decodedReplay from "@/domain/hots/replay/__fixtures__/synthetic/decoded-replay.json";
 import { normalizeDecodedReplay } from "@/domain/hots/replay/normalize-replay";
 import { ReplayParseError } from "@/domain/hots/replay/replay-errors";

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSyntheticReplayHeader } from "../__fixtures__/synthetic/replay-header";
-import {
-  parseReplayBuffer,
-  type ReplayArchive,
-  type ReplayArchiveFactory,
-} from "./parser";
+import { parseReplayBuffer, type ReplayArchive, type ReplayArchiveFactory } from "./parser";
 
 const OLD_BUILD = 29406;
 const CURRENT_BUILD = 94786;
@@ -33,27 +29,18 @@ function createReplayBuffer(build: number, marker: string): Buffer {
 }
 
 describe("parseReplayBuffer", () => {
-  it.each([OLD_BUILD, CURRENT_BUILD])(
-    "selects the exact bundled protocol for build %i",
-    (build) => {
-      const result = parseReplayBuffer(
-        createReplayBuffer(build, "fixture"),
-        createArchiveFactory(),
-      );
+  it.each([OLD_BUILD, CURRENT_BUILD])("selects the exact bundled protocol for build %i", (build) => {
+    const result = parseReplayBuffer(createReplayBuffer(build, "fixture"), createArchiveFactory());
 
-      expect(result).toMatchObject({
-        ok: true,
-        build,
-        protocolVersion: build,
-      });
-    },
-  );
+    expect(result).toMatchObject({
+      ok: true,
+      build,
+      protocolVersion: build,
+    });
+  });
 
   it.each([1, 99999])("falls back to the latest bundled protocol for missing build %i", (build) => {
-    const result = parseReplayBuffer(
-      createReplayBuffer(build, "missing"),
-      createArchiveFactory(),
-    );
+    const result = parseReplayBuffer(createReplayBuffer(build, "missing"), createArchiveFactory());
 
     expect(result).toMatchObject({
       ok: true,
@@ -64,10 +51,7 @@ describe("parseReplayBuffer", () => {
   });
 
   it("uses only an explicitly verified compatibility protocol for a newer build", () => {
-    const result = parseReplayBuffer(
-      createReplayBuffer(VERIFIED_COMPATIBLE_BUILD, "verified"),
-      createArchiveFactory(),
-    );
+    const result = parseReplayBuffer(createReplayBuffer(VERIFIED_COMPATIBLE_BUILD, "verified"), createArchiveFactory());
 
     expect(result).toMatchObject({
       ok: true,
@@ -78,14 +62,8 @@ describe("parseReplayBuffer", () => {
 
   it("keeps archive state owned by each replay request", () => {
     const archiveFactory = createArchiveFactory();
-    const first = parseReplayBuffer(
-      createReplayBuffer(OLD_BUILD, "first"),
-      archiveFactory,
-    );
-    const second = parseReplayBuffer(
-      createReplayBuffer(CURRENT_BUILD, "second"),
-      archiveFactory,
-    );
+    const first = parseReplayBuffer(createReplayBuffer(OLD_BUILD, "first"), archiveFactory);
+    const second = parseReplayBuffer(createReplayBuffer(CURRENT_BUILD, "second"), archiveFactory);
 
     expect(first.ok).toBe(true);
     expect(second.ok).toBe(true);

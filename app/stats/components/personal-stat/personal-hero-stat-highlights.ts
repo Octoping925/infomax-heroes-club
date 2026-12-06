@@ -10,10 +10,11 @@ export function getPersonalHeroStatHighlights(stats: readonly HeroWinRateRespons
   const candidates = stats
     .filter((stat) => stat.totalGames >= MIN_HERO_HIGHLIGHT_GAMES)
     .toSorted((a, b) => b.totalGames - a.totalGames || HeroMap[a.hero].localeCompare(HeroMap[b.hero], "ko"));
-  const rankBy = (scoreFor: (stat: WinRateStats) => number) => candidates
-    .map((stat) => ({ stat, score: scoreFor(stat) }))
-    .filter(({ score }) => score > 50)
-    .toSorted((a, b) => b.score - a.score)[0]?.stat;
+  const rankBy = (scoreFor: (stat: WinRateStats) => number) =>
+    candidates
+      .map((stat) => ({ stat, score: scoreFor(stat) }))
+      .filter(({ score }) => score > 50)
+      .toSorted((a, b) => b.score - a.score)[0]?.stat;
 
   const mostPlayed = candidates.at(0);
 

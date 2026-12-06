@@ -58,11 +58,7 @@ export default async function AdminStrategyPage({ searchParams }: { searchParams
   const initialSelectedMaps = parseUniqueFromSet(readFirst(resolvedParams.maps), validMaps, 5);
 
   let initialReport: StrategyReportResponse | null = null;
-  if (
-    initialAllyNicknames.length > 0 &&
-    initialEnemyNicknames.length > 0 &&
-    initialSelectedMaps.length > 0
-  ) {
+  if (initialAllyNicknames.length > 0 && initialEnemyNicknames.length > 0 && initialSelectedMaps.length > 0) {
     try {
       initialReport = await buildStrategyReport(prisma, {
         allyNicknames: initialAllyNicknames,

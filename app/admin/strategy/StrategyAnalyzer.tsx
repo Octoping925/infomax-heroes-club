@@ -65,11 +65,7 @@ export default function StrategyAnalyzer({
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const requestReport = useCallback(
-    async (
-      nextAlly: ReadonlyArray<string>,
-      nextEnemy: ReadonlyArray<string>,
-      nextMaps: ReadonlyArray<GameMap>,
-    ) => {
+    async (nextAlly: ReadonlyArray<string>, nextEnemy: ReadonlyArray<string>, nextMaps: ReadonlyArray<GameMap>) => {
       if (nextAlly.length === 0 || nextEnemy.length === 0 || nextMaps.length === 0) {
         setError("우리 팀, 상대 팀, 분석할 맵을 모두 선택해주세요.");
         return;

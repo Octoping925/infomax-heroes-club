@@ -6,13 +6,22 @@ const options = { patches: ["2.55", "2.54"], maps: ["Alterac Pass", "Cursed Holl
 describe("parseHeroMetaFilters", () => {
   it("uses public page defaults", () => {
     expect(parseHeroMetaFilters(new URLSearchParams(), options)).toEqual({
-      mode: "sl", region: "ALL", patch: "2.55", map: null, leagueTier: null,
+      mode: "sl",
+      region: "ALL",
+      patch: "2.55",
+      map: null,
+      leagueTier: null,
     });
   });
 
   it("accepts simultaneous map and league filters", () => {
-    expect(parseHeroMetaFilters(new URLSearchParams("mode=qm&region=KR&patch=2.54&map=Alterac+Pass&leagueTier=5"), options)).toMatchObject({
-      mode: "qm", region: "KR", map: "Alterac Pass", leagueTier: "5",
+    expect(
+      parseHeroMetaFilters(new URLSearchParams("mode=qm&region=KR&patch=2.54&map=Alterac+Pass&leagueTier=5"), options),
+    ).toMatchObject({
+      mode: "qm",
+      region: "KR",
+      map: "Alterac Pass",
+      leagueTier: "5",
     });
   });
 

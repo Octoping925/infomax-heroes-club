@@ -35,11 +35,7 @@ export function OverallStats({ playerId }: Props) {
 
   return (
     <div className="flex flex-col md:flex-row gap-4">
-      <WinRateSummary
-        title="내전 승률"
-        stats={selectedPlayerStat.matchStats}
-        streak={selectedPlayerStat.matchStreak}
-      />
+      <WinRateSummary title="내전 승률" stats={selectedPlayerStat.matchStats} streak={selectedPlayerStat.matchStreak} />
       <WinRateSummary title="경기 승률" stats={selectedPlayerStat.gameStats} />
       <AverageStatsSummary title="평균 스탯" stats={selectedPlayerKda} />
     </div>

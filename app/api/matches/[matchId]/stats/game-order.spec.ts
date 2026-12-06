@@ -11,4 +11,3 @@ describe("validateGameOrder", () => {
     expect(validateGameOrder(["a", "c"], ["a", "b"])).toBe(false);
   });
 });
-

@@ -22,11 +22,7 @@ import { buildWinRateStatsFromCounts, createResultCounts, updateCountsByResult }
 import { HERO_CATALOG, MAP_CATALOG } from "@/domain/hots/constants";
 import { GameMap, GameResult, Hero, HeroRole } from "@/domain/hots/models";
 import { createHeroMetaDailyStore } from "@/domain/hots/repositories/hero-meta-snapshot";
-import {
-  gradeHeroStats,
-  type HeroMetaGrade,
-  type HeroMetaRow,
-} from "@/domain/hots/service/hero-meta/hero-meta-tier";
+import { gradeHeroStats, type HeroMetaGrade, type HeroMetaRow } from "@/domain/hots/service/hero-meta/hero-meta-tier";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { groupBy, meanBy, round, uniq } from "es-toolkit";
 
@@ -332,10 +328,7 @@ export async function buildStrategyReport(
 
   const allyPlayerAnalyses = allyPlayers.map((player) => buildPlayerAnalysis(player, rowsByPlayer[player.id] ?? []));
   const enemyPlayerAnalyses = enemyPlayers.map((player) => buildPlayerAnalysis(player, rowsByPlayer[player.id] ?? []));
-  const targetBanIndex = buildScrimTargetBanIndex(
-    scrimBanRows,
-    [...allyPlayerAnalyses, ...enemyPlayerAnalyses],
-  );
+  const targetBanIndex = buildScrimTargetBanIndex(scrimBanRows, [...allyPlayerAnalyses, ...enemyPlayerAnalyses]);
   const metaByMap = buildResolvedMetaByMap(selectedMaps, metaSnapshot);
 
   const allyTeam = buildTeamAnalysis("ALLY", allyPlayerAnalyses, relatedMatches);
@@ -1217,10 +1210,7 @@ function buildScrimTargetBanIndex(
   analyses: ReadonlyArray<PlayerAnalysis>,
 ): ScrimTargetBanIndex {
   const playedHeroesByPlayer = new Map<string, Set<Hero>>(
-    analyses.map((analysis) => [
-      analysis.player.id,
-      new Set(analysis.allHeroStats.map((stat) => stat.hero)),
-    ]),
+    analyses.map((analysis) => [analysis.player.id, new Set(analysis.allHeroStats.map((stat) => stat.hero))]),
   );
 
   const overallByPlayer = new Map<string, Map<Hero, number>>();
@@ -1308,7 +1298,14 @@ function scoreHeroRecommendation(item: StrategyHeroRecommendation, mode: "PICK" 
     mode === "BAN"
       ? Math.min(item.scrimBanCount, 6) * 6 + Math.min(item.scrimMapBanCount, 4) * 5
       : Math.min(item.scrimBanCount, 4) * 2;
-  return item.samplePlayers * 20 + item.averageWinRate + Math.min(item.totalGames, 10) * 2 + sourceBonus + metaBonus + scrimBanBonus;
+  return (
+    item.samplePlayers * 20 +
+    item.averageWinRate +
+    Math.min(item.totalGames, 10) * 2 +
+    sourceBonus +
+    metaBonus +
+    scrimBanBonus
+  );
 }
 
 function compareWinRateWithSample(
