@@ -136,6 +136,7 @@ export default function MatchTalentJsonPage() {
           )}
 
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={saveResult.status === "saving"}
             className={`w-full px-6 py-4 rounded-xl text-white font-bold text-lg transition-all shadow-lg ${

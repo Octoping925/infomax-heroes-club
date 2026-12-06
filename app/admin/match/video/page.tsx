@@ -121,8 +121,11 @@ export default function MatchVideoPage() {
           <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-4">
             <div className="flex flex-col md:flex-row gap-4 md:items-end md:justify-between">
               <div className="space-y-2 w-full">
-                <label className="text-sm font-medium text-gray-400">내전 선택</label>
+                <label htmlFor="video-match-select" className="text-sm font-medium text-gray-400">
+                  내전 선택
+                </label>
                 <select
+                  id="video-match-select"
                   value={selectedMatchId}
                   onChange={(event) => setSelectedMatchId(event.target.value)}
                   className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
@@ -140,8 +143,11 @@ export default function MatchVideoPage() {
               </div>
 
               <div className="space-y-2 w-full md:max-w-sm">
-                <label className="text-sm font-medium text-gray-400">검색(라벨)</label>
+                <label htmlFor="video-match-search" className="text-sm font-medium text-gray-400">
+                  검색(라벨)
+                </label>
                 <input
+                  id="video-match-search"
                   value={matchSearchText}
                   onChange={(event) => setMatchSearchText(event.target.value)}
                   placeholder="예) 2026-02-24 / 저녁 / 3경기"
@@ -161,8 +167,11 @@ export default function MatchVideoPage() {
           {selectedMatch && (
             <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-400">유튜브 풀영상 링크</label>
+                <label htmlFor="video-youtube-url" className="text-sm font-medium text-gray-400">
+                  유튜브 풀영상 링크
+                </label>
                 <input
+                  id="video-youtube-url"
                   value={youtubeUrlInput}
                   onChange={(event) => setYoutubeUrlInput(event.target.value)}
                   placeholder="https://www.youtube.com/watch?v=..."

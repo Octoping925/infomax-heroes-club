@@ -277,8 +277,11 @@ export default function MatchStatsPage() {
           <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-4">
             <div className="flex flex-col md:flex-row gap-4 md:items-end md:justify-between">
               <div className="space-y-2 w-full">
-                <label className="text-sm font-medium text-gray-400">내전 선택</label>
+                <label htmlFor="stats-match-select" className="text-sm font-medium text-gray-400">
+                  내전 선택
+                </label>
                 <select
+                  id="stats-match-select"
                   value={selectedMatchId}
                   onChange={(e) => setSelectedMatchId(e.target.value)}
                   className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
@@ -296,8 +299,11 @@ export default function MatchStatsPage() {
               </div>
 
               <div className="space-y-2 w-full md:max-w-sm">
-                <label className="text-sm font-medium text-gray-400">검색(라벨)</label>
+                <label htmlFor="stats-match-search" className="text-sm font-medium text-gray-400">
+                  검색(라벨)
+                </label>
                 <input
+                  id="stats-match-search"
                   value={matchSearchText}
                   onChange={(e) => setMatchSearchText(e.target.value)}
                   placeholder="예) 2025-12-12 / 점심 / 3경기"

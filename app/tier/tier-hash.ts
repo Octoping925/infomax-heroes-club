@@ -35,7 +35,9 @@ function writeTierHash(nextHash: string): void {
   if (globalThis.window === undefined) return;
   const nextUrl = `${globalThis.window.location.pathname}${globalThis.window.location.search}${nextHash}`;
   globalThis.window.history.replaceState(null, "", nextUrl);
-  hashListeners.forEach((listener) => listener());
+  hashListeners.forEach((listener) => {
+    listener();
+  });
 }
 
 export function parseTierHash(rawHash: string): TierHashState {

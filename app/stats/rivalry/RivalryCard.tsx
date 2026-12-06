@@ -34,9 +34,9 @@ export function RivalryCard({ card, variant }: RivalryCardProps) {
             <Chip textSize="xs" className="py-1 rounded-full border border-white/10 bg-white/5 text-gray-200">
               점수 {card.score}
             </Chip>
-            {card.labels.map((l, idx) => (
+            {card.labels.map((l) => (
               <Chip
-                key={`${l.type}-${idx}`}
+                key={`${l.type}-${l.text}`}
                 textSize="xs"
                 className="py-1 rounded-full border border-white/10 bg-white/5 text-gray-300"
               >

@@ -128,6 +128,7 @@ export function StatCardGenerator({ playerId, playerName, playerNickname }: Prop
           <p className="text-sm text-gray-400">카드가 로드된 뒤 다운로드를 눌러주세요.</p>
         </div>
         <button
+          type="button"
           onClick={() => {
             try {
               downloadCanvas(canvasRef.current, cardData.playerNickname);

@@ -77,7 +77,9 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
       { rootMargin: "-18% 0px -70% 0px", threshold: 0 },
     );
 
-    sectionElements.forEach((element) => observer.observe(element));
+    sectionElements.forEach((element) => {
+      observer.observe(element);
+    });
     return () => observer.disconnect();
   }, [headings]);
 
@@ -107,7 +109,8 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
         );
       },
       table: ({ children }) => (
-        <div className={styles.tableFrame} tabIndex={0} aria-label="가이드 비교표">
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable table region must be keyboard-focusable
+        <div className={styles.tableFrame} role="region" tabIndex={0} aria-label="가이드 비교표">
           <table>{children}</table>
         </div>
       ),

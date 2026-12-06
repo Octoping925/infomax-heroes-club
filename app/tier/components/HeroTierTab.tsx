@@ -105,7 +105,7 @@ export function HeroTierTab({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2" aria-label="역할 선택">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="역할 선택">
           {ROLES.map((role) => (
             <button
               key={role.value}

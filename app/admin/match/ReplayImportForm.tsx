@@ -136,7 +136,9 @@ export default function ReplayImportForm({ players }: { readonly players: Readon
   const reparseExpiredDrafts = (): boolean => {
     const expired = readyItems.filter((item) => isDraftExpired(item.parsed.draft));
     if (expired.length === 0) return false;
-    expired.forEach((item) => dispatch({ type: "FILE_RETRY_REQUESTED", id: item.id }));
+    expired.forEach((item) => {
+      dispatch({ type: "FILE_RETRY_REQUESTED", id: item.id });
+    });
     setAnnouncement(`서명이 만료된 ${expired.length}개 리플레이를 다시 분석합니다. 같은 파일의 선택값은 유지됩니다.`);
     return true;
   };
@@ -155,7 +157,9 @@ export default function ReplayImportForm({ players }: { readonly players: Readon
       dispatch({ type: "CONFIRM_FAILED", code, message });
       setAnnouncement(message);
       if (message.includes("초안") || message.includes("만료")) {
-        readyItems.forEach((item) => dispatch({ type: "FILE_RETRY_REQUESTED", id: item.id }));
+        readyItems.forEach((item) => {
+          dispatch({ type: "FILE_RETRY_REQUESTED", id: item.id });
+        });
         setAnnouncement("리플레이 초안이 만료되어 원본 파일을 다시 분석합니다.");
       }
       focusFirstProblem();
@@ -700,11 +704,11 @@ function isReadyItem(item: ReplayQueueItem): item is ReadyItem {
 
 function uniqueReplayPlayers(items: ReadonlyArray<ReadyItem>): ReadonlyArray<ReplayImportPlayer> {
   const players = new Map<string, ReplayImportPlayer>();
-  items.forEach((item) =>
+  items.forEach((item) => {
     [...item.parsed.preview.game.team1.players, ...item.parsed.preview.game.team2.players].forEach((player) => {
       if (!players.has(player.rawName)) players.set(player.rawName, player);
-    }),
-  );
+    });
+  });
   return Array.from(players.values()).toSorted((a, b) => a.rawName.localeCompare(b.rawName, "ko"));
 }
 

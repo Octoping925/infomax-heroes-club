@@ -120,7 +120,7 @@ export function HeroDuoRankingChart() {
             <tbody>
               {rows.map((row, index) => (
                 <tr
-                  key={`${row.duoName}-${index}`}
+                  key={row.duoName}
                   className="border-t border-white/10 hover:bg-white/6 transition-colors"
                 >
                   <td className="px-4 py-3 text-gray-400">{index + 1}</td>

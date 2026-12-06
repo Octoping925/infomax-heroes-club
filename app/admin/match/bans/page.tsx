@@ -236,8 +236,11 @@ export default function MatchBansPage() {
           <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-4">
             <div className="flex flex-col md:flex-row gap-4 md:items-end md:justify-between">
               <div className="space-y-2 w-full">
-                <label className="text-sm font-medium text-gray-400">내전 선택</label>
+                <label htmlFor="bans-match-select" className="text-sm font-medium text-gray-400">
+                  내전 선택
+                </label>
                 <select
+                  id="bans-match-select"
                   value={selectedMatchId}
                   onChange={(e) => setSelectedMatchId(e.target.value)}
                   className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
@@ -255,8 +258,11 @@ export default function MatchBansPage() {
               </div>
 
               <div className="space-y-2 w-full md:max-w-sm">
-                <label className="text-sm font-medium text-gray-400">검색(라벨)</label>
+                <label htmlFor="bans-match-search" className="text-sm font-medium text-gray-400">
+                  검색(라벨)
+                </label>
                 <input
+                  id="bans-match-search"
                   value={matchSearchText}
                   onChange={(e) => setMatchSearchText(e.target.value)}
                   placeholder="예) 2025-12-12 / 점심 / 3경기"
@@ -328,8 +334,11 @@ export default function MatchBansPage() {
 
                           return (
                             <div key={i} className="space-y-2">
-                              <label className="text-xs text-gray-500">{i + 1}밴</label>
+                              <label htmlFor={`ban-slot-${team.id}-${i}`} className="text-xs text-gray-500">
+                                {i + 1}밴
+                              </label>
                               <select
+                                id={`ban-slot-${team.id}-${i}`}
                                 value={value ?? ""}
                                 onChange={(e) => {
                                   const v = e.target.value;

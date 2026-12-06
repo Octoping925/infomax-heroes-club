@@ -32,6 +32,7 @@ export function PersonalStatTab() {
           {selectedPlayer.name} ({selectedPlayer.nickname}) 상세
         </h2>
         <button
+          type="button"
           onClick={() => {
             setIsCardModalOpen(true);
             dialogRef.current?.showModal();
@@ -58,6 +59,7 @@ export function PersonalStatTab() {
               전적 카드 생성
             </h3>
             <button
+              type="button"
               onClick={() => dialogRef.current?.close()}
               className="rounded-lg border border-white/10 px-3 py-1 text-sm text-gray-300 hover:bg-white/10"
             >

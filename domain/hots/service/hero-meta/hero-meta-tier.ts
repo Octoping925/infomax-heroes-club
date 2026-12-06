@@ -176,12 +176,12 @@ export function gradeHeroStats(stats: HeroMetaStat[]): HeroMetaRow[] {
       })
       .sort((a, b) => b.score - a.score || a.hero.localeCompare(b.hero));
 
-    scores.forEach((row, index) =>
+    scores.forEach((row, index) => {
       graded.set(row.hero, {
         tier: band(index, scores.length),
         tierScore: round(row.score, 1),
-      }),
-    );
+      });
+    });
   }
 
   return stats

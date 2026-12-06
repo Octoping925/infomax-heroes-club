@@ -103,6 +103,7 @@ export function StatsPageLayout({ players, availableYears }: Props) {
               {GROUPS.map((group) => (
                 <button
                   key={group.id}
+                  type="button"
                   onClick={() => handleTabSelect(TABS.find((tab) => tab.group === group.id)!.id)}
                   className={`shrink-0 whitespace-nowrap border-b-2 px-4 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 lg:border-b-0 lg:px-3 ${
                     selectedTab.group === group.id
@@ -121,6 +122,7 @@ export function StatsPageLayout({ players, availableYears }: Props) {
               {TABS.filter((tab) => tab.group === selectedTab.group).map((tab) => (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => handleTabSelect(tab.id)}
                   className={`min-h-11 shrink-0 whitespace-nowrap border-b-2 py-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
                     activeTab === tab.id
@@ -161,6 +163,7 @@ export function StatsPageLayout({ players, availableYears }: Props) {
                     {statsYear.availableYears.map((year) => (
                       <button
                         key={year}
+                        type="button"
                         onClick={() => statsYear.setSelectedYear(year)}
                         className={`min-h-11 min-w-11 rounded-md px-3 py-1.5 text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
                           statsYear.selectedYear === year
