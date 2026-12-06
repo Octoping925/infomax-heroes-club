@@ -8,6 +8,7 @@
 }
 
 :root {
+  --font-pretendard: "Pretendard Variable";
   --background: #05070b;
   --foreground: #f4f7fb;
   --primary: #7de3f2;

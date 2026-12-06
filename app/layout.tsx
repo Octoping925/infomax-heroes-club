@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import "./globals.css";
 import { AppQueryProvider } from "./providers";
 
-const pretendard = localFont({
-  src: "./fonts/PretendardVariable.woff2",
-  variable: "--font-pretendard",
-  display: "swap",
-  weight: "45 920",
-  style: "normal",
-});
+const PRETENDARD_DYNAMIC_SUBSET_CSS =
+  "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css";
 
 export const metadata: Metadata = {
   title: "연합인포맥스 히오스 동호회",
@@ -22,8 +16,11 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="ko" className={pretendard.variable} suppressHydrationWarning>
-      <head></head>
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" crossOrigin="anonymous" href={PRETENDARD_DYNAMIC_SUBSET_CSS} />
+      </head>
       <body style={{ margin: 0, padding: 0, minHeight: "100vh" }}>
         <AppQueryProvider>{children}</AppQueryProvider>
       </body>
