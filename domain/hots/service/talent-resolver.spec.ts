@@ -1,4 +1,7 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { TALENT_FILE_NAMES_BY_HERO_FOLDER } from "@/domain/hots/constants/talent-manifest.generated";
 import { resolveTalentKey, resolveTalentPick } from "./talent-resolver";
 
 describe("talent-resolver", () => {
@@ -32,5 +35,25 @@ describe("talent-resolver", () => {
       talentKey: null,
       imagePath: null,
     });
+  });
+
+  it("정적 특성 매니페스트가 public/talents 디렉터리와 일치한다", () => {
+    const talentsDir = path.join(process.cwd(), "public", "talents");
+    const diskManifest: Record<string, string[]> = {};
+    const heroDirs = fs
+      .readdirSync(talentsDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort((a, b) => a.localeCompare(b));
+
+    for (const heroFolder of heroDirs) {
+      diskManifest[heroFolder] = fs
+        .readdirSync(path.join(talentsDir, heroFolder), { withFileTypes: true })
+        .filter((entry) => entry.isFile() && entry.name.endsWith(".png"))
+        .map((entry) => entry.name.replace(/\.png$/i, ""))
+        .sort((a, b) => a.localeCompare(b));
+    }
+
+    expect(TALENT_FILE_NAMES_BY_HERO_FOLDER).toEqual(diskManifest);
   });
 });

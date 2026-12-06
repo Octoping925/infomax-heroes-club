@@ -1,6 +1,5 @@
-import fs from "node:fs";
-import path from "node:path";
 import { HERO_CATALOG } from "@/domain/hots/constants";
+import { TALENT_FILE_NAMES_BY_HERO_FOLDER } from "@/domain/hots/constants/talent-manifest.generated";
 import { isTalentTier, type Hero, Talent } from "@/domain/hots/models";
 
 export type TalentPickInput = {
@@ -8,8 +7,6 @@ export type TalentPickInput = {
   readonly rawCode: string;
   readonly talentKey?: string | null;
 };
-
-const talentFileNameCache = new Map<string, ReadonlyArray<string>>();
 
 export function resolveTalentPick(hero: Hero, input: TalentPickInput): Talent {
   if (!isTalentTier(input.tier)) {
@@ -111,26 +108,7 @@ export function resolveTalentImagePath(
 }
 
 function getTalentFileNames(heroFolder: string): ReadonlyArray<string> {
-  const cached = talentFileNameCache.get(heroFolder);
-  if (cached) {
-    return cached;
-  }
-
-  const absoluteDir = path.join(process.cwd(), "public", "talents", heroFolder);
-
-  let files: ReadonlyArray<string> = [];
-
-  try {
-    files = fs
-      .readdirSync(absoluteDir, { withFileTypes: true })
-      .filter((entry) => entry.isFile() && entry.name.endsWith(".png"))
-      .map((entry) => entry.name.replace(/\.png$/i, ""));
-  } catch {
-    files = [];
-  }
-
-  talentFileNameCache.set(heroFolder, files);
-  return files;
+  return TALENT_FILE_NAMES_BY_HERO_FOLDER[heroFolder] ?? [];
 }
 
 function buildTalentImagePath(heroFolder: string, talentKey: string): string | null {
