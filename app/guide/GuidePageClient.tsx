@@ -2,19 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { TopBar } from "@/components/TopBar";
-import ReactMarkdown, { type Components } from "react-markdown";
-import remarkGfm from "remark-gfm";
 
 import type { GuideHeading } from "./guide-content";
-import { slugifyGuideHeading } from "./guide-content";
-import styles from "./guide.module.css";
 
 interface GuidePageClientProps {
-  readonly markdown: string;
   readonly headings: GuideHeading[];
   readonly variant?: "beginner" | "combination";
+  readonly children: ReactNode;
 }
 
 const fieldRoster = [
@@ -25,23 +21,7 @@ const fieldRoster = [
   { name: "리 리", role: "힐러", src: "/heroes/LiLi.png" },
 ];
 
-function getText(children: ReactNode): string {
-  if (typeof children === "string" || typeof children === "number") {
-    return String(children);
-  }
-
-  if (Array.isArray(children)) {
-    return children.map(getText).join("");
-  }
-
-  if (children && typeof children === "object" && "props" in children) {
-    return getText((children as { props: { children?: ReactNode } }).props.children);
-  }
-
-  return "";
-}
-
-export default function GuidePageClient({ markdown, headings, variant = "beginner" }: GuidePageClientProps) {
+export default function GuidePageClient({ headings, variant = "beginner", children }: GuidePageClientProps) {
   const isCombination = variant === "combination";
   const [activeId, setActiveId] = useState(headings[0]?.id ?? "");
   const [progress, setProgress] = useState(0);
@@ -82,49 +62,6 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
     });
     return () => observer.disconnect();
   }, [headings]);
-
-  const markdownComponents = useMemo<Components>(
-    () => ({
-      h1: () => null,
-      h2: ({ children }) => {
-        const label = getText(children);
-        const id = slugifyGuideHeading(label);
-
-        return (
-          <h2 id={id} data-guide-section className={styles.sectionHeading}>
-            {children}
-          </h2>
-        );
-      },
-      h3: ({ children }) => <h3 id={slugifyGuideHeading(getText(children))}>{children}</h3>,
-      a: ({ href = "", children }) => {
-        const isInternal = href.startsWith("/") || href.startsWith("#");
-
-        return isInternal ? (
-          <Link href={href}>{children}</Link>
-        ) : (
-          <a href={href} target="_blank" rel="noreferrer">
-            {children}
-          </a>
-        );
-      },
-      table: ({ children }) => (
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable table region must be keyboard-focusable
-        <div className={styles.tableFrame} role="region" tabIndex={0} aria-label="가이드 비교표">
-          <table>{children}</table>
-        </div>
-      ),
-      blockquote: ({ children }) => (
-        <blockquote>
-          <span className={styles.quoteMark} aria-hidden="true">
-            “
-          </span>
-          <div>{children}</div>
-        </blockquote>
-      ),
-    }),
-    [],
-  );
 
   const guides = [
     { href: "/guide", label: "롤 유저를 위한 입문 가이드", isCurrent: !isCombination },
@@ -239,11 +176,7 @@ export default function GuidePageClient({ markdown, headings, variant = "beginne
               </ul>
             </section>
 
-            <article className={styles.article}>
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                {markdown}
-              </ReactMarkdown>
-            </article>
+            {children}
 
             <footer className="mt-16 max-w-3xl rounded-xl border border-white/10 bg-white/3 p-6">
               <p className="text-sm text-gray-400">같이 보면 좋은 페이지</p>

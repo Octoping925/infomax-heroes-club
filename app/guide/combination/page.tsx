@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { GuideArticle } from "../GuideArticle";
 import GuidePageClient from "../GuidePageClient";
 import { extractGuideHeadings } from "../guide-content";
 
@@ -16,5 +17,9 @@ export const metadata: Metadata = {
 export default async function CombinationGuidePage() {
   const markdown = await readFile(path.join(process.cwd(), "docs", "hots-beginner-guide-combination.md"), "utf8");
 
-  return <GuidePageClient variant="combination" markdown={markdown} headings={extractGuideHeadings(markdown)} />;
+  return (
+    <GuidePageClient variant="combination" headings={extractGuideHeadings(markdown)}>
+      <GuideArticle markdown={markdown} />
+    </GuidePageClient>
+  );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { GuideArticle } from "./GuideArticle";
 import GuidePageClient from "./GuidePageClient";
 import { extractGuideHeadings, prepareGuideMarkdown } from "./guide-content";
 
@@ -19,5 +20,9 @@ export default async function GuidePage() {
   const markdown = prepareGuideMarkdown(source);
   const headings = extractGuideHeadings(markdown);
 
-  return <GuidePageClient markdown={markdown} headings={headings} />;
+  return (
+    <GuidePageClient headings={headings}>
+      <GuideArticle markdown={markdown} />
+    </GuidePageClient>
+  );
 }
