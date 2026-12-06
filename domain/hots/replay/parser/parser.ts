@@ -2,8 +2,8 @@ import { readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
-const nodeRequire = createRequire(import.meta.url);
 const PROTOCOL_DIRECTORY = join(process.cwd(), "vendor", "heroprotocol", "lib");
+const protocolRequire = createRequire(join(PROTOCOL_DIRECTORY, "decoders.js"));
 const PROTOCOL_FILE_PATTERN = /^protocol(\d+)\.js$/;
 const BOOTSTRAP_BUILD = 29406;
 const BUNDLED_PROTOCOL_BUILD_SET = new Set(
@@ -135,15 +135,9 @@ function loadExactProtocol(build: number): ProtocolModule | null {
 }
 
 function loadProtocolModule(build: number): unknown {
-  if (typeof __webpack_require__ !== "undefined") {
-    // Webpack must see this relative template to include every pinned protocol.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    return require(`../../../../vendor/heroprotocol/lib/protocol${build}.js`);
-  }
-  return nodeRequire(join(PROTOCOL_DIRECTORY, `protocol${build}.js`));
+  const protocolPath = join(PROTOCOL_DIRECTORY, `protocol${build}.js`);
+  return protocolRequire(/* turbopackIgnore: true */ /* webpackIgnore: true */ protocolPath);
 }
-
-declare const __webpack_require__: unknown;
 
 function isProtocolModule(value: unknown, build: number): value is ProtocolModule {
   if (typeof value !== "object" || value === null) {

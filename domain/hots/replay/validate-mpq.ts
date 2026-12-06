@@ -1,4 +1,4 @@
-import { createRequire } from "node:module";
+import seekBzip from "seek-bzip";
 import {
   REPLAY_FILE_MAX_BYTES,
   REPLAY_MPQ_MAX_MEMBER_BYTES,
@@ -24,8 +24,6 @@ export interface ReplayArchiveOptions {
   readonly maxSectorCount?: number;
   readonly decodeBzip?: (input: Buffer, expectedBytes: number) => Buffer;
 }
-
-const require = createRequire(import.meta.url);
 
 export function createReplayArchive(source: Buffer, options: ReplayArchiveOptions = {}): ReplayArchive {
   try {
@@ -65,12 +63,9 @@ export function createReplayArchive(source: Buffer, options: ReplayArchiveOption
 
 function decodeBzip(input: Buffer, expectedBytes: number): Buffer {
   try {
-    const decoder = require("seek-bzip") as {
-      decode(source: Buffer, output: { writeByte(value: number): void }): void;
-    };
     const output = Buffer.allocUnsafe(expectedBytes);
     let offset = 0;
-    decoder.decode(input, {
+    seekBzip.decode(input, {
       writeByte(value: number): void {
         if (offset >= expectedBytes) {
           throw new Error("bzip output limit exceeded");
