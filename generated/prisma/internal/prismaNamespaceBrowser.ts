@@ -52,6 +52,8 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Player: 'Player',
+  PlayerAlias: 'PlayerAlias',
+  AdminAuditLog: 'AdminAuditLog',
   Match: 'Match',
   MatchHighlight: 'MatchHighlight',
   MatchTeam: 'MatchTeam',
@@ -92,6 +94,27 @@ export const PlayerScalarFieldEnum = {
 } as const
 
 export type PlayerScalarFieldEnum = (typeof PlayerScalarFieldEnum)[keyof typeof PlayerScalarFieldEnum]
+
+
+export const PlayerAliasScalarFieldEnum = {
+  rawName: 'rawName',
+  playerId: 'playerId',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlayerAliasScalarFieldEnum = (typeof PlayerAliasScalarFieldEnum)[keyof typeof PlayerAliasScalarFieldEnum]
+
+
+export const AdminAuditLogScalarFieldEnum = {
+  id: 'id',
+  method: 'method',
+  path: 'path',
+  ip: 'ip',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
 
 
 export const MatchScalarFieldEnum = {

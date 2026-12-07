@@ -45,6 +45,16 @@ export { Prisma }
  */
 export type Player = Prisma.PlayerModel
 /**
+ * Model PlayerAlias
+ * 리플레이 속 이름 → 멤버 매핑. 리플레이 확정 저장 때 학습해 다음 업로드에서 자동 매핑에 쓴다.
+ */
+export type PlayerAlias = Prisma.PlayerAliasModel
+/**
+ * Model AdminAuditLog
+ * 관리자 쓰기 요청 기록 (proxy에서 인증된 비-GET 요청만 남긴다)
+ */
+export type AdminAuditLog = Prisma.AdminAuditLogModel
+/**
  * Model Match
  * 내전 (점심/저녁)
  */

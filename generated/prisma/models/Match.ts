@@ -453,10 +453,6 @@ export type NullableIntFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type MatchCreateNestedOneWithoutHighlightsInput = {
   create?: Prisma.XOR<Prisma.MatchCreateWithoutHighlightsInput, Prisma.MatchUncheckedCreateWithoutHighlightsInput>
   connectOrCreate?: Prisma.MatchCreateOrConnectWithoutHighlightsInput

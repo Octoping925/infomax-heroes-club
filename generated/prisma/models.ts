@@ -9,6 +9,8 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Player'
+export type * from './models/PlayerAlias'
+export type * from './models/AdminAuditLog'
 export type * from './models/Match'
 export type * from './models/MatchHighlight'
 export type * from './models/MatchTeam'

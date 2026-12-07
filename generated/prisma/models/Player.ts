@@ -193,6 +193,7 @@ export type PlayerWhereInput = {
   ledMatchTeams?: Prisma.MatchTeamListRelationFilter
   matchTeamMembers?: Prisma.MatchTeamMemberListRelationFilter
   gameTeamMembers?: Prisma.GameTeamMemberListRelationFilter
+  replayAliases?: Prisma.PlayerAliasListRelationFilter
 }
 
 export type PlayerOrderByWithRelationInput = {
@@ -205,6 +206,7 @@ export type PlayerOrderByWithRelationInput = {
   ledMatchTeams?: Prisma.MatchTeamOrderByRelationAggregateInput
   matchTeamMembers?: Prisma.MatchTeamMemberOrderByRelationAggregateInput
   gameTeamMembers?: Prisma.GameTeamMemberOrderByRelationAggregateInput
+  replayAliases?: Prisma.PlayerAliasOrderByRelationAggregateInput
 }
 
 export type PlayerWhereUniqueInput = Prisma.AtLeast<{
@@ -220,6 +222,7 @@ export type PlayerWhereUniqueInput = Prisma.AtLeast<{
   ledMatchTeams?: Prisma.MatchTeamListRelationFilter
   matchTeamMembers?: Prisma.MatchTeamMemberListRelationFilter
   gameTeamMembers?: Prisma.GameTeamMemberListRelationFilter
+  replayAliases?: Prisma.PlayerAliasListRelationFilter
 }, "id" | "nickname">
 
 export type PlayerOrderByWithAggregationInput = {
@@ -256,6 +259,7 @@ export type PlayerCreateInput = {
   ledMatchTeams?: Prisma.MatchTeamCreateNestedManyWithoutLeaderInput
   matchTeamMembers?: Prisma.MatchTeamMemberCreateNestedManyWithoutPlayerInput
   gameTeamMembers?: Prisma.GameTeamMemberCreateNestedManyWithoutPlayerInput
+  replayAliases?: Prisma.PlayerAliasCreateNestedManyWithoutPlayerInput
 }
 
 export type PlayerUncheckedCreateInput = {
@@ -268,6 +272,7 @@ export type PlayerUncheckedCreateInput = {
   ledMatchTeams?: Prisma.MatchTeamUncheckedCreateNestedManyWithoutLeaderInput
   matchTeamMembers?: Prisma.MatchTeamMemberUncheckedCreateNestedManyWithoutPlayerInput
   gameTeamMembers?: Prisma.GameTeamMemberUncheckedCreateNestedManyWithoutPlayerInput
+  replayAliases?: Prisma.PlayerAliasUncheckedCreateNestedManyWithoutPlayerInput
 }
 
 export type PlayerUpdateInput = {
@@ -280,6 +285,7 @@ export type PlayerUpdateInput = {
   ledMatchTeams?: Prisma.MatchTeamUpdateManyWithoutLeaderNestedInput
   matchTeamMembers?: Prisma.MatchTeamMemberUpdateManyWithoutPlayerNestedInput
   gameTeamMembers?: Prisma.GameTeamMemberUpdateManyWithoutPlayerNestedInput
+  replayAliases?: Prisma.PlayerAliasUpdateManyWithoutPlayerNestedInput
 }
 
 export type PlayerUncheckedUpdateInput = {
@@ -292,6 +298,7 @@ export type PlayerUncheckedUpdateInput = {
   ledMatchTeams?: Prisma.MatchTeamUncheckedUpdateManyWithoutLeaderNestedInput
   matchTeamMembers?: Prisma.MatchTeamMemberUncheckedUpdateManyWithoutPlayerNestedInput
   gameTeamMembers?: Prisma.GameTeamMemberUncheckedUpdateManyWithoutPlayerNestedInput
+  replayAliases?: Prisma.PlayerAliasUncheckedUpdateManyWithoutPlayerNestedInput
 }
 
 export type PlayerCreateManyInput = {
@@ -365,6 +372,20 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type PlayerCreateNestedOneWithoutReplayAliasesInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutReplayAliasesInput, Prisma.PlayerUncheckedCreateWithoutReplayAliasesInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutReplayAliasesInput
+  connect?: Prisma.PlayerWhereUniqueInput
+}
+
+export type PlayerUpdateOneRequiredWithoutReplayAliasesNestedInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutReplayAliasesInput, Prisma.PlayerUncheckedCreateWithoutReplayAliasesInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutReplayAliasesInput
+  upsert?: Prisma.PlayerUpsertWithoutReplayAliasesInput
+  connect?: Prisma.PlayerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlayerUpdateToOneWithWhereWithoutReplayAliasesInput, Prisma.PlayerUpdateWithoutReplayAliasesInput>, Prisma.PlayerUncheckedUpdateWithoutReplayAliasesInput>
+}
+
 export type PlayerCreateNestedOneWithoutLedMatchTeamsInput = {
   create?: Prisma.XOR<Prisma.PlayerCreateWithoutLedMatchTeamsInput, Prisma.PlayerUncheckedCreateWithoutLedMatchTeamsInput>
   connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutLedMatchTeamsInput
@@ -407,6 +428,70 @@ export type PlayerUpdateOneRequiredWithoutGameTeamMembersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlayerUpdateToOneWithWhereWithoutGameTeamMembersInput, Prisma.PlayerUpdateWithoutGameTeamMembersInput>, Prisma.PlayerUncheckedUpdateWithoutGameTeamMembersInput>
 }
 
+export type PlayerCreateWithoutReplayAliasesInput = {
+  id?: string
+  name: string
+  nickname: string
+  withdrawnAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ledMatchTeams?: Prisma.MatchTeamCreateNestedManyWithoutLeaderInput
+  matchTeamMembers?: Prisma.MatchTeamMemberCreateNestedManyWithoutPlayerInput
+  gameTeamMembers?: Prisma.GameTeamMemberCreateNestedManyWithoutPlayerInput
+}
+
+export type PlayerUncheckedCreateWithoutReplayAliasesInput = {
+  id?: string
+  name: string
+  nickname: string
+  withdrawnAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ledMatchTeams?: Prisma.MatchTeamUncheckedCreateNestedManyWithoutLeaderInput
+  matchTeamMembers?: Prisma.MatchTeamMemberUncheckedCreateNestedManyWithoutPlayerInput
+  gameTeamMembers?: Prisma.GameTeamMemberUncheckedCreateNestedManyWithoutPlayerInput
+}
+
+export type PlayerCreateOrConnectWithoutReplayAliasesInput = {
+  where: Prisma.PlayerWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutReplayAliasesInput, Prisma.PlayerUncheckedCreateWithoutReplayAliasesInput>
+}
+
+export type PlayerUpsertWithoutReplayAliasesInput = {
+  update: Prisma.XOR<Prisma.PlayerUpdateWithoutReplayAliasesInput, Prisma.PlayerUncheckedUpdateWithoutReplayAliasesInput>
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutReplayAliasesInput, Prisma.PlayerUncheckedCreateWithoutReplayAliasesInput>
+  where?: Prisma.PlayerWhereInput
+}
+
+export type PlayerUpdateToOneWithWhereWithoutReplayAliasesInput = {
+  where?: Prisma.PlayerWhereInput
+  data: Prisma.XOR<Prisma.PlayerUpdateWithoutReplayAliasesInput, Prisma.PlayerUncheckedUpdateWithoutReplayAliasesInput>
+}
+
+export type PlayerUpdateWithoutReplayAliasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledMatchTeams?: Prisma.MatchTeamUpdateManyWithoutLeaderNestedInput
+  matchTeamMembers?: Prisma.MatchTeamMemberUpdateManyWithoutPlayerNestedInput
+  gameTeamMembers?: Prisma.GameTeamMemberUpdateManyWithoutPlayerNestedInput
+}
+
+export type PlayerUncheckedUpdateWithoutReplayAliasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledMatchTeams?: Prisma.MatchTeamUncheckedUpdateManyWithoutLeaderNestedInput
+  matchTeamMembers?: Prisma.MatchTeamMemberUncheckedUpdateManyWithoutPlayerNestedInput
+  gameTeamMembers?: Prisma.GameTeamMemberUncheckedUpdateManyWithoutPlayerNestedInput
+}
+
 export type PlayerCreateWithoutLedMatchTeamsInput = {
   id?: string
   name: string
@@ -416,6 +501,7 @@ export type PlayerCreateWithoutLedMatchTeamsInput = {
   updatedAt?: Date | string
   matchTeamMembers?: Prisma.MatchTeamMemberCreateNestedManyWithoutPlayerInput
   gameTeamMembers?: Prisma.GameTeamMemberCreateNestedManyWithoutPlayerInput
+  replayAliases?: Prisma.PlayerAliasCreateNestedManyWithoutPlayerInput
 }
 
 export type PlayerUncheckedCreateWithoutLedMatchTeamsInput = {
@@ -427,6 +513,7 @@ export type PlayerUncheckedCreateWithoutLedMatchTeamsInput = {
   updatedAt?: Date | string
   matchTeamMembers?: Prisma.MatchTeamMemberUncheckedCreateNestedManyWithoutPlayerInput
   gameTeamMembers?: Prisma.GameTeamMemberUncheckedCreateNestedManyWithoutPlayerInput
+  replayAliases?: Prisma.PlayerAliasUncheckedCreateNestedManyWithoutPlayerInput
 }
 
 export type PlayerCreateOrConnectWithoutLedMatchTeamsInput = {
@@ -454,6 +541,7 @@ export type PlayerUpdateWithoutLedMatchTeamsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   matchTeamMembers?: Prisma.MatchTeamMemberUpdateManyWithoutPlayerNestedInput
   gameTeamMembers?: Prisma.GameTeamMemberUpdateManyWithoutPlayerNestedInput
+  replayAliases?: Prisma.PlayerAliasUpdateManyWithoutPlayerNestedInput
 }
 
 export type PlayerUncheckedUpdateWithoutLedMatchTeamsInput = {
@@ -465,6 +553,7 @@ export type PlayerUncheckedUpdateWithoutLedMatchTeamsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   matchTeamMembers?: Prisma.MatchTeamMemberUncheckedUpdateManyWithoutPlayerNestedInput
   gameTeamMembers?: Prisma.GameTeamMemberUncheckedUpdateManyWithoutPlayerNestedInput
+  replayAliases?: Prisma.PlayerAliasUncheckedUpdateManyWithoutPlayerNestedInput
 }
 
 export type PlayerCreateWithoutMatchTeamMembersInput = {
@@ -476,6 +565,7 @@ export type PlayerCreateWithoutMatchTeamMembersInput = {
   updatedAt?: Date | string
   ledMatchTeams?: Prisma.MatchTeamCreateNestedManyWithoutLeaderInput
   gameTeamMembers?: Prisma.GameTeamMemberCreateNestedManyWithoutPlayerInput
+  replayAliases?: Prisma.PlayerAliasCreateNestedManyWithoutPlayerInput
 }
 
 export type PlayerUncheckedCreateWithoutMatchTeamMembersInput = {
@@ -487,6 +577,7 @@ export type PlayerUncheckedCreateWithoutMatchTeamMembersInput = {
   updatedAt?: Date | string
   ledMatchTeams?: Prisma.MatchTeamUncheckedCreateNestedManyWithoutLeaderInput
   gameTeamMembers?: Prisma.GameTeamMemberUncheckedCreateNestedManyWithoutPlayerInput
+  replayAliases?: Prisma.PlayerAliasUncheckedCreateNestedManyWithoutPlayerInput
 }
 
 export type PlayerCreateOrConnectWithoutMatchTeamMembersInput = {
@@ -514,6 +605,7 @@ export type PlayerUpdateWithoutMatchTeamMembersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledMatchTeams?: Prisma.MatchTeamUpdateManyWithoutLeaderNestedInput
   gameTeamMembers?: Prisma.GameTeamMemberUpdateManyWithoutPlayerNestedInput
+  replayAliases?: Prisma.PlayerAliasUpdateManyWithoutPlayerNestedInput
 }
 
 export type PlayerUncheckedUpdateWithoutMatchTeamMembersInput = {
@@ -525,6 +617,7 @@ export type PlayerUncheckedUpdateWithoutMatchTeamMembersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledMatchTeams?: Prisma.MatchTeamUncheckedUpdateManyWithoutLeaderNestedInput
   gameTeamMembers?: Prisma.GameTeamMemberUncheckedUpdateManyWithoutPlayerNestedInput
+  replayAliases?: Prisma.PlayerAliasUncheckedUpdateManyWithoutPlayerNestedInput
 }
 
 export type PlayerCreateWithoutGameTeamMembersInput = {
@@ -536,6 +629,7 @@ export type PlayerCreateWithoutGameTeamMembersInput = {
   updatedAt?: Date | string
   ledMatchTeams?: Prisma.MatchTeamCreateNestedManyWithoutLeaderInput
   matchTeamMembers?: Prisma.MatchTeamMemberCreateNestedManyWithoutPlayerInput
+  replayAliases?: Prisma.PlayerAliasCreateNestedManyWithoutPlayerInput
 }
 
 export type PlayerUncheckedCreateWithoutGameTeamMembersInput = {
@@ -547,6 +641,7 @@ export type PlayerUncheckedCreateWithoutGameTeamMembersInput = {
   updatedAt?: Date | string
   ledMatchTeams?: Prisma.MatchTeamUncheckedCreateNestedManyWithoutLeaderInput
   matchTeamMembers?: Prisma.MatchTeamMemberUncheckedCreateNestedManyWithoutPlayerInput
+  replayAliases?: Prisma.PlayerAliasUncheckedCreateNestedManyWithoutPlayerInput
 }
 
 export type PlayerCreateOrConnectWithoutGameTeamMembersInput = {
@@ -574,6 +669,7 @@ export type PlayerUpdateWithoutGameTeamMembersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledMatchTeams?: Prisma.MatchTeamUpdateManyWithoutLeaderNestedInput
   matchTeamMembers?: Prisma.MatchTeamMemberUpdateManyWithoutPlayerNestedInput
+  replayAliases?: Prisma.PlayerAliasUpdateManyWithoutPlayerNestedInput
 }
 
 export type PlayerUncheckedUpdateWithoutGameTeamMembersInput = {
@@ -585,6 +681,7 @@ export type PlayerUncheckedUpdateWithoutGameTeamMembersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledMatchTeams?: Prisma.MatchTeamUncheckedUpdateManyWithoutLeaderNestedInput
   matchTeamMembers?: Prisma.MatchTeamMemberUncheckedUpdateManyWithoutPlayerNestedInput
+  replayAliases?: Prisma.PlayerAliasUncheckedUpdateManyWithoutPlayerNestedInput
 }
 
 
@@ -596,12 +693,14 @@ export type PlayerCountOutputType = {
   ledMatchTeams: number
   matchTeamMembers: number
   gameTeamMembers: number
+  replayAliases: number
 }
 
 export type PlayerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ledMatchTeams?: boolean | PlayerCountOutputTypeCountLedMatchTeamsArgs
   matchTeamMembers?: boolean | PlayerCountOutputTypeCountMatchTeamMembersArgs
   gameTeamMembers?: boolean | PlayerCountOutputTypeCountGameTeamMembersArgs
+  replayAliases?: boolean | PlayerCountOutputTypeCountReplayAliasesArgs
 }
 
 /**
@@ -635,6 +734,13 @@ export type PlayerCountOutputTypeCountGameTeamMembersArgs<ExtArgs extends runtim
   where?: Prisma.GameTeamMemberWhereInput
 }
 
+/**
+ * PlayerCountOutputType without action
+ */
+export type PlayerCountOutputTypeCountReplayAliasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlayerAliasWhereInput
+}
+
 
 export type PlayerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -646,6 +752,7 @@ export type PlayerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   ledMatchTeams?: boolean | Prisma.Player$ledMatchTeamsArgs<ExtArgs>
   matchTeamMembers?: boolean | Prisma.Player$matchTeamMembersArgs<ExtArgs>
   gameTeamMembers?: boolean | Prisma.Player$gameTeamMembersArgs<ExtArgs>
+  replayAliases?: boolean | Prisma.Player$replayAliasesArgs<ExtArgs>
   _count?: boolean | Prisma.PlayerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["player"]>
 
@@ -681,6 +788,7 @@ export type PlayerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   ledMatchTeams?: boolean | Prisma.Player$ledMatchTeamsArgs<ExtArgs>
   matchTeamMembers?: boolean | Prisma.Player$matchTeamMembersArgs<ExtArgs>
   gameTeamMembers?: boolean | Prisma.Player$gameTeamMembersArgs<ExtArgs>
+  replayAliases?: boolean | Prisma.Player$replayAliasesArgs<ExtArgs>
   _count?: boolean | Prisma.PlayerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PlayerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -692,6 +800,7 @@ export type $PlayerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     ledMatchTeams: Prisma.$MatchTeamPayload<ExtArgs>[]
     matchTeamMembers: Prisma.$MatchTeamMemberPayload<ExtArgs>[]
     gameTeamMembers: Prisma.$GameTeamMemberPayload<ExtArgs>[]
+    replayAliases: Prisma.$PlayerAliasPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1097,6 +1206,7 @@ export interface Prisma__PlayerClient<T, Null = never, ExtArgs extends runtime.T
   ledMatchTeams<T extends Prisma.Player$ledMatchTeamsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$ledMatchTeamsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MatchTeamPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   matchTeamMembers<T extends Prisma.Player$matchTeamMembersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$matchTeamMembersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MatchTeamMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   gameTeamMembers<T extends Prisma.Player$gameTeamMembersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$gameTeamMembersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GameTeamMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  replayAliases<T extends Prisma.Player$replayAliasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$replayAliasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlayerAliasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1589,6 +1699,30 @@ export type Player$gameTeamMembersArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.GameTeamMemberScalarFieldEnum | Prisma.GameTeamMemberScalarFieldEnum[]
+}
+
+/**
+ * Player.replayAliases
+ */
+export type Player$replayAliasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlayerAlias
+   */
+  select?: Prisma.PlayerAliasSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlayerAlias
+   */
+  omit?: Prisma.PlayerAliasOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlayerAliasInclude<ExtArgs> | null
+  where?: Prisma.PlayerAliasWhereInput
+  orderBy?: Prisma.PlayerAliasOrderByWithRelationInput | Prisma.PlayerAliasOrderByWithRelationInput[]
+  cursor?: Prisma.PlayerAliasWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlayerAliasScalarFieldEnum | Prisma.PlayerAliasScalarFieldEnum[]
 }
 
 /**

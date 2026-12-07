@@ -385,6 +385,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Player: 'Player',
+  PlayerAlias: 'PlayerAlias',
+  AdminAuditLog: 'AdminAuditLog',
   Match: 'Match',
   MatchHighlight: 'MatchHighlight',
   MatchTeam: 'MatchTeam',
@@ -412,7 +414,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "player" | "match" | "matchHighlight" | "matchTeam" | "matchTeamMember" | "game" | "gameTeam" | "gameTeamBan" | "gameTeamMember" | "gameTeamMemberTalent" | "heroMetaSnapshot" | "heroTalentBuildSnapshot" | "heroTalentBuildHero"
+    modelProps: "player" | "playerAlias" | "adminAuditLog" | "match" | "matchHighlight" | "matchTeam" | "matchTeamMember" | "game" | "gameTeam" | "gameTeamBan" | "gameTeamMember" | "gameTeamMemberTalent" | "heroMetaSnapshot" | "heroTalentBuildSnapshot" | "heroTalentBuildHero"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -487,6 +489,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PlayerCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PlayerCountAggregateOutputType> | number
+        }
+      }
+    }
+    PlayerAlias: {
+      payload: Prisma.$PlayerAliasPayload<ExtArgs>
+      fields: Prisma.PlayerAliasFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlayerAliasFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlayerAliasPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlayerAliasFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlayerAliasPayload>
+        }
+        findFirst: {
+          args: Prisma.PlayerAliasFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlayerAliasPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlayerAliasFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlayerAliasPayload>
+        }
+        findMany: {
+          args: Prisma.PlayerAliasFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlayerAliasPayload>[]
+        }
+        create: {
+          args: Prisma.PlayerAliasCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlayerAliasPayload>
+        }
+        createMany: {
+          args: Prisma.PlayerAliasCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PlayerAliasCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlayerAliasPayload>[]
+        }
+        delete: {
+          args: Prisma.PlayerAliasDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlayerAliasPayload>
+        }
+        update: {
+          args: Prisma.PlayerAliasUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlayerAliasPayload>
+        }
+        deleteMany: {
+          args: Prisma.PlayerAliasDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlayerAliasUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PlayerAliasUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlayerAliasPayload>[]
+        }
+        upsert: {
+          args: Prisma.PlayerAliasUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlayerAliasPayload>
+        }
+        aggregate: {
+          args: Prisma.PlayerAliasAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlayerAlias>
+        }
+        groupBy: {
+          args: Prisma.PlayerAliasGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlayerAliasGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlayerAliasCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlayerAliasCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdminAuditLog: {
+      payload: Prisma.$AdminAuditLogPayload<ExtArgs>
+      fields: Prisma.AdminAuditLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminAuditLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminAuditLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminAuditLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminAuditLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        findMany: {
+          args: Prisma.AdminAuditLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>[]
+        }
+        create: {
+          args: Prisma.AdminAuditLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        createMany: {
+          args: Prisma.AdminAuditLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminAuditLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminAuditLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        update: {
+          args: Prisma.AdminAuditLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminAuditLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminAuditLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminAuditLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminAuditLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminAuditLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminAuditLog>
+        }
+        groupBy: {
+          args: Prisma.AdminAuditLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAuditLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminAuditLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAuditLogCountAggregateOutputType> | number
         }
       }
     }
@@ -1429,6 +1579,27 @@ export const PlayerScalarFieldEnum = {
 export type PlayerScalarFieldEnum = (typeof PlayerScalarFieldEnum)[keyof typeof PlayerScalarFieldEnum]
 
 
+export const PlayerAliasScalarFieldEnum = {
+  rawName: 'rawName',
+  playerId: 'playerId',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlayerAliasScalarFieldEnum = (typeof PlayerAliasScalarFieldEnum)[keyof typeof PlayerAliasScalarFieldEnum]
+
+
+export const AdminAuditLogScalarFieldEnum = {
+  id: 'id',
+  method: 'method',
+  path: 'path',
+  ip: 'ip',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
+
+
 export const MatchScalarFieldEnum = {
   id: 'id',
   type: 'type',
@@ -1890,6 +2061,8 @@ export type PrismaClientOptions = ({
 }
 export type GlobalOmitConfig = {
   player?: Prisma.PlayerOmit
+  playerAlias?: Prisma.PlayerAliasOmit
+  adminAuditLog?: Prisma.AdminAuditLogOmit
   match?: Prisma.MatchOmit
   matchHighlight?: Prisma.MatchHighlightOmit
   matchTeam?: Prisma.MatchTeamOmit

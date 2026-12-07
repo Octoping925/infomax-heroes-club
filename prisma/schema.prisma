@@ -159,8 +159,35 @@ model Player {
   ledMatchTeams    MatchTeam[]       @relation("MatchTeamLeader")
   matchTeamMembers MatchTeamMember[]
   gameTeamMembers  GameTeamMember[]
+  replayAliases    PlayerAlias[]
 
   @@map("players")
+}
+
+/// 리플레이 속 이름 → 멤버 매핑. 리플레이 확정 저장 때 학습해 다음 업로드에서 자동 매핑에 쓴다.
+model PlayerAlias {
+  rawName   String   @id // 리플레이에 기록된 배틀넷 이름
+  playerId  String
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@index([playerId])
+  @@map("player_aliases")
+}
+
+/// 관리자 쓰기 요청 기록 (proxy에서 인증된 비-GET 요청만 남긴다)
+model AdminAuditLog {
+  id        String   @id @default(cuid())
+  method    String
+  path      String
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@map("admin_audit_logs")
 }
 
 /// 내전 (점심/저녁)
