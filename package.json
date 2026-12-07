@@ -36,14 +36,15 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20.19.26",
+    "@types/node": "^22.20.7",
     "@types/pg": "^8.15.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "prisma": "^7.1.0",
     "tailwindcss": "^4",
     "typescript": "^7.0.2",
-    "vitest": "^2.1.8"
+    "vite-node": "^6.0.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@types/react": "19.3.0",
