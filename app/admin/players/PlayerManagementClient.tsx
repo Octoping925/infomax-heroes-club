@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import type { AdminPlayerListItem } from "@/app/api/admin/players/route";
+import { type FormEvent, useMemo, useState } from "react";
 import type { UpdatePlayerWithdrawalResponse } from "@/app/api/admin/players/[playerId]/route";
+import type { AdminPlayerListItem } from "@/app/api/admin/players/route";
 import {
   formatKoreanDateInput,
   getWithdrawnKoreanYear,
@@ -26,6 +26,9 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
   const [players, setPlayers] = useState<AdminPlayerListItem[]>([...initialPlayers]);
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [query, setQuery] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newNickname, setNewNickname] = useState("");
+  const [isAdding, setIsAdding] = useState(false);
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   const [feedback, setFeedback] = useState<{ readonly type: "success" | "error"; readonly message: string } | null>(
     null,
@@ -58,6 +61,59 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
         return left.name.localeCompare(right.name, "ko");
       });
   }, [filter, players, query]);
+
+  const handleAddPlayer = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isAdding) return;
+
+    const trimmedName = newName.trim();
+    const trimmedNickname = newNickname.trim();
+    if (!trimmedName || !trimmedNickname) {
+      setFeedback({ type: "error", message: "이름과 닉네임을 모두 입력해 주세요." });
+      return;
+    }
+
+    setIsAdding(true);
+    setFeedback(null);
+
+    try {
+      const response = await fetch("/api/admin/players", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: trimmedName,
+          nickname: trimmedNickname,
+        }),
+      });
+
+      const data = (await response.json().catch(() => null)) as AdminPlayerListItem | { error?: string } | null;
+
+      if (!response.ok || !data || !("id" in data)) {
+        const message = data && "error" in data && data.error ? data.error : "멤버 추가에 실패했습니다.";
+        throw new Error(message);
+      }
+
+      setPlayers((prev) => [...prev, data]);
+      setNewName("");
+      setNewNickname("");
+      if (filter === "withdrawn") {
+        setFilter("all");
+      }
+      setFeedback({
+        type: "success",
+        message: `${data.name} (${data.nickname})님을 새 멤버로 추가했습니다.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err instanceof Error ? err.message : "멤버 추가에 실패했습니다.",
+      });
+    } finally {
+      setIsAdding(false);
+    }
+  };
 
   const updateWithdrawal = async (player: AdminPlayerListItem, nextWithdrawnAt: string | null) => {
     if (pendingIds.has(player.id)) return;
@@ -135,6 +191,48 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
           </Link>
         </div>
       </div>
+
+      <section className="mt-6 rounded-[14px] border border-white/10 bg-white/[0.03] px-3 py-4 sm:px-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-base font-bold text-white">신규 멤버 추가</h2>
+          <p className="text-xs text-gray-400">실명과 게임 닉네임을 입력하면 바로 활동 멤버로 등록됩니다.</p>
+        </div>
+        <form onSubmit={(event) => void handleAddPlayer(event)} className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+          <label className="space-y-1">
+            <span className="block text-xs font-medium text-gray-400">이름</span>
+            <input
+              type="text"
+              value={newName}
+              disabled={isAdding}
+              onChange={(event) => setNewName(event.target.value)}
+              placeholder="예: 홍길동"
+              required
+              className="min-h-11 w-full rounded-md border border-white/15 bg-[#0a0a12] px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:border-cyan-300 focus:outline-none disabled:opacity-50"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="block text-xs font-medium text-gray-400">닉네임</span>
+            <input
+              type="text"
+              value={newNickname}
+              disabled={isAdding}
+              onChange={(event) => setNewNickname(event.target.value)}
+              placeholder="예: 길동"
+              required
+              className="min-h-11 w-full rounded-md border border-white/15 bg-[#0a0a12] px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:border-cyan-300 focus:outline-none disabled:opacity-50"
+            />
+          </label>
+          <div className="flex items-end">
+            <button
+              type="submit"
+              disabled={isAdding || !newName.trim() || !newNickname.trim()}
+              className="min-h-11 w-full rounded-lg bg-cyan-500 px-5 py-2 text-sm font-semibold text-black transition hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            >
+              {isAdding ? "추가 중..." : "멤버 추가"}
+            </button>
+          </div>
+        </form>
+      </section>
 
       <section className="mt-6 rounded-[14px] border border-white/10 bg-white/[0.03] px-3 py-4 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
