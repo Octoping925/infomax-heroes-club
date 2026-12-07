@@ -29,6 +29,7 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
   const [newName, setNewName] = useState("");
   const [newNickname, setNewNickname] = useState("");
   const [isAdding, setIsAdding] = useState(false);
+  const [dateDrafts, setDateDrafts] = useState<Record<string, string>>({});
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   const [feedback, setFeedback] = useState<{ readonly type: "success" | "error"; readonly message: string } | null>(
     null,
@@ -115,6 +116,15 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
     }
   };
 
+  const clearDateDraft = (playerId: string) => {
+    setDateDrafts((prev) => {
+      if (!(playerId in prev)) return prev;
+      const next = { ...prev };
+      delete next[playerId];
+      return next;
+    });
+  };
+
   const updateWithdrawal = async (player: AdminPlayerListItem, nextWithdrawnAt: string | null) => {
     if (pendingIds.has(player.id)) return;
 
@@ -143,6 +153,7 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
       setPlayers((prev) =>
         prev.map((item) => (item.id === player.id ? { ...item, withdrawnAt: data.withdrawnAt } : item)),
       );
+      clearDateDraft(player.id);
       const savedYear = getWithdrawnKoreanYear(data.withdrawnAt);
       setFeedback({
         type: "success",
@@ -315,7 +326,11 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
                   const isSaving = pendingIds.has(player.id);
                   const withdrawn = isPlayerWithdrawn(player.withdrawnAt);
                   const withdrawnYear = getWithdrawnKoreanYear(player.withdrawnAt);
-                  const dateValue = player.withdrawnAt ? formatKoreanDateInput(player.withdrawnAt) : "";
+                  const savedDate = player.withdrawnAt ? formatKoreanDateInput(player.withdrawnAt) : "";
+                  const draftDate = dateDrafts[player.id] ?? savedDate;
+                  const isDateDirty = draftDate !== savedDate;
+                  const draftYear = /^\d{4}-\d{2}-\d{2}$/.test(draftDate) ? Number(draftDate.slice(0, 4)) : NaN;
+                  const isDateValid = Number.isInteger(draftYear) && draftYear >= 2000 && draftYear <= 2100;
 
                   return (
                     <tr
@@ -340,20 +355,51 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
                         </span>
                       </td>
                       <td className="px-2 py-3 text-right">
-                        <div className="inline-flex flex-wrap items-center justify-end gap-3">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-2">
                           {withdrawn && (
-                            <input
-                              type="date"
-                              value={dateValue}
-                              disabled={isSaving}
-                              aria-label={`${player.name} (${player.nickname}) 탈퇴일`}
-                              onChange={(event) => {
-                                const nextDate = event.target.value;
-                                if (!nextDate) return;
-                                void updateWithdrawal(player, nextDate);
-                              }}
-                              className="min-h-10 rounded-md border border-white/15 bg-[#0a0a12] px-2.5 py-1 text-xs text-white focus:border-cyan-300 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                            />
+                            <div className="inline-flex items-center gap-1.5">
+                              <input
+                                type="date"
+                                min="2000-01-01"
+                                max="2100-12-31"
+                                value={draftDate}
+                                disabled={isSaving}
+                                aria-label={`${player.name} (${player.nickname}) 탈퇴일`}
+                                onChange={(event) => {
+                                  const nextDate = event.target.value;
+                                  setDateDrafts((prev) => ({ ...prev, [player.id]: nextDate }));
+                                }}
+                                onKeyDown={(event) => {
+                                  if (event.key === "Enter" && isDateDirty && isDateValid) {
+                                    event.preventDefault();
+                                    void updateWithdrawal(player, draftDate);
+                                  } else if (event.key === "Escape") {
+                                    clearDateDraft(player.id);
+                                  }
+                                }}
+                                className="min-h-10 rounded-md border border-white/15 bg-[#0a0a12] px-2.5 py-1 text-xs text-white focus:border-cyan-300 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                              />
+                              {isDateDirty && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={isSaving || !isDateValid}
+                                    onClick={() => void updateWithdrawal(player, draftDate)}
+                                    className="min-h-10 rounded-md bg-cyan-500 px-3 py-1 text-xs font-semibold text-black transition hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
+                                  >
+                                    저장
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isSaving}
+                                    onClick={() => clearDateDraft(player.id)}
+                                    className="min-h-10 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-gray-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
+                                  >
+                                    취소
+                                  </button>
+                                </>
+                              )}
+                            </div>
                           )}
                           <label className="inline-flex min-h-11 cursor-pointer items-center justify-end gap-2 select-none">
                             <input
