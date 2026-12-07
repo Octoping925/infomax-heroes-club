@@ -1,20 +1,23 @@
 import { prisma } from "@/config/prisma";
 
-export type PlayerMap = Map<
-  string,
-  {
-    id: string;
-    name: string;
-    nickname: string;
-  }
->;
+export type PlayerSummary = {
+  id: string;
+  name: string;
+  nickname: string;
+  withdrawnAt?: Date | null;
+};
 
-export async function fetchPlayerMap(): Promise<PlayerMap> {
+export type PlayerMap = Map<string, PlayerSummary>;
+
+export async function fetchPlayerMap(options?: { readonly includeWithdrawn?: boolean }): Promise<PlayerMap> {
+  const includeWithdrawn = options?.includeWithdrawn ?? true;
   const players = await prisma.player.findMany({
+    where: includeWithdrawn ? undefined : { withdrawnAt: null },
     select: {
       id: true,
       name: true,
       nickname: true,
+      withdrawnAt: true,
     },
   });
 

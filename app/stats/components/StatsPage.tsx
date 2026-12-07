@@ -7,6 +7,7 @@ import { PersonalStatTab } from "./personal-stat/personal-stat-tab";
 import { Loading } from "@/components/Loading";
 import { StatsYearContext, useStatsYearFilter } from "../hooks/useStatsYearFilter";
 import { StatsErrorBoundary } from "./StatsErrorBoundary";
+import { isPlayerVisibleForStatsYear } from "@/domain/hots/utils/player-withdrawal";
 
 const TeamSwitchChart = lazy(() =>
   import("./team-switch-chart").then((module) => ({ default: module.TeamSwitchChart })),
@@ -92,12 +93,39 @@ export function StatsPageLayout({ players, availableYears }: Props) {
 
   const selectedTab = TABS.find((tab) => tab.id === activeTab)!;
 
-  const [selectedPlayer, setSelectedPlayer] = useState<PlayerListItem | null>(players[0] ?? null);
+  const visiblePlayers = players.filter((player) =>
+    isPlayerVisibleForStatsYear(player.withdrawnAt, statsYear.selectedYear),
+  );
 
-  const handleSelectPlayer = (playerId: string) => {
-    const player = players.find((p) => p.id === playerId);
-    if (player) {
-      setSelectedPlayer(player);
+  const [selectedPlayerState, setSelectedPlayerState] = useState<{
+    readonly playerId: string;
+    readonly pinnedYear: number | null;
+  } | null>(null);
+
+  const selectedPlayer = (() => {
+    if (selectedPlayerState) {
+      const visibleMatch = visiblePlayers.find((p) => p.id === selectedPlayerState.playerId);
+      if (visibleMatch) {
+        return visibleMatch;
+      }
+
+      if (selectedPlayerState.pinnedYear !== null && selectedPlayerState.pinnedYear === statsYear.selectedYear) {
+        const historicalMatch = players.find((p) => p.id === selectedPlayerState.playerId);
+        if (historicalMatch) {
+          return historicalMatch;
+        }
+      }
+    }
+
+    return visiblePlayers[0] ?? null;
+  })();
+
+  const isSelectedPlayerHiddenFromDropdown =
+    selectedPlayer !== null && !visiblePlayers.some((player) => player.id === selectedPlayer.id);
+
+  const handleSelectPlayer = (playerId: string, pinnedYear: number | null = null) => {
+    if (players.some((p) => p.id === playerId)) {
+      setSelectedPlayerState({ playerId, pinnedYear });
     }
   };
 
@@ -173,7 +201,12 @@ export function StatsPageLayout({ players, availableYears }: Props) {
                   aria-label="플레이어 선택"
                   className="min-h-11 max-w-52 rounded-lg border border-white/15 bg-[#0a0a12] px-3 py-2.5 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
                 >
-                  {players.map((player) => (
+                  {isSelectedPlayerHiddenFromDropdown && selectedPlayer && (
+                    <option value={selectedPlayer.id} hidden>
+                      {selectedPlayer.name} ({selectedPlayer.nickname}) · 탈퇴
+                    </option>
+                  )}
+                  {visiblePlayers.map((player) => (
                     <option key={player.id} value={player.id}>
                       {player.name} ({player.nickname})
                     </option>
@@ -213,7 +246,7 @@ export function StatsPageLayout({ players, availableYears }: Props) {
                   {activeTab === "scrimStats" && (
                     <ScrimStatTab
                       onPlayerRowClick={(playerId) => {
-                        handleSelectPlayer(playerId);
+                        handleSelectPlayer(playerId, statsYear.selectedYear);
                         handleTabSelect("personalStats");
                       }}
                     />

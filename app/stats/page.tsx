@@ -10,12 +10,13 @@ export const dynamic = "force-dynamic";
  * 통계 대시보드 페이지
  */
 export default async function StatsPage() {
-  const [players, matches] = await Promise.all([
+  const [rawPlayers, matches] = await Promise.all([
     prisma.player.findMany({
       select: {
         id: true,
         name: true,
         nickname: true,
+        withdrawnAt: true,
       },
       orderBy: {
         name: "asc",
@@ -30,6 +31,13 @@ export default async function StatsPage() {
       },
     }),
   ]);
+
+  const players = rawPlayers.map((player) => ({
+    id: player.id,
+    name: player.name,
+    nickname: player.nickname,
+    withdrawnAt: player.withdrawnAt ? player.withdrawnAt.toISOString() : null,
+  }));
 
   const availableYears = uniq(matches.map((match) => getKoreanYear(match.playedAt)));
 

@@ -275,6 +275,7 @@ export interface TeamingPlayerProfileResponse {
   readonly playerId: string;
   readonly playerName: string;
   readonly playerNickname: string;
+  readonly withdrawnAt?: string | null;
   readonly totalMatches: number;
   /** 0 ~ 100 */
   readonly allTimeWinRate: number;

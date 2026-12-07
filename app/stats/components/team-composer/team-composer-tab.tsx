@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { chooseCombinations } from "@/utils/combination";
 import { meanBy, round, shuffle, uniq } from "es-toolkit";
 import { formatStatsYear, useStatsYear } from "../../hooks/useStatsYearFilter";
+import { isPlayerVisibleForStatsYear, isPlayerWithdrawn } from "@/domain/hots/utils/player-withdrawal";
 
 const ROLE_ORDER = Object.values(HeroRole);
 
@@ -55,9 +56,24 @@ export function TeamComposerTab() {
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
   const [selectedCandidateIds, setSelectedCandidateIds] = useState<string[] | null>(null);
 
-  const playerById = useMemo(
-    () => new Map(data.players.map((player) => [player.playerId, player] as const)),
+  const yearVisiblePlayers = useMemo(
+    () => data.players.filter((player) => isPlayerVisibleForStatsYear(player.withdrawnAt, selectedYear)),
+    [data.players, selectedYear],
+  );
+
+  const activeTeamPlayers = useMemo(
+    () => data.players.filter((player) => !isPlayerWithdrawn(player.withdrawnAt)),
     [data.players],
+  );
+
+  const yearPlayerById = useMemo(
+    () => new Map(yearVisiblePlayers.map((player) => [player.playerId, player] as const)),
+    [yearVisiblePlayers],
+  );
+
+  const activeTeamPlayerById = useMemo(
+    () => new Map(activeTeamPlayers.map((player) => [player.playerId, player] as const)),
+    [activeTeamPlayers],
   );
 
   const pairByKey = useMemo(() => {
@@ -65,35 +81,35 @@ export function TeamComposerTab() {
   }, [data.pairs]);
 
   const effectiveSelectedPlayerId = useMemo(() => {
-    if (selectedPlayerId && playerById.has(selectedPlayerId)) {
+    if (selectedPlayerId && yearPlayerById.has(selectedPlayerId)) {
       return selectedPlayerId;
     }
-    return data.players[0]?.playerId ?? null;
-  }, [data.players, playerById, selectedPlayerId]);
+    return yearVisiblePlayers[0]?.playerId ?? null;
+  }, [selectedPlayerId, yearPlayerById, yearVisiblePlayers]);
 
   const effectiveCandidateIds = useMemo(() => {
-    const normalized = normalizeCandidateIds(selectedCandidateIds, playerById);
+    const normalized = normalizeCandidateIds(selectedCandidateIds, activeTeamPlayerById);
     if (selectedCandidateIds !== null) {
       return normalized;
     }
 
-    const defaults = data.defaultCandidateIds.filter((playerId) => playerById.has(playerId));
+    const defaults = data.defaultCandidateIds.filter((playerId) => activeTeamPlayerById.has(playerId));
     if (defaults.length >= 4) {
       return defaults;
     }
 
-    return data.players
+    return activeTeamPlayers
       .filter((player) => player.totalMatches > 0)
       .slice(0, 10)
       .map((player) => player.playerId);
-  }, [data.defaultCandidateIds, data.players, playerById, selectedCandidateIds]);
+  }, [activeTeamPlayerById, activeTeamPlayers, data.defaultCandidateIds, selectedCandidateIds]);
 
-  const selectedPlayer = effectiveSelectedPlayerId ? (playerById.get(effectiveSelectedPlayerId) ?? null) : null;
+  const selectedPlayer = effectiveSelectedPlayerId ? (yearPlayerById.get(effectiveSelectedPlayerId) ?? null) : null;
 
   const teammateRows = useMemo(() => {
     if (!selectedPlayer) return [];
 
-    return data.players
+    return yearVisiblePlayers
       .filter((player) => player.playerId !== selectedPlayer.playerId)
       .map((other) => {
         const pair = pairByKey.get(toPairKey(selectedPlayer.playerId, other.playerId));
@@ -112,20 +128,20 @@ export function TeamComposerTab() {
         }
         return a.other.playerNickname.localeCompare(b.other.playerNickname);
       });
-  }, [data.players, pairByKey, selectedPlayer]);
+  }, [pairByKey, selectedPlayer, yearVisiblePlayers]);
 
   const suggestions = useMemo(() => {
     if (effectiveCandidateIds.length < 4 || effectiveCandidateIds.length % 2 !== 0) {
       return [];
     }
 
-    const knownCandidates = effectiveCandidateIds.filter((playerId) => playerById.has(playerId));
+    const knownCandidates = effectiveCandidateIds.filter((playerId) => activeTeamPlayerById.has(playerId));
     if (knownCandidates.length < 4 || knownCandidates.length % 2 !== 0) {
       return [];
     }
 
     const evaluated = buildTeamSplits(knownCandidates).map((split) =>
-      evaluateTeamSplit(split.teamA, split.teamB, playerById, pairByKey),
+      evaluateTeamSplit(split.teamA, split.teamB, activeTeamPlayerById, pairByKey),
     );
 
     const usedSplitKeys = new Set<string>();
@@ -149,7 +165,7 @@ export function TeamComposerTab() {
     }
 
     return recommendations;
-  }, [effectiveCandidateIds, pairByKey, playerById]);
+  }, [activeTeamPlayerById, effectiveCandidateIds, pairByKey]);
 
   const isOddSelection = effectiveCandidateIds.length % 2 !== 0;
   const isTooFewSelection = effectiveCandidateIds.length < 4;
@@ -175,7 +191,7 @@ export function TeamComposerTab() {
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-gray-300 uppercase tracking-wider">포지션 성향</h4>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {data.players
+          {yearVisiblePlayers
             .filter((player) => player.totalMatches > 0)
             .map((player) => (
               <article key={player.playerId} className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2">
@@ -220,7 +236,7 @@ export function TeamComposerTab() {
             onChange={(event) => setSelectedPlayerId(event.target.value)}
             className="rounded-md border border-white/30 bg-black/50 px-3 py-1.5 text-sm text-white outline-none focus:border-cyan-300"
           >
-            {data.players.map((player) => (
+            {yearVisiblePlayers.map((player) => (
               <option key={player.playerId} value={player.playerId}>
                 {player.playerNickname}
               </option>
@@ -267,7 +283,7 @@ export function TeamComposerTab() {
           같이 많이 안 한 조합을 우선하면서, 힐러/탱커 과밀 배치를 감점해 균형 팀을 제안합니다.
         </p>
         <div className="flex flex-wrap gap-2">
-          {data.players
+          {activeTeamPlayers
             .filter((player) => player.totalMatches > 0)
             .map((player) => {
               const active = effectiveCandidateIds.includes(player.playerId);
@@ -279,7 +295,7 @@ export function TeamComposerTab() {
                   onClick={() => {
                     setSelectedCandidateIds((current) => {
                       const base =
-                        current === null ? effectiveCandidateIds : normalizeCandidateIds(current, playerById);
+                        current === null ? effectiveCandidateIds : normalizeCandidateIds(current, activeTeamPlayerById);
                       if (base.includes(player.playerId)) {
                         return base.filter((id) => id !== player.playerId);
                       }
@@ -327,7 +343,7 @@ export function TeamComposerTab() {
                     <ul className="space-y-1">
                       {suggestion.teamA.map((playerId) => (
                         <li key={playerId} className="text-sm text-white">
-                          {renderPlayerBadge(playerById.get(playerId))}
+                          {renderPlayerBadge(activeTeamPlayerById.get(playerId))}
                         </li>
                       ))}
                     </ul>
@@ -337,7 +353,7 @@ export function TeamComposerTab() {
                     <ul className="space-y-1">
                       {suggestion.teamB.map((playerId) => (
                         <li key={playerId} className="text-sm text-white">
-                          {renderPlayerBadge(playerById.get(playerId))}
+                          {renderPlayerBadge(activeTeamPlayerById.get(playerId))}
                         </li>
                       ))}
                     </ul>
@@ -345,7 +361,7 @@ export function TeamComposerTab() {
                 </div>
                 <div className="pt-1">
                   <Link
-                    href={buildMatchupHref(suggestion.teamA, suggestion.teamB, playerById)}
+                    href={buildMatchupHref(suggestion.teamA, suggestion.teamB, activeTeamPlayerById)}
                     className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-cyan-300/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
                   >
                     이 팀으로 매치업 프리뷰 열기 →

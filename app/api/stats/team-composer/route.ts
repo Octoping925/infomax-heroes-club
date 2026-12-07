@@ -150,6 +150,7 @@ export async function GET(request: Request): Promise<NextResponse<TeamComposerRe
         playerId: player.id,
         playerName: player.name,
         playerNickname: player.nickname,
+        withdrawnAt: player.withdrawnAt ? player.withdrawnAt.toISOString() : null,
         totalMatches: totalMatchCountByPlayer.get(player.id) ?? 0,
         allTimeWinRate: calculateWinRate(allTimeResultByPlayer.get(player.id)),
         recentWinRate: calculateWinRate(recentResultByPlayer.get(player.id)),
@@ -177,7 +178,9 @@ export async function GET(request: Request): Promise<NextResponse<TeamComposerRe
   });
 
   const defaultCandidateIds = matches[0]
-    ? Array.from(new Set(matches[0].teams.flatMap((team) => team.members.map((member) => member.playerId))))
+    ? Array.from(new Set(matches[0].teams.flatMap((team) => team.members.map((member) => member.playerId)))).filter(
+        (playerId) => (playerMap.get(playerId)?.withdrawnAt ?? null) === null,
+      )
     : [];
 
   return NextResponse.json(

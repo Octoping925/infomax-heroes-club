@@ -38,6 +38,9 @@ function parseNicknames(raw: string, validNicknames: ReadonlySet<string>): strin
 export default async function MatchupPage({ searchParams }: { searchParams: SearchParams }) {
   const [players, cookieStore, resolvedParams] = await Promise.all([
     prisma.player.findMany({
+      where: {
+        withdrawnAt: null,
+      },
       select: {
         id: true,
         name: true,

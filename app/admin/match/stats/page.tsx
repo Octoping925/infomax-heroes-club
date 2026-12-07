@@ -396,6 +396,7 @@ export default function MatchStatsPage() {
                         <tbody className="divide-y divide-white/5">
                           {team.members.map((member) => {
                             const stats = statsByMemberId[member.id] ?? DEFAULT_MEMBER_STATS;
+                            const hasCurrentPlayerOption = players.some((player) => player.id === member.player.id);
                             return (
                               <tr key={member.id}>
                                 <td className="py-2.5">
@@ -405,9 +406,14 @@ export default function MatchStatsPage() {
                                     disabled={isLoadingPlayers}
                                     className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 disabled:opacity-60 disabled:cursor-not-allowed"
                                   >
-                                    {players.length === 0 && (
+                                    {players.length === 0 && !hasCurrentPlayerOption && (
                                       <option value="" className="bg-[#1a1a2e]">
                                         {isLoadingPlayers ? "불러오는 중..." : "플레이어 없음"}
+                                      </option>
+                                    )}
+                                    {!hasCurrentPlayerOption && (
+                                      <option value={member.player.id} className="bg-[#1a1a2e]">
+                                        {member.player.nickname} ({member.player.name} · 탈퇴)
                                       </option>
                                     )}
                                     {players.map((player) => (

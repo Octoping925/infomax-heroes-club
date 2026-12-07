@@ -35,6 +35,9 @@ function parseUniqueFromSet<T extends string>(raw: string, allowed: ReadonlySet<
 export default async function AdminStrategyPage({ searchParams }: { searchParams: SearchParams }) {
   const [players, resolvedParams] = await Promise.all([
     prisma.player.findMany({
+      where: {
+        withdrawnAt: null,
+      },
       select: {
         id: true,
         name: true,
