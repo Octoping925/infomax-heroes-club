@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildMatchupPreview, MatchupPreviewError } from "./matchup-preview";
+import { buildMatchupPreview, enumerateTeamSplits, MatchupPreviewError, suggestBalancedTeams } from "./matchup-preview";
 import type { PrismaClient } from "@/generated/prisma/client";
 
 function createMockPrisma(input: {
@@ -130,5 +130,81 @@ describe("buildMatchupPreview", () => {
     expect(preview.storylines.some((story) => story.kind === "RIVALRY")).toBe(true);
     expect(preview.storylines.some((story) => story.kind === "DUO_HOT")).toBe(true);
     expect(preview.storylines.some((story) => story.kind === "MATCH_TYPE")).toBe(true);
+  });
+});
+
+describe("enumerateTeamSplits", () => {
+  it("lists each split once without mirrored duplicates", () => {
+    const splits = enumerateTeamSplits(["a", "b", "c", "d"]);
+    expect(splits).toEqual([
+      [
+        ["a", "b"],
+        ["c", "d"],
+      ],
+      [
+        ["a", "c"],
+        ["b", "d"],
+      ],
+      [
+        ["a", "d"],
+        ["b", "c"],
+      ],
+    ]);
+  });
+
+  it("produces 126 splits for 10 players", () => {
+    expect(enumerateTeamSplits(Array.from({ length: 10 }, (_, i) => `p${i}`))).toHaveLength(126);
+  });
+
+  it("puts the extra player on team B for odd counts", () => {
+    expect(enumerateTeamSplits(["a", "b", "c"])).toEqual([
+      [["a"], ["b", "c"]],
+      [["b"], ["a", "c"]],
+      [["c"], ["a", "b"]],
+    ]);
+  });
+});
+
+describe("suggestBalancedTeams", () => {
+  const playedAt = new Date("2026-10-01T03:00:00.000Z");
+  const players = [
+    { id: "p1", name: "김알파", nickname: "alpha" },
+    { id: "p2", name: "이베타", nickname: "beta" },
+    { id: "p3", name: "박감마", nickname: "gamma" },
+    { id: "p4", name: "최델타", nickname: "delta" },
+  ];
+  const rows = (playerId: string, result: "WIN" | "LOSE") =>
+    Array.from({ length: 4 }, () => ({
+      playerId,
+      hero: "Johanna",
+      position: "TANKER",
+      gameTeam: { result, game: { match: { type: "LUNCH", playedAt } } },
+    }));
+
+  it("ranks the split closest to 50% first and loads data once", async () => {
+    const prisma = createMockPrisma({
+      players,
+      gameRows: [...rows("p1", "WIN"), ...rows("p2", "WIN"), ...rows("p3", "LOSE"), ...rows("p4", "LOSE")],
+    });
+
+    const suggestions = await suggestBalancedTeams(prisma, {
+      nicknames: ["alpha", "beta", "gamma", "delta"],
+      matchType: "LUNCH",
+      limit: 2,
+    });
+
+    expect(suggestions).toHaveLength(2);
+    const [best] = suggestions;
+    expect(best.teamA.includes("alpha")).not.toBe(best.teamA.includes("beta"));
+    expect(Math.abs(best.probability.teamA - 50)).toBeLessThanOrEqual(Math.abs(suggestions[1].probability.teamA - 50));
+    expect(prisma.gameTeamMember.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.match.findMany).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects fewer than 2 or more than 10 players", async () => {
+    const prisma = createMockPrisma({ players });
+    await expect(suggestBalancedTeams(prisma, { nicknames: ["alpha"], matchType: "LUNCH" })).rejects.toThrowError(
+      MatchupPreviewError,
+    );
   });
 });

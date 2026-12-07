@@ -197,11 +197,49 @@ export async function buildMatchupPreview(
   const teamBPlayers = teamBNicknames.map((nickname) => playerByNickname.get(nickname)!);
   const allPlayerIds = [...teamAPlayers, ...teamBPlayers].map((player) => player.id);
 
+  const { rowsByPlayer, relatedMatches } = await loadMatchupRows(prisma, allPlayerIds);
+
+  const leaderANickname =
+    input.leaderANickname && teamANicknames.includes(input.leaderANickname) ? input.leaderANickname : null;
+  const leaderBNickname =
+    input.leaderBNickname && teamBNicknames.includes(input.leaderBNickname) ? input.leaderBNickname : null;
+
+  const { teamA, teamB, enteredRosterStats, rivalries, probability } = evaluateSplit({
+    teamAPlayers,
+    teamBPlayers,
+    rowsByPlayer,
+    relatedMatches,
+    matchType,
+    leaderANickname,
+    leaderBNickname,
+  });
+
+  const storylines = buildStorylines({
+    matchType,
+    enteredRosterStats,
+    teamA,
+    teamB,
+    rivalries,
+  });
+
+  return {
+    generatedAt: new Date().toISOString(),
+    matchType,
+    probability,
+    enteredRosterStats,
+    storylines,
+    teamA,
+    teamB,
+    rivalries,
+  };
+}
+
+async function loadMatchupRows(prisma: PrismaClient, allPlayerIds: ReadonlyArray<string>) {
   const [gameRows, relatedMatches] = await Promise.all([
     prisma.gameTeamMember.findMany({
       where: {
         playerId: {
-          in: allPlayerIds,
+          in: [...allPlayerIds],
         },
       },
       select: {
@@ -250,7 +288,7 @@ export async function buildMatchupPreview(
             members: {
               some: {
                 playerId: {
-                  in: allPlayerIds,
+                  in: [...allPlayerIds],
                 },
               },
             },
@@ -281,62 +319,123 @@ export async function buildMatchupPreview(
     }),
   ]);
 
-  const rowsByPlayer = groupBy(gameRows, (row) => row.playerId);
+  return { rowsByPlayer: groupBy(gameRows, (row) => row.playerId), relatedMatches };
+}
 
-  const leaderANickname =
-    input.leaderANickname && teamANicknames.includes(input.leaderANickname) ? input.leaderANickname : null;
-  const leaderBNickname =
-    input.leaderBNickname && teamBNicknames.includes(input.leaderBNickname) ? input.leaderBNickname : null;
-
+function evaluateSplit(input: {
+  teamAPlayers: ReadonlyArray<SelectedPlayer>;
+  teamBPlayers: ReadonlyArray<SelectedPlayer>;
+  rowsByPlayer: Record<string, PlayerGameRow[]>;
+  relatedMatches: ReadonlyArray<MatchRow>;
+  matchType: MatchType;
+  leaderANickname: string | null;
+  leaderBNickname: string | null;
+}) {
   const teamA = buildTeamSummary({
     label: "A",
-    players: teamAPlayers,
-    rowsByPlayer,
-    matches: relatedMatches,
-    matchType,
-    preferredLeaderNickname: leaderANickname,
+    players: input.teamAPlayers,
+    rowsByPlayer: input.rowsByPlayer,
+    matches: input.relatedMatches,
+    matchType: input.matchType,
+    preferredLeaderNickname: input.leaderANickname,
   });
 
   const teamB = buildTeamSummary({
     label: "B",
-    players: teamBPlayers,
-    rowsByPlayer,
-    matches: relatedMatches,
-    matchType,
-    preferredLeaderNickname: leaderBNickname,
+    players: input.teamBPlayers,
+    rowsByPlayer: input.rowsByPlayer,
+    matches: input.relatedMatches,
+    matchType: input.matchType,
+    preferredLeaderNickname: input.leaderBNickname,
   });
 
   const { enteredRosterStats, rivalries, headToHeadEdge } = buildCrossTeamStats(
-    teamAPlayers,
-    teamBPlayers,
-    relatedMatches,
+    input.teamAPlayers,
+    input.teamBPlayers,
+    input.relatedMatches,
   );
 
   const probability = calculateWinProbability({
     teamA,
     teamB,
     headToHeadEdge,
-    matchType,
+    matchType: input.matchType,
   });
 
-  const storylines = buildStorylines({
-    matchType,
-    enteredRosterStats,
-    teamA,
-    teamB,
-    rivalries,
-  });
+  return { teamA, teamB, enteredRosterStats, rivalries, probability };
+}
 
-  return {
-    generatedAt: new Date().toISOString(),
-    matchType,
-    probability,
-    enteredRosterStats,
-    storylines,
-    teamA,
-    teamB,
-    rivalries,
+export interface BalancedTeamSuggestion {
+  readonly teamA: ReadonlyArray<string>;
+  readonly teamB: ReadonlyArray<string>;
+  readonly probability: MatchupWinProbability;
+}
+
+/**
+ * 팀을 둘로 나누는 모든 경우를 미러 중복 없이 나열한다. 홀수면 B팀이 한 명 더 많다.
+ * ponytail: 전수 탐색이라 10명(126가지)까지만 허용. 인원이 늘면 탐욕 교환 탐색으로 바꿀 것.
+ */
+export function enumerateTeamSplits<T>(items: ReadonlyArray<T>): Array<[T[], T[]]> {
+  const sizeA = Math.floor(items.length / 2);
+  const result: Array<[T[], T[]]> = [];
+  const pick = (start: number, chosen: number[]) => {
+    if (chosen.length === sizeA) {
+      const picked = new Set(chosen);
+      // 짝수면 첫 번째 사람을 A팀에 고정해 미러(A↔B) 중복을 없앤다.
+      if (items.length % 2 === 0 && !picked.has(0)) return;
+      result.push([chosen.map((i) => items[i]), items.filter((_, i) => !picked.has(i))]);
+      return;
+    }
+    for (let i = start; i < items.length; i++) pick(i + 1, [...chosen, i]);
   };
+  pick(0, []);
+  return result;
+}
+
+const MAX_BALANCE_PLAYERS = 10;
+
+/** 참석자를 /matchup과 같은 승률 공식으로 평가해 50%에 가장 가까운 편성부터 돌려준다. */
+export async function suggestBalancedTeams(
+  prisma: PrismaClient,
+  input: { readonly nicknames: ReadonlyArray<string>; readonly matchType: MatchType; readonly limit?: number },
+): Promise<BalancedTeamSuggestion[]> {
+  const nicknames = uniq(input.nicknames.map((n) => n.trim()).filter(Boolean));
+  if (nicknames.length < 2 || nicknames.length > MAX_BALANCE_PLAYERS) {
+    throw new MatchupPreviewError(`참석자는 2명 이상 ${MAX_BALANCE_PLAYERS}명 이하로 선택해주세요.`);
+  }
+
+  const players = await prisma.player.findMany({
+    where: { nickname: { in: nicknames } },
+    select: { id: true, name: true, nickname: true },
+  });
+  const byNickname = new Map(players.map((player) => [player.nickname, player]));
+  const missing = nicknames.filter((n) => !byNickname.has(n));
+  if (missing.length > 0) {
+    throw new MatchupPreviewError(`존재하지 않는 플레이어입니다: ${missing.join(", ")}`, 404);
+  }
+
+  const selected = nicknames.map((n) => byNickname.get(n)!);
+  const { rowsByPlayer, relatedMatches } = await loadMatchupRows(
+    prisma,
+    selected.map((p) => p.id),
+  );
+
+  return enumerateTeamSplits(selected)
+    .map(([teamAPlayers, teamBPlayers]) => ({
+      teamA: teamAPlayers.map((p) => p.nickname),
+      teamB: teamBPlayers.map((p) => p.nickname),
+      probability: evaluateSplit({
+        teamAPlayers,
+        teamBPlayers,
+        rowsByPlayer,
+        relatedMatches,
+        matchType: input.matchType,
+        leaderANickname: null,
+        leaderBNickname: null,
+      }).probability,
+    }))
+    .toSorted((left, right) => Math.abs(left.probability.teamA - 50) - Math.abs(right.probability.teamA - 50))
+    .slice(0, input.limit ?? 3);
 }
 
 function normalizeTeamNicknames(values: ReadonlyArray<string>, label: string): string[] {
