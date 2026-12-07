@@ -6,9 +6,11 @@ import { Chip } from "@/components/Chip";
 import { HERO_CATALOG } from "@/domain/hots/constants";
 import { Hero, HeroRole, HeroRoleLabelMap } from "@/domain/hots/models";
 import type { MatchHistoryItem } from "@/domain/hots/types/match-contract";
+import { resolveDeepLinkedMatch } from "../deep-link";
 import type { MatchStatsResponse } from "@/app/api/matches/[matchId]/stats/route";
 import type { PlayerListItem } from "@/app/api/players/route";
 import dayjs from "dayjs";
+import { diffFields, type FieldChange, formatChangeMessage } from "../change-summary";
 
 type EditableStatValue = number | "";
 
@@ -20,6 +22,16 @@ type MemberStatInput = {
   readonly siegeDamage: EditableStatValue;
   readonly damageTaken: EditableStatValue;
   readonly healingDone: EditableStatValue;
+};
+
+const STAT_FIELD_LABELS: Record<keyof MemberStatInput, string> = {
+  playerId: "플레이어",
+  hero: "영웅",
+  position: "포지션",
+  heroDamage: "영웅 피해",
+  siegeDamage: "공성 피해",
+  damageTaken: "받은 피해",
+  healingDone: "치유",
 };
 
 type SaveResult =
@@ -88,6 +100,9 @@ export default function MatchStatsPage() {
   const [selectedMatch, setSelectedMatch] = useState<MatchHistoryItem | null>(null);
   const [statsData, setStatsData] = useState<MatchStatsResponse | null>(null);
   const [statsByMemberId, setStatsByMemberId] = useState<Record<string, MemberStatInput>>({});
+  // 저장 전 변경 확인용: 마지막으로 불러오거나 저장한 값
+  const [baselineStats, setBaselineStats] = useState<Record<string, MemberStatInput>>({});
+  const [baselineOrder, setBaselineOrder] = useState<ReadonlyArray<string>>([]);
   const [players, setPlayers] = useState<PlayerListItem[]>([]);
   const [saveResult, setSaveResult] = useState<SaveResult>({ status: "idle" });
   const [isLoadingMatches, setIsLoadingMatches] = useState<boolean>(false);
@@ -118,7 +133,9 @@ export default function MatchStatsPage() {
         if (!response.ok) {
           throw new Error("내전 목록 조회에 실패했습니다.");
         }
-        setMatches(data);
+        const linked = await resolveDeepLinkedMatch(data);
+        setMatches(linked.matches);
+        setSelectedMatchId(linked.matchId);
       } catch (err) {
         const message = err instanceof Error ? err.message : "알 수 없는 오류";
         setSaveResult({ status: "error", message });
@@ -180,6 +197,8 @@ export default function MatchStatsPage() {
         const typed = data as MatchStatsResponse;
         setStatsData(typed);
         setStatsByMemberId(createStatMapFromResponse(typed));
+        setBaselineStats(createStatMapFromResponse(typed));
+        setBaselineOrder(typed.games.map((game) => game.id));
       } catch (err) {
         const message = err instanceof Error ? err.message : "알 수 없는 오류";
         setSaveResult({ status: "error", message });
@@ -225,6 +244,38 @@ export default function MatchStatsPage() {
   const handleSave = async () => {
     if (!selectedMatch || !statsData) return;
 
+    const memberLabels = new Map(
+      statsData.games.flatMap((game) =>
+        game.teams.flatMap((team) =>
+          team.members.map((m) => [m.id, `${game.gameNumber}경기 ${m.player.nickname}`] as const),
+        ),
+      ),
+    );
+    const nicknameById = new Map(players.map((p) => [p.id, p.nickname]));
+    const formatValue = (value: unknown): string => {
+      const text = String(value);
+      if (text in HERO_CATALOG) return HERO_CATALOG[text as Hero].nameKo;
+      if (text in HeroRoleLabelMap) return HeroRoleLabelMap[text as HeroRole];
+      return nicknameById.get(text) ?? text;
+    };
+    const changes: FieldChange[] = diffFields(
+      baselineStats,
+      statsByMemberId,
+      (id, field) => `${memberLabels.get(id) ?? id} ${STAT_FIELD_LABELS[field]}`,
+      formatValue,
+    );
+    const currentOrder = statsData.games.map((game) => game.id);
+    if (currentOrder.join() !== baselineOrder.join()) {
+      const numberOf = (ids: ReadonlyArray<string>) => ids.map((id) => baselineOrder.indexOf(id) + 1).join(",");
+      changes.push({ label: "경기 순서", from: numberOf(baselineOrder), to: numberOf(currentOrder) });
+    }
+    const message = formatChangeMessage(changes);
+    if (!message) {
+      setSaveResult({ status: "error", message: "변경 사항이 없습니다." });
+      return;
+    }
+    if (!window.confirm(message)) return;
+
     setSaveResult({ status: "saving" });
 
     try {
@@ -258,6 +309,8 @@ export default function MatchStatsPage() {
         throw new Error(message);
       }
 
+      setBaselineStats(statsByMemberId);
+      setBaselineOrder(currentOrder);
       setSaveResult({
         status: "success",
         message: "전적 정보가 저장되었습니다.",

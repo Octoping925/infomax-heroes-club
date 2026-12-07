@@ -74,7 +74,36 @@ type VerifiedDraft = {
 export async function createMatchFromReplays(input: unknown): Promise<CreateMatchFromReplaysResponse> {
   const request = parseRequest(input);
   const verifiedDrafts = verifyDrafts(request);
-  const persistenceInput = buildPersistenceInput(request, verifiedDrafts);
+  const result = await persistReplayMatch(buildPersistenceInput(request, verifiedDrafts));
+  await rememberReplayAliases(request, verifiedDrafts);
+  return result;
+}
+
+/**
+ * 확정된 리플레이 이름 → 멤버 매핑을 저장해 다음 업로드의 자동 매핑에 쓴다.
+ * 학습 실패가 이미 저장된 내전을 실패로 만들면 안 되므로 오류는 로그만 남긴다.
+ */
+async function rememberReplayAliases(
+  request: CreateMatchFromReplaysRequest,
+  drafts: ReadonlyArray<VerifiedDraft>,
+): Promise<void> {
+  const usedRawNames = new Set(
+    drafts.flatMap((draft) =>
+      [...draft.replay.game.team1.players, ...draft.replay.game.team2.players].map((player) => player.rawName),
+    ),
+  );
+  try {
+    for (const rawName of usedRawNames) {
+      const playerId = request.playerMappings[rawName];
+      if (!playerId) continue;
+      await prisma.playerAlias.upsert({ where: { rawName }, create: { rawName, playerId }, update: { playerId } });
+    }
+  } catch (error) {
+    console.error("[replays/confirm] 리플레이 이름 매핑 저장 실패", error);
+  }
+}
+
+async function persistReplayMatch(persistenceInput: PersistMatchInput): Promise<CreateMatchFromReplaysResponse> {
   try {
     return await prisma.$transaction(
       async (tx) => {

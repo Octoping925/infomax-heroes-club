@@ -42,8 +42,16 @@ type ConfirmResponse = {
   readonly alreadyImported: boolean;
 };
 
-export default function ReplayImportForm({ players }: { readonly players: ReadonlyArray<PlayerListItem> }) {
-  const [state, dispatch] = useReducer(replayImportReducer, players, createInitialReplayImportState);
+export default function ReplayImportForm({
+  players,
+  learnedAliases,
+}: {
+  readonly players: ReadonlyArray<PlayerListItem>;
+  readonly learnedAliases: Readonly<Record<string, string>>;
+}) {
+  const [state, dispatch] = useReducer(replayImportReducer, null, () =>
+    createInitialReplayImportState(players, learnedAliases),
+  );
   const [announcement, setAnnouncement] = useState("리플레이 파일을 선택해 주세요.");
   const filesRef = useRef(new Map<string, File>());
   const uploadingRef = useRef(new Set<string>());

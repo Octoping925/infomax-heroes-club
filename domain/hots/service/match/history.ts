@@ -6,10 +6,14 @@ import { Prisma } from "@/generated/prisma/client";
 import { buildRankedPlayerMap } from "./score";
 import { toPlayerStats } from "./common";
 
-export async function getMatchHistory(take: number): Promise<MatchHistoryItem[]> {
+export async function getMatchHistory(
+  take: number,
+  options: { readonly matchId?: string } = {},
+): Promise<MatchHistoryItem[]> {
   const playerMap = await fetchPlayerMap();
 
   const matches = await prisma.match.findMany({
+    where: options.matchId ? { id: options.matchId } : undefined,
     orderBy: {
       playedAt: "desc",
     },

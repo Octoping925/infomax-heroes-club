@@ -24,7 +24,7 @@ export function TopBar({ value = "home", title }: TopBarProps) {
             <NavLink label="단어장" href="/glossary" isSelected={value === "glossary"} />
             <NavLink label="갤러리" href="/gallery" isSelected={value === "gallery"} />
             <NavLink label="전적" href="/match-history" isSelected={value === "match-history"} />
-            <NavLink label="경기입력" href="/admin/match" isSelected={value === "match"} />
+            <NavLink label="관리" href="/admin" isSelected={isAdminValue(value)} />
             {/* <NavLink label="밴입력" href="/admin/match/bans" isSelected={value === "bans"} />
             <NavLink label="전적입력" href="/admin/match/stats" isSelected={value === "match-stats"} /> */}
           </div>
@@ -32,6 +32,12 @@ export function TopBar({ value = "home", title }: TopBarProps) {
       </div>
     </header>
   );
+}
+
+const LEGACY_ADMIN_VALUES = new Set(["match", "match-stats", "match-video", "match-talents", "bans"]);
+
+function isAdminValue(value: string): boolean {
+  return value.startsWith("admin") || LEGACY_ADMIN_VALUES.has(value);
 }
 
 function NavLink({ href, label, isSelected }: { href: string; label: string; isSelected: boolean }) {

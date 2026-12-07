@@ -6,8 +6,10 @@ import { TopBar } from "@/components/TopBar";
 import { Chip } from "@/components/Chip";
 import { Hero } from "@/domain/hots/models";
 import type { MatchHistoryItem } from "@/domain/hots/types/match-contract";
+import { resolveDeepLinkedMatch } from "../deep-link";
 import dayjs from "dayjs";
 import { compact, uniq } from "es-toolkit";
+import { diffFields, formatChangeMessage } from "../change-summary";
 
 type MatchBansResponse = {
   matchId: string;
@@ -82,6 +84,8 @@ export default function MatchBansPage() {
   const [selectedMatchId, setSelectedMatchId] = useState<string>("");
   const [selectedMatch, setSelectedMatch] = useState<MatchHistoryItem | null>(null);
   const [banSlotsByGameTeamId, setBanSlotsByGameTeamId] = useState<Record<string, BanSlots>>({});
+  // 저장 전 변경 확인용: 마지막으로 불러오거나 저장한 밴
+  const [baselineSlots, setBaselineSlots] = useState<Record<string, BanSlots>>({});
   const [saveResult, setSaveResult] = useState<SaveResult>({ status: "idle" });
   const [isLoadingMatches, setIsLoadingMatches] = useState<boolean>(false);
   const [isLoadingBans, setIsLoadingBans] = useState<boolean>(false);
@@ -106,7 +110,9 @@ export default function MatchBansPage() {
         if (!response.ok) {
           throw new Error("내전 목록 조회에 실패했습니다.");
         }
-        setMatches(data);
+        const linked = await resolveDeepLinkedMatch(data);
+        setMatches(linked.matches);
+        setSelectedMatchId(linked.matchId);
       } catch (err) {
         const message = err instanceof Error ? err.message : "알 수 없는 오류";
         setSaveResult({ status: "error", message });
@@ -143,6 +149,7 @@ export default function MatchBansPage() {
 
         const nextMap = createBanSlotsFromResponse(data as MatchBansResponse);
         setBanSlotsByGameTeamId(nextMap);
+        setBaselineSlots(nextMap);
       } catch (err) {
         const message = err instanceof Error ? err.message : "알 수 없는 오류";
         setSaveResult({ status: "error", message });
@@ -188,6 +195,29 @@ export default function MatchBansPage() {
       }
     }
 
+    const toBanFields = (slotsById: Record<string, BanSlots>) =>
+      Object.fromEntries(
+        Object.entries(slotsById).map(([id, slots]) => [id, { 밴1: slots[0], 밴2: slots[1], 밴3: slots[2] }]),
+      );
+    const teamLabels = new Map(
+      selectedMatch.games.flatMap((game) =>
+        game.teams.map((team) => [team.id, `${game.gameNumber}경기 ${team.teamNumber}팀`] as const),
+      ),
+    );
+    const message = formatChangeMessage(
+      diffFields(
+        toBanFields(baselineSlots),
+        toBanFields(banSlotsByGameTeamId),
+        (id, field) => `${teamLabels.get(id) ?? id} ${field}`,
+        (value) => HERO_CATALOG[value as Hero]?.nameKo ?? String(value),
+      ),
+    );
+    if (!message) {
+      setSaveResult({ status: "error", message: "변경 사항이 없습니다." });
+      return;
+    }
+    if (!window.confirm(message)) return;
+
     setSaveResult({ status: "saving" });
 
     try {
@@ -217,6 +247,7 @@ export default function MatchBansPage() {
         throw new Error(message);
       }
 
+      setBaselineSlots(banSlotsByGameTeamId);
       setSaveResult({
         status: "success",
         message: "밴 정보가 저장되었습니다.",

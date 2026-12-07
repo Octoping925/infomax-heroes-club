@@ -6,6 +6,7 @@ import type { NormalizedReplay } from "@/domain/hots/replay/contracts";
 const { mockPrisma } = vi.hoisted(() => ({
   mockPrisma: {
     game: { findMany: vi.fn() },
+    playerAlias: { upsert: vi.fn() },
     $transaction: vi.fn(),
   },
 }));
@@ -205,6 +206,26 @@ describe("createMatchFromReplays", () => {
     process.env.REPLAY_TOKEN_SECRET = Buffer.alloc(32, 7).toString("base64url");
     mockPrisma.game.findMany.mockReset().mockResolvedValue([]);
     mockPrisma.$transaction.mockReset();
+    mockPrisma.playerAlias.upsert.mockReset().mockResolvedValue({});
+  });
+
+  it("remembers the confirmed replay name mappings for the next import", async () => {
+    transactionMock();
+    await createMatchFromReplays(request());
+    expect(mockPrisma.playerAlias.upsert).toHaveBeenCalledTimes(10);
+    expect(mockPrisma.playerAlias.upsert).toHaveBeenCalledWith({
+      where: { rawName: "p1" },
+      create: { rawName: "p1", playerId: "p1" },
+      update: { playerId: "p1" },
+    });
+  });
+
+  it("keeps the saved match when remembering mappings fails", async () => {
+    transactionMock();
+    mockPrisma.playerAlias.upsert.mockRejectedValue(new Error("db down"));
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(createMatchFromReplays(request())).resolves.toMatchObject({ matchId: "match-new" });
+    errorSpy.mockRestore();
   });
 
   it("maps a reviewed swapped later side back to the original MatchTeams", async () => {

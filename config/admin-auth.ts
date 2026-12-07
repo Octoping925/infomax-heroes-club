@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 export const ADMIN_SESSION_COOKIE_NAME = "ihc-admin-session";
 
-const DEFAULT_ADMIN_HOME = "/admin/strategy";
+const DEFAULT_ADMIN_HOME = "/admin";
 
 export function getAdminAccessPassword(): string {
   return process.env.ADMIN_ACCESS_PASSWORD ?? "";

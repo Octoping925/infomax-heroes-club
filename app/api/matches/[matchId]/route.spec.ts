@@ -6,7 +6,12 @@ const { mockPrisma } = vi.hoisted(() => ({
     match: {
       findUnique: vi.fn(),
       update: vi.fn(),
+      delete: vi.fn(),
     },
+    game: {
+      deleteMany: vi.fn(),
+    },
+    $transaction: vi.fn(),
   },
 }));
 
@@ -14,7 +19,7 @@ vi.mock("@/config/prisma", () => ({
   prisma: mockPrisma,
 }));
 
-import { GET, PUT } from "./route";
+import { DELETE, GET, PUT } from "./route";
 
 function createContext(matchId: string): { params: Promise<{ matchId: string }> } {
   return { params: Promise.resolve({ matchId }) };
@@ -30,6 +35,9 @@ describe("/api/matches/[matchId] route", () => {
   beforeEach(() => {
     mockPrisma.match.findUnique.mockReset();
     mockPrisma.match.update.mockReset();
+    mockPrisma.match.delete.mockReset();
+    mockPrisma.game.deleteMany.mockReset();
+    mockPrisma.$transaction.mockReset();
   });
 
   it("GET은 메타 정보를 반환한다", async () => {
@@ -135,5 +143,29 @@ describe("/api/matches/[matchId] route", () => {
     expect(response.status).toBe(200);
     expect(body).toEqual({ success: true, matchId: "m1", youtubeUrl: null });
     expect(mockPrisma.match.update).toHaveBeenCalledWith({ where: { id: "m1" }, data: { youtubeUrl: null } });
+  });
+
+  it("DELETE는 경기를 먼저 지운 뒤 내전을 한 트랜잭션으로 삭제한다", async () => {
+    mockPrisma.match.findUnique.mockResolvedValue({ id: "m1" });
+    mockPrisma.game.deleteMany.mockReturnValue("delete-games");
+    mockPrisma.match.delete.mockReturnValue("delete-match");
+    mockPrisma.$transaction.mockResolvedValue([]);
+
+    const response = await DELETE({} as NextRequest, createContext("m1"));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ success: true, matchId: "m1" });
+    expect(mockPrisma.game.deleteMany).toHaveBeenCalledWith({ where: { matchId: "m1" } });
+    expect(mockPrisma.match.delete).toHaveBeenCalledWith({ where: { id: "m1" } });
+    expect(mockPrisma.$transaction).toHaveBeenCalledWith(["delete-games", "delete-match"]);
+  });
+
+  it("DELETE는 없는 내전이면 404를 반환한다", async () => {
+    mockPrisma.match.findUnique.mockResolvedValue(null);
+
+    const response = await DELETE({} as NextRequest, createContext("missing"));
+
+    expect(response.status).toBe(404);
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
   });
 });

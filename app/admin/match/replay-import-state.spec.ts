@@ -71,6 +71,22 @@ describe("replay import state", () => {
     expect(state.playerMappings["raw-1"]).toBe("known-id");
   });
 
+  it("prefers a learned replay name mapping over the nickname match", () => {
+    let state = createInitialReplayImportState(
+      [
+        { id: "learned-id", name: "학습", nickname: "learned" },
+        { id: "raw-1-id", name: "동명", nickname: "raw-1" },
+      ],
+      { "raw-1": "learned-id", "raw-2": "withdrawn-id" },
+    );
+    state = replayImportReducer(state, { type: "FILES_ADDED", files: [file("a.StormReplay", 100, "a")] });
+    state = replayImportReducer(state, { type: "NEXT_UPLOAD_STARTED" });
+    state = replayImportReducer(state, { type: "UPLOAD_SUCCEEDED", id: "a", parsed: parsed("e".repeat(64), replay()) });
+
+    expect(state.playerMappings["raw-1"]).toBe("learned-id");
+    expect(state.playerMappings["raw-2"]).toBeUndefined();
+  });
+
   it("rejects a wrong extension, oversized replay, and files beyond the batch limit", () => {
     const result = validateReplayFiles(
       [

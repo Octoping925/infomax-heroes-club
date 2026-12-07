@@ -4,12 +4,13 @@ import type { CreateMatchRequest, CreateMatchResponse, MatchHistoryItem } from "
 
 /**
  * 역대 내전(match) 전적 조회
- * GET /api/matches?take=50
+ * GET /api/matches?take=50 (matchId를 주면 해당 내전 하나만)
  */
 export async function GET(request: NextRequest): Promise<NextResponse<MatchHistoryItem[] | { error: string }>> {
   try {
     const take = parseTakeParam(request.nextUrl.searchParams.get("take"));
-    const response = await getMatchHistory(take);
+    const matchId = request.nextUrl.searchParams.get("matchId") ?? undefined;
+    const response = await getMatchHistory(take, { matchId });
 
     return NextResponse.json(response, {
       headers: {

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import dayjs from "dayjs";
 import { TopBar } from "@/components/TopBar";
 import type { MatchHistoryItem } from "@/domain/hots/types/match-contract";
+import { resolveDeepLinkedMatch } from "../deep-link";
 
 type SaveResult =
   | { readonly status: "idle" }
@@ -59,7 +60,9 @@ export default function MatchVideoPage() {
           const message = "error" in data ? data.error : "내전 목록 조회에 실패했습니다.";
           throw new Error(message);
         }
-        setMatches(data as MatchHistoryItem[]);
+        const linked = await resolveDeepLinkedMatch(data as MatchHistoryItem[]);
+        setMatches(linked.matches);
+        setSelectedMatchId(linked.matchId);
       } catch (err) {
         const message = err instanceof Error ? err.message : "알 수 없는 오류";
         setSaveResult({ status: "error", message });

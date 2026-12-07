@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NextRequest } from "next/server";
+import { type NextFetchEvent, NextRequest } from "next/server";
 import { REPLAY_MAX_CONFIRM_BODY_BYTES } from "@/config/replay-import";
 import { MatchServiceError } from "@/domain/hots/service/match/errors";
 
@@ -161,7 +161,7 @@ describe("POST /api/matches/replays/confirm", () => {
     const request = createJsonRequest(validBody);
 
     expect(proxyConfig.matcher).toContain("/api/matches/:path*");
-    const response = proxy(request);
+    const response = proxy(request, { waitUntil: () => {} } as unknown as NextFetchEvent);
 
     expect(response.status).toBe(401);
     expect(response.headers.get("Cache-Control")).toBe("no-store");

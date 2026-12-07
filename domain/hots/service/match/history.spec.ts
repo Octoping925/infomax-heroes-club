@@ -134,6 +134,8 @@ describe("getMatchHistory", () => {
 
     const result = await getMatchHistory(10);
 
+    expect(mockPrisma.match.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: undefined, take: 10 }));
+
     expect(result).toHaveLength(1);
     expect(result[0]?.id).toBe("m1");
     expect(result[0]?.youtubeUrl).toBe("https://www.youtube.com/watch?v=abcDEF12345");
@@ -148,5 +150,11 @@ describe("getMatchHistory", () => {
     expect(result[0]?.teams[0]?.leader.nickname).toBe("길동");
     expect(result[0]?.games[0]?.teams[0]?.members[0]?.player.nickname).toBe("길동");
     expect(result[0]?.games[0]?.teams[0]?.members[0]?.rank).toBeGreaterThan(0);
+  });
+
+  it("matchId를 주면 해당 내전만 조회한다", async () => {
+    mockPrisma.match.findMany.mockResolvedValue([]);
+    await getMatchHistory(10, { matchId: "m9" });
+    expect(mockPrisma.match.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "m9" } }));
   });
 });

@@ -53,6 +53,8 @@ export type ConfirmState =
 export type ReplayImportState = {
   readonly queue: ReadonlyArray<ReplayQueueItem>;
   readonly players: ReadonlyArray<PlayerListItem>;
+  /** 이전 확정 저장에서 학습한 리플레이 이름 → 멤버 ID */
+  readonly learnedAliases: Readonly<Record<string, string>>;
   readonly playerMappings: Readonly<Record<string, string>>;
   readonly orientations: Readonly<Record<string, OrientationChoice>>;
   readonly team1LeaderId: string;
@@ -125,10 +127,14 @@ export type FileValidationResult = {
   }>;
 };
 
-export function createInitialReplayImportState(players: ReadonlyArray<PlayerListItem>): ReplayImportState {
+export function createInitialReplayImportState(
+  players: ReadonlyArray<PlayerListItem>,
+  learnedAliases: Readonly<Record<string, string>> = {},
+): ReplayImportState {
   return {
     queue: [],
     players,
+    learnedAliases,
     playerMappings: {},
     orientations: {},
     team1LeaderId: "",
@@ -497,10 +503,16 @@ function hasPlayerCollision(ready: ReturnType<typeof readyItems>, mappings: Read
 
 function applySuggestedMappings(state: ReplayImportState): Readonly<Record<string, string>> {
   const byNickname = new Map(state.players.map((player) => [player.nickname.toLocaleLowerCase("ko"), player.id]));
+  const knownIds = new Set(state.players.map((player) => player.id));
   const suggested = { ...state.playerMappings };
   for (const item of readyItems(state.queue)) {
     for (const replayPlayer of [...item.parsed.preview.game.team1.players, ...item.parsed.preview.game.team2.players]) {
       if (suggested[replayPlayer.rawName]) continue;
+      const learnedId = state.learnedAliases[replayPlayer.rawName];
+      if (learnedId && knownIds.has(learnedId)) {
+        suggested[replayPlayer.rawName] = learnedId;
+        continue;
+      }
       const nickname = replayPlayer.suggestedNickname ?? replayPlayer.rawName;
       const playerId = byNickname.get(nickname.toLocaleLowerCase("ko"));
       if (playerId) suggested[replayPlayer.rawName] = playerId;

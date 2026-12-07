@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NextRequest } from "next/server";
+import { type NextFetchEvent, NextRequest } from "next/server";
 import { REPLAY_FILE_MAX_BYTES, REPLAY_PARSE_RESPONSE_MAX_BYTES } from "@/config/replay-import";
 import decodedReplay from "@/domain/hots/replay/__fixtures__/synthetic/decoded-replay.json";
 import { normalizeDecodedReplay } from "@/domain/hots/replay/normalize-replay";
@@ -143,7 +143,7 @@ describe("POST /api/matches/replays/parse", () => {
     });
 
     expect(proxyConfig.matcher).toContain("/api/matches/:path*");
-    const response = proxy(request);
+    const response = proxy(request, { waitUntil: () => {} } as unknown as NextFetchEvent);
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: "관리자 로그인이 필요합니다." });
   });

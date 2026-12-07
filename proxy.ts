@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextFetchEvent, NextRequest, NextResponse } from "next/server";
+import { isAuditedRequest, recordAdminRequest } from "@/config/admin-audit";
 import {
   ADMIN_SESSION_COOKIE_NAME,
   isAdminPasswordConfigured,
@@ -9,7 +10,7 @@ import {
 const ADMIN_LOGIN_PATH = "/admin/login";
 const ADMIN_SESSION_API_PATH = "/api/admin/session";
 
-export function proxy(request: NextRequest) {
+export function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname, search } = request.nextUrl;
   const hasSession = verifyAdminSessionToken(request.cookies.get(ADMIN_SESSION_COOKIE_NAME)?.value);
 
@@ -40,6 +41,9 @@ export function proxy(request: NextRequest) {
   }
 
   if (hasSession) {
+    if (isAuditedRequest(request.method, pathname)) {
+      event.waitUntil(recordAdminRequest(request));
+    }
     return NextResponse.next();
   }
 
