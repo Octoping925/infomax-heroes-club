@@ -17,6 +17,10 @@ vi.mock("@/config/prisma", () => ({
 
 import { GET, POST } from "./route";
 
+function played(iso: string) {
+  return { matchTeam: { match: { playedAt: new Date(iso) } } };
+}
+
 function createJsonRequest(body: unknown): NextRequest {
   return {
     json: vi.fn().mockResolvedValue(body),
@@ -38,14 +42,14 @@ describe("/api/admin/players", () => {
           name: "강감찬",
           nickname: "감찬",
           withdrawnAt: new Date("2026-04-01T00:00:00.000Z"),
-          _count: { matchTeamMembers: 12 },
+          matchTeamMembers: [played("2026-03-01T03:00:00.000Z")],
         },
         {
           id: "p2",
           name: "홍길동",
           nickname: "길동",
           withdrawnAt: null,
-          _count: { matchTeamMembers: 20 },
+          matchTeamMembers: [played("2020-01-01T03:00:00.000Z"), played(new Date().toISOString())],
         },
       ]);
 
@@ -60,14 +64,20 @@ describe("/api/admin/players", () => {
           name: "홍길동",
           nickname: "길동",
           withdrawnAt: null,
-          matchCount: 20,
+          matchCount: 2,
+          lastPlayedAt: expect.any(String),
+          recentMatchCount: 1,
+          daysSinceLastPlayed: 0,
         },
         {
           id: "p1",
           name: "강감찬",
           nickname: "감찬",
           withdrawnAt: "2026-04-01T00:00:00.000Z",
-          matchCount: 12,
+          matchCount: 1,
+          lastPlayedAt: "2026-03-01T03:00:00.000Z",
+          recentMatchCount: 0,
+          daysSinceLastPlayed: expect.any(Number),
         },
       ]);
     });
@@ -103,6 +113,9 @@ describe("/api/admin/players", () => {
         nickname: "순신",
         withdrawnAt: null,
         matchCount: 0,
+        lastPlayedAt: null,
+        recentMatchCount: 0,
+        daysSinceLastPlayed: null,
       });
     });
 

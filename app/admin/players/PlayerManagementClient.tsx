@@ -3,14 +3,19 @@
 import Link from "next/link";
 import { type FormEvent, useMemo, useState } from "react";
 import type { UpdatePlayerWithdrawalResponse } from "@/app/api/admin/players/[playerId]/route";
-import type { AdminPlayerListItem } from "@/app/api/admin/players/route";
+import {
+  type AdminPlayerListItem,
+  INACTIVE_AFTER_LABEL,
+  isLongInactive,
+  RECENT_WINDOW_LABEL,
+} from "@/domain/hots/service/admin-players";
 import {
   formatKoreanDateInput,
   getWithdrawnKoreanYear,
   isPlayerWithdrawn,
 } from "@/domain/hots/utils/player-withdrawal";
 
-type StatusFilter = "all" | "active" | "withdrawn";
+type StatusFilter = "all" | "active" | "inactive" | "withdrawn";
 
 interface Props {
   readonly initialPlayers: ReadonlyArray<AdminPlayerListItem>;
@@ -19,6 +24,7 @@ interface Props {
 const FILTER_OPTIONS: ReadonlyArray<{ readonly id: StatusFilter; readonly label: string }> = [
   { id: "all", label: "전체" },
   { id: "active", label: "활동 중" },
+  { id: "inactive", label: `${INACTIVE_AFTER_LABEL}+ 미참여` },
   { id: "withdrawn", label: "탈퇴" },
 ];
 
@@ -40,6 +46,7 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
     [players],
   );
   const withdrawnCount = players.length - activeCount;
+  const inactiveCount = players.filter(isLongInactive).length;
 
   const visiblePlayers = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -47,6 +54,7 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
       .filter((player) => {
         const withdrawn = isPlayerWithdrawn(player.withdrawnAt);
         if (filter === "active" && withdrawn) return false;
+        if (filter === "inactive" && !isLongInactive(player)) return false;
         if (filter === "withdrawn" && !withdrawn) return false;
         if (!normalizedQuery) return true;
         return (
@@ -249,8 +257,12 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
           <div className="inline-flex rounded-xl bg-white/5 p-1">
             {FILTER_OPTIONS.map((option) => {
-              const count =
-                option.id === "all" ? players.length : option.id === "active" ? activeCount : withdrawnCount;
+              const count = {
+                all: players.length,
+                active: activeCount,
+                inactive: inactiveCount,
+                withdrawn: withdrawnCount,
+              }[option.id];
               const isSelected = filter === option.id;
               return (
                 <button
@@ -306,6 +318,12 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
                 <th scope="col" className="px-2 py-2.5 text-right">
                   참여 내전
                 </th>
+                <th scope="col" className="px-2 py-2.5 text-right">
+                  최근 {RECENT_WINDOW_LABEL}
+                </th>
+                <th scope="col" className="px-2 py-2.5 text-right">
+                  마지막 참여
+                </th>
                 <th scope="col" className="px-2 py-2.5 text-left">
                   상태
                 </th>
@@ -317,7 +335,7 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
             <tbody className="divide-y divide-white/[0.06] tabular-nums">
               {visiblePlayers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-2 py-10 text-center text-sm text-gray-400">
+                  <td colSpan={7} className="px-2 py-10 text-center text-sm text-gray-400">
                     조건에 해당하는 멤버가 없습니다.
                   </td>
                 </tr>
@@ -342,6 +360,17 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
                       <td className="px-2 py-3 text-right text-gray-200">
                         {player.matchCount}
                         <span className="ml-0.5 text-xs text-gray-400">회</span>
+                      </td>
+                      <td className="px-2 py-3 text-right text-gray-200">
+                        {player.recentMatchCount}
+                        <span className="ml-0.5 text-xs text-gray-400">회</span>
+                      </td>
+                      <td
+                        className={`px-2 py-3 text-right text-xs ${isLongInactive(player) ? "font-semibold text-amber-300" : "text-gray-400"}`}
+                      >
+                        {player.lastPlayedAt
+                          ? `${formatKoreanDateInput(player.lastPlayedAt)} (${player.daysSinceLastPlayed}일 전)`
+                          : "기록 없음"}
                       </td>
                       <td className="px-2 py-3">
                         <span

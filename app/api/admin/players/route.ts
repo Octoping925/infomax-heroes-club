@@ -1,13 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
+import {
+  ADMIN_PLAYER_SELECT,
+  type AdminPlayerListItem,
+  toAdminPlayerListItems,
+} from "@/domain/hots/service/admin-players";
 
-export type AdminPlayerListItem = {
-  readonly id: string;
-  readonly name: string;
-  readonly nickname: string;
-  readonly withdrawnAt: string | null;
-  readonly matchCount: number;
-};
+export type { AdminPlayerListItem } from "@/domain/hots/service/admin-players";
 
 function isUniqueConstraintError(err: unknown): boolean {
   return typeof err === "object" && err !== null && "code" in err && (err as { code?: unknown }).code === "P2002";
@@ -19,37 +18,8 @@ function isUniqueConstraintError(err: unknown): boolean {
  */
 export async function GET(): Promise<NextResponse<AdminPlayerListItem[] | { error: string }>> {
   try {
-    const players = await prisma.player.findMany({
-      select: {
-        id: true,
-        name: true,
-        nickname: true,
-        withdrawnAt: true,
-        _count: {
-          select: {
-            matchTeamMembers: true,
-          },
-        },
-      },
-      orderBy: [{ name: "asc" }],
-    });
-
-    const response: AdminPlayerListItem[] = players
-      .map((player) => ({
-        id: player.id,
-        name: player.name,
-        nickname: player.nickname,
-        withdrawnAt: player.withdrawnAt ? player.withdrawnAt.toISOString() : null,
-        matchCount: player._count.matchTeamMembers,
-      }))
-      .toSorted((left, right) => {
-        const leftWithdrawn = left.withdrawnAt !== null;
-        const rightWithdrawn = right.withdrawnAt !== null;
-        if (leftWithdrawn !== rightWithdrawn) {
-          return leftWithdrawn ? 1 : -1;
-        }
-        return left.name.localeCompare(right.name, "ko");
-      });
+    const players = await prisma.player.findMany({ select: ADMIN_PLAYER_SELECT, orderBy: [{ name: "asc" }] });
+    const response = toAdminPlayerListItems(players, new Date());
 
     return NextResponse.json(response, {
       headers: {
@@ -130,6 +100,9 @@ export async function POST(request: NextRequest): Promise<NextResponse<AdminPlay
         nickname: created.nickname,
         withdrawnAt: created.withdrawnAt ? created.withdrawnAt.toISOString() : null,
         matchCount: 0,
+        lastPlayedAt: null,
+        recentMatchCount: 0,
+        daysSinceLastPlayed: null,
       },
       {
         status: 201,
