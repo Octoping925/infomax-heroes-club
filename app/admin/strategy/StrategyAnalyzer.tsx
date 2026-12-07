@@ -268,6 +268,7 @@ export default function StrategyAnalyzer({
 
             <div className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
+                <AdminLink href="/admin/players" label="멤버 관리" />
                 <AdminLink href="/admin/match" label="경기 입력" />
                 <AdminLink href="/admin/match/bans" label="밴 입력" />
                 <AdminLink href="/admin/match/stats" label="전적 입력" />
