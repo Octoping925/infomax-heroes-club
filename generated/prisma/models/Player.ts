@@ -28,6 +28,7 @@ export type PlayerMinAggregateOutputType = {
   id: string | null
   name: string | null
   nickname: string | null
+  withdrawnAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -36,6 +37,7 @@ export type PlayerMaxAggregateOutputType = {
   id: string | null
   name: string | null
   nickname: string | null
+  withdrawnAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -44,6 +46,7 @@ export type PlayerCountAggregateOutputType = {
   id: number
   name: number
   nickname: number
+  withdrawnAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -54,6 +57,7 @@ export type PlayerMinAggregateInputType = {
   id?: true
   name?: true
   nickname?: true
+  withdrawnAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -62,6 +66,7 @@ export type PlayerMaxAggregateInputType = {
   id?: true
   name?: true
   nickname?: true
+  withdrawnAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -70,6 +75,7 @@ export type PlayerCountAggregateInputType = {
   id?: true
   name?: true
   nickname?: true
+  withdrawnAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -151,6 +157,7 @@ export type PlayerGroupByOutputType = {
   id: string
   name: string
   nickname: string
+  withdrawnAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: PlayerCountAggregateOutputType | null
@@ -180,6 +187,7 @@ export type PlayerWhereInput = {
   id?: Prisma.StringFilter<"Player"> | string
   name?: Prisma.StringFilter<"Player"> | string
   nickname?: Prisma.StringFilter<"Player"> | string
+  withdrawnAt?: Prisma.DateTimeNullableFilter<"Player"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Player"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Player"> | Date | string
   ledMatchTeams?: Prisma.MatchTeamListRelationFilter
@@ -191,6 +199,7 @@ export type PlayerOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nickname?: Prisma.SortOrder
+  withdrawnAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   ledMatchTeams?: Prisma.MatchTeamOrderByRelationAggregateInput
@@ -205,6 +214,7 @@ export type PlayerWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.PlayerWhereInput[]
   NOT?: Prisma.PlayerWhereInput | Prisma.PlayerWhereInput[]
   name?: Prisma.StringFilter<"Player"> | string
+  withdrawnAt?: Prisma.DateTimeNullableFilter<"Player"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Player"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Player"> | Date | string
   ledMatchTeams?: Prisma.MatchTeamListRelationFilter
@@ -216,6 +226,7 @@ export type PlayerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nickname?: Prisma.SortOrder
+  withdrawnAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PlayerCountOrderByAggregateInput
@@ -230,6 +241,7 @@ export type PlayerScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Player"> | string
   name?: Prisma.StringWithAggregatesFilter<"Player"> | string
   nickname?: Prisma.StringWithAggregatesFilter<"Player"> | string
+  withdrawnAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Player"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Player"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Player"> | Date | string
 }
@@ -238,6 +250,7 @@ export type PlayerCreateInput = {
   id?: string
   name: string
   nickname: string
+  withdrawnAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ledMatchTeams?: Prisma.MatchTeamCreateNestedManyWithoutLeaderInput
@@ -249,6 +262,7 @@ export type PlayerUncheckedCreateInput = {
   id?: string
   name: string
   nickname: string
+  withdrawnAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ledMatchTeams?: Prisma.MatchTeamUncheckedCreateNestedManyWithoutLeaderInput
@@ -260,6 +274,7 @@ export type PlayerUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledMatchTeams?: Prisma.MatchTeamUpdateManyWithoutLeaderNestedInput
@@ -271,6 +286,7 @@ export type PlayerUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledMatchTeams?: Prisma.MatchTeamUncheckedUpdateManyWithoutLeaderNestedInput
@@ -282,6 +298,7 @@ export type PlayerCreateManyInput = {
   id?: string
   name: string
   nickname: string
+  withdrawnAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -290,6 +307,7 @@ export type PlayerUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -298,6 +316,7 @@ export type PlayerUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -306,6 +325,7 @@ export type PlayerCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nickname?: Prisma.SortOrder
+  withdrawnAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -314,6 +334,7 @@ export type PlayerMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nickname?: Prisma.SortOrder
+  withdrawnAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -322,6 +343,7 @@ export type PlayerMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nickname?: Prisma.SortOrder
+  withdrawnAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -333,6 +355,10 @@ export type PlayerScalarRelationFilter = {
 
 export type StringFieldUpdateOperationsInput = {
   set?: string
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -385,6 +411,7 @@ export type PlayerCreateWithoutLedMatchTeamsInput = {
   id?: string
   name: string
   nickname: string
+  withdrawnAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   matchTeamMembers?: Prisma.MatchTeamMemberCreateNestedManyWithoutPlayerInput
@@ -395,6 +422,7 @@ export type PlayerUncheckedCreateWithoutLedMatchTeamsInput = {
   id?: string
   name: string
   nickname: string
+  withdrawnAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   matchTeamMembers?: Prisma.MatchTeamMemberUncheckedCreateNestedManyWithoutPlayerInput
@@ -421,6 +449,7 @@ export type PlayerUpdateWithoutLedMatchTeamsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   matchTeamMembers?: Prisma.MatchTeamMemberUpdateManyWithoutPlayerNestedInput
@@ -431,6 +460,7 @@ export type PlayerUncheckedUpdateWithoutLedMatchTeamsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   matchTeamMembers?: Prisma.MatchTeamMemberUncheckedUpdateManyWithoutPlayerNestedInput
@@ -441,6 +471,7 @@ export type PlayerCreateWithoutMatchTeamMembersInput = {
   id?: string
   name: string
   nickname: string
+  withdrawnAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ledMatchTeams?: Prisma.MatchTeamCreateNestedManyWithoutLeaderInput
@@ -451,6 +482,7 @@ export type PlayerUncheckedCreateWithoutMatchTeamMembersInput = {
   id?: string
   name: string
   nickname: string
+  withdrawnAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ledMatchTeams?: Prisma.MatchTeamUncheckedCreateNestedManyWithoutLeaderInput
@@ -477,6 +509,7 @@ export type PlayerUpdateWithoutMatchTeamMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledMatchTeams?: Prisma.MatchTeamUpdateManyWithoutLeaderNestedInput
@@ -487,6 +520,7 @@ export type PlayerUncheckedUpdateWithoutMatchTeamMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledMatchTeams?: Prisma.MatchTeamUncheckedUpdateManyWithoutLeaderNestedInput
@@ -497,6 +531,7 @@ export type PlayerCreateWithoutGameTeamMembersInput = {
   id?: string
   name: string
   nickname: string
+  withdrawnAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ledMatchTeams?: Prisma.MatchTeamCreateNestedManyWithoutLeaderInput
@@ -507,6 +542,7 @@ export type PlayerUncheckedCreateWithoutGameTeamMembersInput = {
   id?: string
   name: string
   nickname: string
+  withdrawnAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ledMatchTeams?: Prisma.MatchTeamUncheckedCreateNestedManyWithoutLeaderInput
@@ -533,6 +569,7 @@ export type PlayerUpdateWithoutGameTeamMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledMatchTeams?: Prisma.MatchTeamUpdateManyWithoutLeaderNestedInput
@@ -543,6 +580,7 @@ export type PlayerUncheckedUpdateWithoutGameTeamMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledMatchTeams?: Prisma.MatchTeamUncheckedUpdateManyWithoutLeaderNestedInput
@@ -602,6 +640,7 @@ export type PlayerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   id?: boolean
   name?: boolean
   nickname?: boolean
+  withdrawnAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   ledMatchTeams?: boolean | Prisma.Player$ledMatchTeamsArgs<ExtArgs>
@@ -614,6 +653,7 @@ export type PlayerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   name?: boolean
   nickname?: boolean
+  withdrawnAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["player"]>
@@ -622,6 +662,7 @@ export type PlayerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   name?: boolean
   nickname?: boolean
+  withdrawnAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["player"]>
@@ -630,11 +671,12 @@ export type PlayerSelectScalar = {
   id?: boolean
   name?: boolean
   nickname?: boolean
+  withdrawnAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PlayerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "nickname" | "createdAt" | "updatedAt", ExtArgs["result"]["player"]>
+export type PlayerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "nickname" | "withdrawnAt" | "createdAt" | "updatedAt", ExtArgs["result"]["player"]>
 export type PlayerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ledMatchTeams?: boolean | Prisma.Player$ledMatchTeamsArgs<ExtArgs>
   matchTeamMembers?: boolean | Prisma.Player$matchTeamMembersArgs<ExtArgs>
@@ -655,6 +697,7 @@ export type $PlayerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     id: string
     name: string
     nickname: string
+    withdrawnAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["player"]>
@@ -1086,6 +1129,7 @@ export interface PlayerFieldRefs {
   readonly id: Prisma.FieldRef<"Player", 'String'>
   readonly name: Prisma.FieldRef<"Player", 'String'>
   readonly nickname: Prisma.FieldRef<"Player", 'String'>
+  readonly withdrawnAt: Prisma.FieldRef<"Player", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Player", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Player", 'DateTime'>
 }

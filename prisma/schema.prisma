@@ -148,11 +148,12 @@ enum GameResult {
 
 /// 동호회 멤버
 model Player {
-  id        String   @id @default(cuid())
-  name      String // 실명
-  nickname  String   @unique // 게임 닉네임
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String    @id @default(cuid())
+  name        String // 실명
+  nickname    String    @unique // 게임 닉네임
+  withdrawnAt DateTime? // 동호회 탈퇴일 (null이면 활동 중)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   // Relations
   ledMatchTeams    MatchTeam[]       @relation("MatchTeamLeader")

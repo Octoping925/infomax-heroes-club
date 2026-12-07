@@ -1421,6 +1421,7 @@ export const PlayerScalarFieldEnum = {
   id: 'id',
   name: 'name',
   nickname: 'nickname',
+  withdrawnAt: 'withdrawnAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
