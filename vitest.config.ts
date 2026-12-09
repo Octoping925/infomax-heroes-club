@@ -5,6 +5,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["**/*.spec.ts"],
+    setupFiles: ["./vitest.setup.ts"],
     clearMocks: true,
     restoreMocks: true,
   },
