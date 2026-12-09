@@ -4,6 +4,7 @@ import {
   buildConfirmRequest,
   createInitialReplayImportState,
   getBlockingReasons,
+  getSelectablePlayers,
   replayImportReducer,
   validateReplayFiles,
   type ParsedReplay,
@@ -69,6 +70,33 @@ describe("replay import state", () => {
     });
 
     expect(state.playerMappings["raw-1"]).toBe("known-id");
+  });
+
+  it("shows withdrawn members only for replays played on or before their withdrawal date", () => {
+    const members = [
+      { id: "active-id", name: "활동", nickname: "active", withdrawnAt: null },
+      { id: "left-id", name: "탈퇴", nickname: "raw-1", withdrawnAt: "2025-12-31T15:00:00.000Z" },
+    ];
+    const initial = createInitialReplayImportState(members);
+    expect(getSelectablePlayers(initial).map((player) => player.id)).toEqual(["active-id"]);
+
+    const withReplay = (dateKey: string) => {
+      let state = replayImportReducer(initial, { type: "FILES_ADDED", files: [file("old.StormReplay", 100, "old")] });
+      state = replayImportReducer(state, { type: "NEXT_UPLOAD_STARTED" });
+      return replayImportReducer(state, {
+        type: "UPLOAD_SUCCEEDED",
+        id: "old",
+        parsed: parsed("e".repeat(64), replay({ dateKey })),
+      });
+    };
+
+    const old = withReplay("20250805");
+    expect(getSelectablePlayers(old).map((player) => player.id)).toEqual(["active-id", "left-id"]);
+    expect(old.playerMappings["raw-1"]).toBe("left-id");
+
+    const recent = withReplay("20260102");
+    expect(getSelectablePlayers(recent).map((player) => player.id)).toEqual(["active-id"]);
+    expect(recent.playerMappings["raw-1"]).toBeUndefined();
   });
 
   it("prefers a learned replay name mapping over the nickname match", () => {

@@ -47,6 +47,18 @@ export function isPlayerVisibleForStatsYear(
   return selectedYear <= withdrawnYear;
 }
 
+/**
+ * 특정 경기일(KST, "YYYYMMDD")에 플레이어가 활동 중이었는지 판별한다.
+ * 탈퇴일 당일 경기까지는 활동 중으로 본다. 옛 리플레이 입력 시 탈퇴자 연결에 사용한다.
+ */
+export function isPlayerActiveOnDateKey(withdrawnAt: Date | string | null | undefined, dateKey: string): boolean {
+  if (!isPlayerWithdrawn(withdrawnAt)) {
+    return true;
+  }
+
+  return formatKoreanDateInput(withdrawnAt as Date | string).replaceAll("-", "") >= dateKey;
+}
+
 export function formatKoreanDateInput(value: Date | string): string {
   const date = toDate(value);
   if (!date) {

@@ -3,6 +3,7 @@ import type { NormalizedReplay } from "@/domain/hots/replay/contracts";
 import { REPLAY_FILE_MAX_BYTES, REPLAY_MAX_BATCH_FILES } from "@/domain/hots/replay/limits";
 import { omit, uniq } from "es-toolkit";
 import { MatchType } from "@domain/hots/models/match";
+import { isPlayerActiveOnDateKey, isPlayerWithdrawn } from "@/domain/hots/utils/player-withdrawal";
 
 export type ReplayFileDescriptor = {
   readonly id: string;
@@ -299,7 +300,8 @@ export function getBlockingReasons(state: ReplayImportState): ReadonlyArray<Bloc
       targetId: "replay-queue",
     });
   }
-  if (state.players.length === 0) {
+  const selectable = getSelectablePlayers(state);
+  if (selectable.length === 0) {
     reasons.push({
       code: "PLAYER_DIRECTORY_EMPTY",
       message: "등록된 선수가 없어 매핑할 수 없습니다.",
@@ -308,7 +310,8 @@ export function getBlockingReasons(state: ReplayImportState): ReadonlyArray<Bloc
   }
 
   const rawNames = allRawNames(ready);
-  const missing = rawNames.filter((rawName) => !state.playerMappings[rawName]);
+  const selectableIds = new Set(selectable.map((player) => player.id));
+  const missing = rawNames.filter((rawName) => !selectableIds.has(state.playerMappings[rawName] ?? ""));
   if (missing.length > 0) {
     reasons.push({
       code: "MISSING_PLAYER_MAPPING",
@@ -501,9 +504,21 @@ function hasPlayerCollision(ready: ReturnType<typeof readyItems>, mappings: Read
   });
 }
 
+/**
+ * 선수 연결에 고를 수 있는 멤버. 첫 리플레이의 경기일(KST) 기준으로
+ * 그날 이전/당일에 탈퇴한 멤버만 제외하고, 리플레이가 없으면 현재 활동 중인 멤버만 노출한다.
+ */
+export function getSelectablePlayers(state: ReplayImportState): ReadonlyArray<PlayerListItem> {
+  const dateKey = readyItems(state.queue)[0]?.parsed.preview.dateKey;
+  return state.players.filter((player) =>
+    dateKey ? isPlayerActiveOnDateKey(player.withdrawnAt, dateKey) : !isPlayerWithdrawn(player.withdrawnAt),
+  );
+}
+
 function applySuggestedMappings(state: ReplayImportState): Readonly<Record<string, string>> {
-  const byNickname = new Map(state.players.map((player) => [player.nickname.toLocaleLowerCase("ko"), player.id]));
-  const knownIds = new Set(state.players.map((player) => player.id));
+  const selectable = getSelectablePlayers(state);
+  const byNickname = new Map(selectable.map((player) => [player.nickname.toLocaleLowerCase("ko"), player.id]));
+  const knownIds = new Set(selectable.map((player) => player.id));
   const suggested = { ...state.playerMappings };
   for (const item of readyItems(state.queue)) {
     for (const replayPlayer of [...item.parsed.preview.game.team1.players, ...item.parsed.preview.game.team2.players]) {

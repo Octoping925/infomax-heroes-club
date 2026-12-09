@@ -11,14 +11,21 @@ export const dynamic = "force-dynamic";
 
 export default async function MatchInputPage() {
   const [playerMap, recentMatches, aliasRows] = await Promise.all([
-    fetchPlayerMap({ includeWithdrawn: false }),
+    fetchPlayerMap({ includeWithdrawn: true }),
     loadMatchHealth(prisma, { take: 5 }),
     prisma.playerAlias.findMany({ select: { rawName: true, playerId: true } }),
   ]);
   const learnedAliases = Object.fromEntries(aliasRows.map((row) => [row.rawName, row.playerId]));
-  const players = Array.from(playerMap.values())
-    .map(({ id, name, nickname }) => ({ id, name, nickname }))
+  const allPlayers = Array.from(playerMap.values())
+    .map(({ id, name, nickname, withdrawnAt }) => ({
+      id,
+      name,
+      nickname,
+      withdrawnAt: withdrawnAt ? withdrawnAt.toISOString() : null,
+    }))
     .toSorted((a, b) => a.nickname.localeCompare(b.nickname, "ko"));
+  // 리플레이 입력은 경기일 기준으로 탈퇴자를 거르고, 수동 입력은 활동 중인 멤버만 노출한다.
+  const activePlayers = allPlayers.filter((player) => player.withdrawnAt === null);
 
   return (
     <div className="min-h-screen bg-[#0a0a12] text-white">
@@ -38,8 +45,8 @@ export default async function MatchInputPage() {
             관리자 전략 분석
           </Link>
         </div>
-        <ReplayImportForm players={players} learnedAliases={learnedAliases} />
-        <ManualJsonForm players={players} />
+        <ReplayImportForm players={allPlayers} learnedAliases={learnedAliases} />
+        <ManualJsonForm players={activePlayers} />
         <section aria-labelledby="recent-matches-heading" className="space-y-3">
           <h2 id="recent-matches-heading" className="text-lg font-bold">
             최근 입력한 내전

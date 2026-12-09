@@ -11,6 +11,7 @@ import {
   buildConfirmRequest,
   createInitialReplayImportState,
   getBlockingReasons,
+  getSelectablePlayers,
   isDraftExpired,
   OrientationChoice,
   replayImportReducer,
@@ -60,6 +61,7 @@ export default function ReplayImportForm({
   const readyItems = useMemo(() => state.queue.filter(isReadyItem), [state.queue]);
   const blockingReasons = getBlockingReasons(state);
   const canConfirm = blockingReasons.length === 0 && state.confirm.status !== "saving";
+  const selectablePlayers = getSelectablePlayers(state);
   const rawPlayers = useMemo(() => uniqueReplayPlayers(readyItems), [readyItems]);
   const firstTeams = useMemo(
     () => originalTeamOptions(readyItems[0], state.playerMappings, players),
@@ -277,7 +279,7 @@ export default function ReplayImportForm({
 
           <PlayerMappingSection
             rawPlayers={rawPlayers}
-            registeredPlayers={players}
+            registeredPlayers={selectablePlayers}
             mappings={state.playerMappings}
             onMap={(rawName, playerId) => dispatch({ type: "PLAYER_MAPPED", rawName, playerId })}
           />

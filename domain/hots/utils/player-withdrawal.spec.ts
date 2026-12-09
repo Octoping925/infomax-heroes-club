@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatKoreanDateInput,
   getWithdrawnKoreanYear,
+  isPlayerActiveOnDateKey,
   isPlayerVisibleForStatsYear,
   isPlayerWithdrawn,
   parseKoreanDateInput,
@@ -81,6 +82,16 @@ describe("player-withdrawal", () => {
       expect(parseWithdrawnAtInput("")).toEqual({ ok: false });
       expect(parseWithdrawnAtInput("not-a-date")).toEqual({ ok: false });
       expect(parseWithdrawnAtInput(true)).toEqual({ ok: false });
+    });
+  });
+
+  describe("isPlayerActiveOnDateKey", () => {
+    it("탈퇴일(KST) 당일까지의 경기에는 활동 중으로, 이후 경기에는 탈퇴로 본다", () => {
+      const withdrawnAt = parseKoreanDateInput("2026-03-15");
+      expect(isPlayerActiveOnDateKey(null, "20991231")).toBe(true);
+      expect(isPlayerActiveOnDateKey(withdrawnAt, "20250805")).toBe(true);
+      expect(isPlayerActiveOnDateKey(withdrawnAt, "20260315")).toBe(true);
+      expect(isPlayerActiveOnDateKey(withdrawnAt, "20260316")).toBe(false);
     });
   });
 });
