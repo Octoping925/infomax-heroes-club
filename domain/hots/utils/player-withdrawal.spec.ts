@@ -39,19 +39,19 @@ describe("player-withdrawal", () => {
       expect(isPlayerVisibleForStatsYear(null, null)).toBe(true);
     });
 
-    it("2026년에 탈퇴한 유저는 2024·2025년 통계에는 노출되고 2026년 이후에는 숨긴다", () => {
-      const withdrawnAt = "2026-05-10T00:00:00.000Z";
+    it("2026년 1월에 탈퇴한 유저는 2026년까지 통계에 노출되고 2027년부터 숨긴다", () => {
+      const withdrawnAt = parseKoreanDateInput("2026-01-15");
       expect(isPlayerVisibleForStatsYear(withdrawnAt, 2024)).toBe(true);
       expect(isPlayerVisibleForStatsYear(withdrawnAt, 2025)).toBe(true);
-      expect(isPlayerVisibleForStatsYear(withdrawnAt, 2026)).toBe(false);
+      expect(isPlayerVisibleForStatsYear(withdrawnAt, 2026)).toBe(true);
       expect(isPlayerVisibleForStatsYear(withdrawnAt, 2027)).toBe(false);
       expect(isPlayerVisibleForStatsYear(withdrawnAt, null)).toBe(false);
     });
 
-    it("2025년에 탈퇴한 유저는 2024년 통계에만 노출되고 2025·2026년에는 숨긴다", () => {
+    it("2025년에 탈퇴한 유저는 2025년까지 노출되고 2026년부터 숨긴다", () => {
       const withdrawnAt = parseKoreanDateInput("2025-08-01");
       expect(isPlayerVisibleForStatsYear(withdrawnAt, 2024)).toBe(true);
-      expect(isPlayerVisibleForStatsYear(withdrawnAt, 2025)).toBe(false);
+      expect(isPlayerVisibleForStatsYear(withdrawnAt, 2025)).toBe(true);
       expect(isPlayerVisibleForStatsYear(withdrawnAt, 2026)).toBe(false);
     });
   });

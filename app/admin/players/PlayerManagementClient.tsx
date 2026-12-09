@@ -167,7 +167,7 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
         type: "success",
         message:
           data.withdrawnAt !== null
-            ? `${player.name} (${player.nickname})님을 탈퇴 처리했습니다. (${formatKoreanDateInput(data.withdrawnAt)} 기준 · ${savedYear}년 이후 드롭다운 미노출)`
+            ? `${player.name} (${player.nickname})님을 탈퇴 처리했습니다. (${formatKoreanDateInput(data.withdrawnAt)} 기준 · ${savedYear !== null ? savedYear + 1 : ""}년부터 통계 드롭다운 미노출)`
             : `${player.name} (${player.nickname})님의 탈퇴 체크를 해제했습니다.`,
       });
     } catch (err) {
@@ -190,8 +190,8 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">동호회 멤버 관리</h1>
           <p className="mt-2 text-sm leading-6 text-gray-400">
-            탈퇴로 체크하면 이후 팀 선택과 탈퇴 연도 이후의 통계 드롭다운에서 제외됩니다. 탈퇴 연도 이전(예: 2026년 탈퇴
-            시 2024·2025년)의 통계에는 그대로 유지됩니다.
+            탈퇴로 체크하면 즉시 팀 구성 후보에서 제외되고, 통계 드롭다운에서는 탈퇴 다음 해부터 제외됩니다. 탈퇴
+            연도까지(예: 2026년 1월 탈퇴 시 2026년)의 통계에는 그대로 유지됩니다.
           </p>
         </div>
 

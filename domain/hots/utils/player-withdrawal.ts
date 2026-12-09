@@ -27,8 +27,9 @@ export function getWithdrawnKoreanYear(withdrawnAt: Date | string | null | undef
 /**
  * 선택한 통계 연도 드롭다운에 플레이어를 노출할지 판별한다.
  * - 활동 중인 멤버(withdrawnAt == null)는 항상 노출
- * - 탈퇴한 멤버는 탈퇴 연도 이전의 통계 연도(selectedYear < withdrawnYear)에서만 노출
- *   예: 2026년 탈퇴 -> 2024·2025년 통계 드롭다운에는 표시, 2026년 이후에는 미표시
+ * - 탈퇴한 멤버는 탈퇴 연도까지의 통계 연도(selectedYear <= withdrawnYear)에서만 노출
+ *   예: 2026년 1월 탈퇴 -> 2026년까지 통계 드롭다운에 표시, 2027년부터 미표시
+ * 팀 구성(현재 시점)처럼 탈퇴 멤버를 바로 제외해야 하는 곳은 isPlayerWithdrawn을 사용한다.
  */
 export function isPlayerVisibleForStatsYear(
   withdrawnAt: Date | string | null | undefined,
@@ -43,7 +44,7 @@ export function isPlayerVisibleForStatsYear(
     return false;
   }
 
-  return selectedYear < withdrawnYear;
+  return selectedYear <= withdrawnYear;
 }
 
 export function formatKoreanDateInput(value: Date | string): string {
