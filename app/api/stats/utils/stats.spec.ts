@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { GameResult } from "@/domain/hots/models";
 import {
   buildWinRateStatsFromCounts,
-  buildWinRateStatsFromResults,
   calculateTotalGames,
   createResultCounts,
   createResultStreak,
@@ -35,16 +34,6 @@ describe("stats 집계 유틸", () => {
       losses: 1,
       draws: 1,
       winRate: 62.5,
-    });
-  });
-
-  it("buildWinRateStatsFromResults는 결과 배열을 집계한다", () => {
-    expect(buildWinRateStatsFromResults([GameResult.WIN, GameResult.LOSE, GameResult.DRAW])).toEqual({
-      totalGames: 3,
-      wins: 1,
-      losses: 1,
-      draws: 1,
-      winRate: 50,
     });
   });
 

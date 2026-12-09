@@ -45,7 +45,6 @@ export const statsQueryKeys = {
         year,
       ],
       fantasyDuo: (params: FantasyDuoParams) => ["stats", "players", "fantasy-duo", params],
-      matchWinRate: () => ["stats", "players", "match-win-rate"],
       overallWinRate: (year?: number) => ["stats", "players", "overall-win-rate", year],
     },
     maps: (year?: number) => ["stats", "maps", year],

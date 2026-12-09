@@ -76,20 +76,3 @@ export type MatchHistoryItem = {
   readonly games: MatchHistoryGame[];
 };
 
-export type GameInput = {
-  readonly statsText: string;
-  readonly winnerTeamNumber: number | null;
-};
-
-export type CreateMatchRequest = {
-  readonly playedAt: string;
-  readonly type: MatchType;
-  readonly team1Leader: string;
-  readonly team2Leader: string;
-  readonly games: ReadonlyArray<GameInput>;
-};
-
-export type CreateMatchResponse = {
-  readonly matchId: string;
-  readonly gamesCreated: number;
-};

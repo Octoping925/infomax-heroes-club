@@ -16,7 +16,7 @@ vi.mock("@/config/prisma", () => ({
   prisma: mockPrisma,
 }));
 
-import { GET, POST } from "./route";
+import { POST } from "./route";
 
 function createContext(matchId: string): { params: Promise<{ matchId: string }> } {
   return { params: Promise.resolve({ matchId }) };
@@ -32,48 +32,6 @@ describe("/api/matches/[matchId]/highlights route", () => {
   beforeEach(() => {
     mockPrisma.match.findUnique.mockReset();
     mockPrisma.matchHighlight.create.mockReset();
-  });
-
-  it("GET은 하이라이트 목록을 반환한다", async () => {
-    mockPrisma.match.findUnique.mockResolvedValue({
-      id: "m1",
-      youtubeUrl: "https://www.youtube.com/watch?v=abcDEF12345",
-      highlights: [
-        {
-          id: "h1",
-          seconds: 120,
-          note: "첫 한타",
-          createdAt: new Date("2026-02-24T00:00:00.000Z"),
-        },
-      ],
-    });
-
-    const response = await GET({} as NextRequest, createContext("m1"));
-    const body = await response.json();
-
-    expect(response.status).toBe(200);
-    expect(body).toEqual({
-      matchId: "m1",
-      youtubeUrl: "https://www.youtube.com/watch?v=abcDEF12345",
-      highlights: [
-        {
-          id: "h1",
-          seconds: 120,
-          note: "첫 한타",
-          createdAt: "2026-02-24T00:00:00.000Z",
-        },
-      ],
-    });
-  });
-
-  it("GET은 내전이 없으면 404를 반환한다", async () => {
-    mockPrisma.match.findUnique.mockResolvedValue(null);
-
-    const response = await GET({} as NextRequest, createContext("missing"));
-    const body = await response.json();
-
-    expect(response.status).toBe(404);
-    expect(body).toEqual({ error: "존재하지 않는 내전입니다." });
   });
 
   it("POST는 유효하지 않은 seconds 값을 거부한다", async () => {

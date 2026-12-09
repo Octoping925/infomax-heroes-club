@@ -19,7 +19,7 @@ vi.mock("@/config/prisma", () => ({
   prisma: mockPrisma,
 }));
 
-import { DELETE, GET, PUT } from "./route";
+import { DELETE, PUT } from "./route";
 
 function createContext(matchId: string): { params: Promise<{ matchId: string }> } {
   return { params: Promise.resolve({ matchId }) };
@@ -38,49 +38,6 @@ describe("/api/matches/[matchId] route", () => {
     mockPrisma.match.delete.mockReset();
     mockPrisma.game.deleteMany.mockReset();
     mockPrisma.$transaction.mockReset();
-  });
-
-  it("GET은 메타 정보를 반환한다", async () => {
-    mockPrisma.match.findUnique.mockResolvedValue({
-      id: "m1",
-      youtubeUrl: "https://www.youtube.com/watch?v=abcDEF12345",
-      highlights: [
-        {
-          id: "h1",
-          seconds: 84,
-          note: "한타",
-          createdAt: new Date("2026-02-24T00:00:00.000Z"),
-        },
-      ],
-    });
-
-    const response = await GET({} as NextRequest, createContext("m1"));
-    const body = await response.json();
-
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Cache-Control")).toBe("no-store");
-    expect(body).toEqual({
-      matchId: "m1",
-      youtubeUrl: "https://www.youtube.com/watch?v=abcDEF12345",
-      highlights: [
-        {
-          id: "h1",
-          seconds: 84,
-          note: "한타",
-          createdAt: "2026-02-24T00:00:00.000Z",
-        },
-      ],
-    });
-  });
-
-  it("GET은 내전이 없으면 404를 반환한다", async () => {
-    mockPrisma.match.findUnique.mockResolvedValue(null);
-
-    const response = await GET({} as NextRequest, createContext("missing"));
-    const body = await response.json();
-
-    expect(response.status).toBe(404);
-    expect(body).toEqual({ error: "존재하지 않는 내전입니다." });
   });
 
   it("PUT은 youtubeUrl 필드가 없으면 400을 반환한다", async () => {

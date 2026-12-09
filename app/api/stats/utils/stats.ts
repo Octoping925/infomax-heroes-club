@@ -36,14 +36,6 @@ export function buildWinRateStatsFromCounts(counts: ResultCounts): WinRateStats 
   };
 }
 
-export function buildWinRateStatsFromResults(results: GameResult[]): WinRateStats {
-  const counts = createResultCounts();
-  for (const result of results) {
-    updateCountsByResult(counts, result);
-  }
-  return buildWinRateStatsFromCounts(counts);
-}
-
 export type ResultStreak = {
   result: GameResult | null;
   count: number;
