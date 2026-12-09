@@ -2,6 +2,7 @@ import { prisma } from "@/config/prisma";
 import type { MatchHighlightItem } from "@/domain/hots/types/match-contract";
 import { buildYoutubeTimestampUrl } from "@/domain/hots/utils/youtube";
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateMatchPages } from "@/config/revalidate";
 
 const MAX_HIGHLIGHT_SECONDS = 8 * 60 * 60;
 
@@ -93,6 +94,8 @@ export async function POST(
         createdAt: true,
       },
     });
+
+    revalidateMatchPages();
 
     const highlight = toHighlightItem(created);
     const youtubeTimestampUrl =

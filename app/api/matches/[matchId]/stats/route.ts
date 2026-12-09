@@ -4,6 +4,7 @@ import { Hero, HeroRole } from "@/domain/hots/models";
 import { fetchPlayerMap } from "@/app/api/stats/utils/player";
 import { NextRequest, NextResponse } from "next/server";
 import { isValidHero, isValidHeroRole } from "@/domain/hots/service/hero-service";
+import { revalidateMatchPages } from "@/config/revalidate";
 
 type UpdateGameTeamMemberStatsInput = {
   readonly gameTeamMemberId: string;
@@ -319,6 +320,7 @@ export async function PUT(
       },
       { timeout: 20000, maxWait: 20000 },
     );
+    revalidateMatchPages();
 
     return NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {

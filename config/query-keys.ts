@@ -24,9 +24,6 @@ export interface RivalryParams extends StatsYearParams {
 
 export const statsQueryKeys = {
   players: () => ["players"],
-  matches: {
-    latest: (take: number) => ["matches", "latest", take],
-  },
   stats: {
     heroes: {
       tier: (year?: number) => ["stats", "heroes", "tier", year],

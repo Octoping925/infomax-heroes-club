@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
 import { parseWithdrawnAtInput } from "@/domain/hots/utils/player-withdrawal";
+import { revalidateMatchPages } from "@/config/revalidate";
 
 export type UpdatePlayerWithdrawalResponse = {
   readonly id: string;
@@ -74,6 +75,7 @@ export async function PATCH(
         withdrawnAt: true,
       },
     });
+    revalidateMatchPages();
 
     return NextResponse.json(
       {

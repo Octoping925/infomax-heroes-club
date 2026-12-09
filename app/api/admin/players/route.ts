@@ -5,6 +5,7 @@ import {
   type AdminPlayerListItem,
   toAdminPlayerListItems,
 } from "@/domain/hots/service/admin-players";
+import { revalidateMatchPages } from "@/config/revalidate";
 
 export type { AdminPlayerListItem } from "@/domain/hots/service/admin-players";
 
@@ -92,6 +93,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<AdminPlay
         withdrawnAt: true,
       },
     });
+    revalidateMatchPages();
 
     return NextResponse.json(
       {

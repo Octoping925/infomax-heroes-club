@@ -4,7 +4,8 @@ import { prisma } from "@/config/prisma";
 import { getKoreanYear } from "@/app/api/stats/utils/query";
 import { uniq } from "es-toolkit";
 
-export const dynamic = "force-dynamic";
+// 데이터 변경 시 revalidateMatchPages()로 즉시 갱신하고, 1시간마다 안전망으로 재생성한다.
+export const revalidate = 3600;
 
 /**
  * 통계 대시보드 페이지

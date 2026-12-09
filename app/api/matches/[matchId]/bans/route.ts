@@ -1,6 +1,7 @@
 import { prisma } from "@/config/prisma";
 import { Hero } from "@/domain/hots/models/hero";
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateMatchPages } from "@/config/revalidate";
 
 type BanSlotInput = {
   readonly banOrder: 1 | 2 | 3;
@@ -186,6 +187,7 @@ export async function PUT(
         }
       }
     });
+    revalidateMatchPages();
 
     return NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {

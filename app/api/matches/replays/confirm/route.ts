@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { REPLAY_MAX_CONFIRM_BODY_BYTES } from "@/config/replay-import";
 import { createMatchFromReplays } from "@/domain/hots/service/match/create-from-replays";
 import { MatchServiceError } from "@/domain/hots/service/match/errors";
+import { revalidateMatchPages } from "@/config/revalidate";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -45,6 +46,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const source = await readBoundedBody(request);
     const input = parseJson(source);
     const result = await createMatchFromReplays(input);
+    revalidateMatchPages();
 
     return jsonResponse({
       matchId: result.matchId,

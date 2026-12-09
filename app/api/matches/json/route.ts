@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createMatchesFromJson, MatchServiceError } from "@/domain/hots/service/match-service";
 import type { CreateMatchesFromJsonResponse } from "@/domain/hots/service/match-service";
+import { revalidateMatchPages } from "@/config/revalidate";
 
 /**
  * JSON 기반 내전 생성 API
@@ -12,6 +13,7 @@ export async function POST(
   try {
     const body: unknown = await request.json();
     const response = await createMatchesFromJson(body);
+    revalidateMatchPages();
     return NextResponse.json(response);
   } catch (err) {
     if (err instanceof MatchServiceError) {

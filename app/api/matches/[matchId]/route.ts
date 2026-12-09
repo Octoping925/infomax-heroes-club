@@ -1,6 +1,7 @@
 import { prisma } from "@/config/prisma";
 import { normalizeYoutubeUrlOrNull } from "@/domain/hots/utils/youtube";
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateMatchPages } from "@/config/revalidate";
 
 type UpdateMatchMetaRequest = {
   readonly youtubeUrl?: string | null;
@@ -47,6 +48,7 @@ export async function PUT(
         youtubeUrl: normalizedYoutubeUrl,
       },
     });
+    revalidateMatchPages();
 
     return NextResponse.json(
       {
@@ -83,6 +85,7 @@ export async function DELETE(
       prisma.game.deleteMany({ where: { matchId } }),
       prisma.match.delete({ where: { id: matchId } }),
     ]);
+    revalidateMatchPages();
 
     return NextResponse.json({ success: true, matchId }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
