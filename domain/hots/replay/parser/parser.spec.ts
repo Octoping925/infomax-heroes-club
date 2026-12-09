@@ -4,7 +4,6 @@ import { parseReplayBuffer, type ReplayArchive, type ReplayArchiveFactory } from
 
 const OLD_BUILD = 29406;
 const CURRENT_BUILD = 94786;
-const VERIFIED_COMPATIBLE_BUILD = 97650;
 
 function createArchiveFactory(): ReplayArchiveFactory {
   return (source: Buffer): ReplayArchive => {
@@ -39,7 +38,7 @@ describe("parseReplayBuffer", () => {
     });
   });
 
-  it.each([1, 99999])("falls back to the latest bundled protocol for missing build %i", (build) => {
+  it.each([1, 97650, 99999])("falls back to the latest bundled protocol for missing build %i", (build) => {
     const result = parseReplayBuffer(createReplayBuffer(build, "missing"), createArchiveFactory());
 
     expect(result).toMatchObject({
@@ -47,16 +46,6 @@ describe("parseReplayBuffer", () => {
       build,
       protocolVersion: CURRENT_BUILD,
       header: { m_version: { m_baseBuild: build } },
-    });
-  });
-
-  it("uses only an explicitly verified compatibility protocol for a newer build", () => {
-    const result = parseReplayBuffer(createReplayBuffer(VERIFIED_COMPATIBLE_BUILD, "verified"), createArchiveFactory());
-
-    expect(result).toMatchObject({
-      ok: true,
-      build: VERIFIED_COMPATIBLE_BUILD,
-      protocolVersion: CURRENT_BUILD,
     });
   });
 

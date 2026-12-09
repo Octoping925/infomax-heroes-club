@@ -14,19 +14,6 @@ const BUNDLED_PROTOCOL_BUILD_SET = new Set(
 );
 const LATEST_PROTOCOL_BUILD = Math.max(...BUNDLED_PROTOCOL_BUILD_SET);
 
-/**
- * Builds proven against the local replay corpus to use the pinned 94786 wire
- * schema. These mappings take precedence over the latest-protocol fallback.
- */
-export const VERIFIED_PROTOCOL_COMPATIBILITY: Readonly<Record<number, number>> = {
-  95301: 94786,
-  95817: 94786,
-  95918: 94786,
-  96477: 94786,
-  96881: 94786,
-  97650: 94786,
-};
-
 export interface ReplayArchive {
   header: {
     userDataHeader: {
@@ -91,8 +78,7 @@ export function parseReplayBuffer(source: Buffer, openArchive: ReplayArchiveFact
       return { ok: false, error: { code: "INVALID_REPLAY" } };
     }
 
-    const protocolBuild = VERIFIED_PROTOCOL_COMPATIBILITY[build] ?? build;
-    const protocol = loadExactProtocol(protocolBuild) ?? loadExactProtocol(LATEST_PROTOCOL_BUILD);
+    const protocol = loadExactProtocol(build) ?? loadExactProtocol(LATEST_PROTOCOL_BUILD);
     if (!protocol) {
       return {
         ok: false,
