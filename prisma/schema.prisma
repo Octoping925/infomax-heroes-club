@@ -267,6 +267,7 @@ model Game {
   gameLength       Int @default(0) // 경기 시간 (초)
   map              GameMap
   winnerTeamNumber Int? // 승리 팀 번호 (1 or 2), null이면 무승부
+  feedback         String? // 판별 피드백 마크다운
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

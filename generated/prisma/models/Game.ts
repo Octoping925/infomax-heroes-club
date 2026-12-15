@@ -46,6 +46,7 @@ export type GameMinAggregateOutputType = {
   gameLength: number | null
   map: $Enums.GameMap | null
   winnerTeamNumber: number | null
+  feedback: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +59,7 @@ export type GameMaxAggregateOutputType = {
   gameLength: number | null
   map: $Enums.GameMap | null
   winnerTeamNumber: number | null
+  feedback: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -70,6 +72,7 @@ export type GameCountAggregateOutputType = {
   gameLength: number
   map: number
   winnerTeamNumber: number
+  feedback: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -96,6 +99,7 @@ export type GameMinAggregateInputType = {
   gameLength?: true
   map?: true
   winnerTeamNumber?: true
+  feedback?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -108,6 +112,7 @@ export type GameMaxAggregateInputType = {
   gameLength?: true
   map?: true
   winnerTeamNumber?: true
+  feedback?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -120,6 +125,7 @@ export type GameCountAggregateInputType = {
   gameLength?: true
   map?: true
   winnerTeamNumber?: true
+  feedback?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -219,6 +225,7 @@ export type GameGroupByOutputType = {
   gameLength: number
   map: $Enums.GameMap
   winnerTeamNumber: number | null
+  feedback: string | null
   createdAt: Date
   updatedAt: Date
   _count: GameCountAggregateOutputType | null
@@ -254,6 +261,7 @@ export type GameWhereInput = {
   gameLength?: Prisma.IntFilter<"Game"> | number
   map?: Prisma.EnumGameMapFilter<"Game"> | $Enums.GameMap
   winnerTeamNumber?: Prisma.IntNullableFilter<"Game"> | number | null
+  feedback?: Prisma.StringNullableFilter<"Game"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Game"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Game"> | Date | string
   match?: Prisma.XOR<Prisma.MatchScalarRelationFilter, Prisma.MatchWhereInput>
@@ -268,6 +276,7 @@ export type GameOrderByWithRelationInput = {
   gameLength?: Prisma.SortOrder
   map?: Prisma.SortOrder
   winnerTeamNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  feedback?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   match?: Prisma.MatchOrderByWithRelationInput
@@ -286,6 +295,7 @@ export type GameWhereUniqueInput = Prisma.AtLeast<{
   gameLength?: Prisma.IntFilter<"Game"> | number
   map?: Prisma.EnumGameMapFilter<"Game"> | $Enums.GameMap
   winnerTeamNumber?: Prisma.IntNullableFilter<"Game"> | number | null
+  feedback?: Prisma.StringNullableFilter<"Game"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Game"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Game"> | Date | string
   match?: Prisma.XOR<Prisma.MatchScalarRelationFilter, Prisma.MatchWhereInput>
@@ -300,6 +310,7 @@ export type GameOrderByWithAggregationInput = {
   gameLength?: Prisma.SortOrder
   map?: Prisma.SortOrder
   winnerTeamNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  feedback?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.GameCountOrderByAggregateInput
@@ -320,6 +331,7 @@ export type GameScalarWhereWithAggregatesInput = {
   gameLength?: Prisma.IntWithAggregatesFilter<"Game"> | number
   map?: Prisma.EnumGameMapWithAggregatesFilter<"Game"> | $Enums.GameMap
   winnerTeamNumber?: Prisma.IntNullableWithAggregatesFilter<"Game"> | number | null
+  feedback?: Prisma.StringNullableWithAggregatesFilter<"Game"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Game"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Game"> | Date | string
 }
@@ -331,6 +343,7 @@ export type GameCreateInput = {
   gameLength?: number
   map: $Enums.GameMap
   winnerTeamNumber?: number | null
+  feedback?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   match: Prisma.MatchCreateNestedOneWithoutGamesInput
@@ -345,6 +358,7 @@ export type GameUncheckedCreateInput = {
   gameLength?: number
   map: $Enums.GameMap
   winnerTeamNumber?: number | null
+  feedback?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teams?: Prisma.GameTeamUncheckedCreateNestedManyWithoutGameInput
@@ -357,6 +371,7 @@ export type GameUpdateInput = {
   gameLength?: Prisma.IntFieldUpdateOperationsInput | number
   map?: Prisma.EnumGameMapFieldUpdateOperationsInput | $Enums.GameMap
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   match?: Prisma.MatchUpdateOneRequiredWithoutGamesNestedInput
@@ -371,6 +386,7 @@ export type GameUncheckedUpdateInput = {
   gameLength?: Prisma.IntFieldUpdateOperationsInput | number
   map?: Prisma.EnumGameMapFieldUpdateOperationsInput | $Enums.GameMap
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teams?: Prisma.GameTeamUncheckedUpdateManyWithoutGameNestedInput
@@ -384,6 +400,7 @@ export type GameCreateManyInput = {
   gameLength?: number
   map: $Enums.GameMap
   winnerTeamNumber?: number | null
+  feedback?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -395,6 +412,7 @@ export type GameUpdateManyMutationInput = {
   gameLength?: Prisma.IntFieldUpdateOperationsInput | number
   map?: Prisma.EnumGameMapFieldUpdateOperationsInput | $Enums.GameMap
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -407,6 +425,7 @@ export type GameUncheckedUpdateManyInput = {
   gameLength?: Prisma.IntFieldUpdateOperationsInput | number
   map?: Prisma.EnumGameMapFieldUpdateOperationsInput | $Enums.GameMap
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -434,6 +453,7 @@ export type GameCountOrderByAggregateInput = {
   gameLength?: Prisma.SortOrder
   map?: Prisma.SortOrder
   winnerTeamNumber?: Prisma.SortOrder
+  feedback?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -452,6 +472,7 @@ export type GameMaxOrderByAggregateInput = {
   gameLength?: Prisma.SortOrder
   map?: Prisma.SortOrder
   winnerTeamNumber?: Prisma.SortOrder
+  feedback?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -464,6 +485,7 @@ export type GameMinOrderByAggregateInput = {
   gameLength?: Prisma.SortOrder
   map?: Prisma.SortOrder
   winnerTeamNumber?: Prisma.SortOrder
+  feedback?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -546,6 +568,7 @@ export type GameCreateWithoutMatchInput = {
   gameLength?: number
   map: $Enums.GameMap
   winnerTeamNumber?: number | null
+  feedback?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teams?: Prisma.GameTeamCreateNestedManyWithoutGameInput
@@ -558,6 +581,7 @@ export type GameUncheckedCreateWithoutMatchInput = {
   gameLength?: number
   map: $Enums.GameMap
   winnerTeamNumber?: number | null
+  feedback?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teams?: Prisma.GameTeamUncheckedCreateNestedManyWithoutGameInput
@@ -600,6 +624,7 @@ export type GameScalarWhereInput = {
   gameLength?: Prisma.IntFilter<"Game"> | number
   map?: Prisma.EnumGameMapFilter<"Game"> | $Enums.GameMap
   winnerTeamNumber?: Prisma.IntNullableFilter<"Game"> | number | null
+  feedback?: Prisma.StringNullableFilter<"Game"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Game"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Game"> | Date | string
 }
@@ -611,6 +636,7 @@ export type GameCreateWithoutTeamsInput = {
   gameLength?: number
   map: $Enums.GameMap
   winnerTeamNumber?: number | null
+  feedback?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   match: Prisma.MatchCreateNestedOneWithoutGamesInput
@@ -624,6 +650,7 @@ export type GameUncheckedCreateWithoutTeamsInput = {
   gameLength?: number
   map: $Enums.GameMap
   winnerTeamNumber?: number | null
+  feedback?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -651,6 +678,7 @@ export type GameUpdateWithoutTeamsInput = {
   gameLength?: Prisma.IntFieldUpdateOperationsInput | number
   map?: Prisma.EnumGameMapFieldUpdateOperationsInput | $Enums.GameMap
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   match?: Prisma.MatchUpdateOneRequiredWithoutGamesNestedInput
@@ -664,6 +692,7 @@ export type GameUncheckedUpdateWithoutTeamsInput = {
   gameLength?: Prisma.IntFieldUpdateOperationsInput | number
   map?: Prisma.EnumGameMapFieldUpdateOperationsInput | $Enums.GameMap
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -675,6 +704,7 @@ export type GameCreateManyMatchInput = {
   gameLength?: number
   map: $Enums.GameMap
   winnerTeamNumber?: number | null
+  feedback?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -686,6 +716,7 @@ export type GameUpdateWithoutMatchInput = {
   gameLength?: Prisma.IntFieldUpdateOperationsInput | number
   map?: Prisma.EnumGameMapFieldUpdateOperationsInput | $Enums.GameMap
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teams?: Prisma.GameTeamUpdateManyWithoutGameNestedInput
@@ -698,6 +729,7 @@ export type GameUncheckedUpdateWithoutMatchInput = {
   gameLength?: Prisma.IntFieldUpdateOperationsInput | number
   map?: Prisma.EnumGameMapFieldUpdateOperationsInput | $Enums.GameMap
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teams?: Prisma.GameTeamUncheckedUpdateManyWithoutGameNestedInput
@@ -710,6 +742,7 @@ export type GameUncheckedUpdateManyWithoutMatchInput = {
   gameLength?: Prisma.IntFieldUpdateOperationsInput | number
   map?: Prisma.EnumGameMapFieldUpdateOperationsInput | $Enums.GameMap
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -753,6 +786,7 @@ export type GameSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   gameLength?: boolean
   map?: boolean
   winnerTeamNumber?: boolean
+  feedback?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
@@ -768,6 +802,7 @@ export type GameSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   gameLength?: boolean
   map?: boolean
   winnerTeamNumber?: boolean
+  feedback?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
@@ -781,6 +816,7 @@ export type GameSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   gameLength?: boolean
   map?: boolean
   winnerTeamNumber?: boolean
+  feedback?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
@@ -794,11 +830,12 @@ export type GameSelectScalar = {
   gameLength?: boolean
   map?: boolean
   winnerTeamNumber?: boolean
+  feedback?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type GameOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "matchId" | "gameNumber" | "sourceReplayHash" | "gameLength" | "map" | "winnerTeamNumber" | "createdAt" | "updatedAt", ExtArgs["result"]["game"]>
+export type GameOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "matchId" | "gameNumber" | "sourceReplayHash" | "gameLength" | "map" | "winnerTeamNumber" | "feedback" | "createdAt" | "updatedAt", ExtArgs["result"]["game"]>
 export type GameInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
   teams?: boolean | Prisma.Game$teamsArgs<ExtArgs>
@@ -825,6 +862,7 @@ export type $GamePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     gameLength: number
     map: $Enums.GameMap
     winnerTeamNumber: number | null
+    feedback: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["game"]>
@@ -1259,6 +1297,7 @@ export interface GameFieldRefs {
   readonly gameLength: Prisma.FieldRef<"Game", 'Int'>
   readonly map: Prisma.FieldRef<"Game", 'GameMap'>
   readonly winnerTeamNumber: Prisma.FieldRef<"Game", 'Int'>
+  readonly feedback: Prisma.FieldRef<"Game", 'String'>
   readonly createdAt: Prisma.FieldRef<"Game", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Game", 'DateTime'>
 }
