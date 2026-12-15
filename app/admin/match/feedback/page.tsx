@@ -39,6 +39,8 @@ export default function MatchFeedbackPage() {
   const [matchSearchText, setMatchSearchText] = useState<string>("");
   const [isLoadingMatches, setIsLoadingMatches] = useState<boolean>(false);
   const [feedbacks, setFeedbacks] = useState<Record<string, string>>({});
+  // 피드백을 불러온 내전 id. 불러오기 전/실패 시엔 편집을 막아 기존 피드백을 모르고 덮어쓰지 않게 한다.
+  const [loadedMatchId, setLoadedMatchId] = useState<string | null>(null);
   const [selectedGameId, setSelectedGameId] = useState<string>("");
   const [draft, setDraft] = useState<string>("");
   const [isPreview, setIsPreview] = useState<boolean>(false);
@@ -56,6 +58,7 @@ export default function MatchFeedbackPage() {
 
   const savedFeedback = feedbacks[selectedGameId] ?? "";
   const isDirty = draft !== savedFeedback;
+  const isLocked = !selectedMatch || loadedMatchId !== selectedMatch.id || saveResult.status === "saving";
 
   useEffect(() => {
     const run = async (): Promise<void> => {
@@ -81,8 +84,11 @@ export default function MatchFeedbackPage() {
 
   // 내전이 바뀌면 그 내전의 피드백을 불러오고 첫 판을 선택한다.
   useEffect(() => {
+    const firstGameId = selectedMatch?.games[0]?.id ?? "";
     setFeedbacks({});
-    setSelectedGameId(selectedMatch?.games[0]?.id ?? "");
+    setLoadedMatchId(null);
+    setSelectedGameId(firstGameId);
+    setDraft("");
     setSaveResult({ status: "idle" });
     if (!selectedMatch) {
       return;
@@ -95,7 +101,11 @@ export default function MatchFeedbackPage() {
         if (!response.ok || "error" in data) {
           throw new Error("error" in data ? data.error : "피드백 조회에 실패했습니다.");
         }
-        if (!cancelled) setFeedbacks(data.feedbacks);
+        if (!cancelled) {
+          setFeedbacks(data.feedbacks);
+          setDraft(data.feedbacks[firstGameId] ?? "");
+          setLoadedMatchId(selectedMatch.id);
+        }
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -107,11 +117,6 @@ export default function MatchFeedbackPage() {
       cancelled = true;
     };
   }, [selectedMatch]);
-
-  // 판이 바뀌거나 저장본이 갱신되면 편집 내용을 저장본으로 맞춘다.
-  useEffect(() => {
-    setDraft(savedFeedback);
-  }, [savedFeedback]);
 
   const confirmDiscard = (): boolean => !isDirty || window.confirm("저장하지 않은 변경이 있습니다. 버릴까요?");
 
@@ -156,6 +161,7 @@ export default function MatchFeedbackPage() {
         }
         return next;
       });
+      setDraft(data.feedback ?? "");
       setSaveResult({
         status: "success",
         message: data.feedback === null ? "피드백이 삭제되었습니다." : "피드백이 저장되었습니다.",
@@ -219,6 +225,7 @@ export default function MatchFeedbackPage() {
                     key={game.id}
                     aria-selected={game.id === selectedGameId}
                     onClick={() => handleSelectGame(game.id)}
+                    disabled={isLocked}
                     className={`px-3 py-2 rounded-lg border text-left transition-colors ${
                       game.id === selectedGameId
                         ? "bg-white/10 border-cyan-400/50 text-white"
@@ -232,12 +239,17 @@ export default function MatchFeedbackPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <label className="px-3 py-1.5 rounded-lg border border-white/15 text-sm text-gray-300 hover:bg-white/5 cursor-pointer">
+                <label
+                  className={`px-3 py-1.5 rounded-lg border border-white/15 text-sm text-gray-300 ${
+                    isLocked ? "opacity-50 cursor-not-allowed" : "hover:bg-white/5 cursor-pointer"
+                  }`}
+                >
                   .md 파일 불러오기
                   <input
                     type="file"
                     accept=".md,.markdown,text/markdown,text/plain"
                     className="sr-only"
+                    disabled={isLocked}
                     onChange={(event) => {
                       void handleFile(event.target.files?.[0]);
                       event.target.value = "";
@@ -266,6 +278,7 @@ export default function MatchFeedbackPage() {
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
                   rows={20}
+                  disabled={isLocked}
                   placeholder={"## 총평\n- ..."}
                   className={`${INPUT_CLASS} font-mono text-sm`}
                 />
@@ -290,7 +303,7 @@ export default function MatchFeedbackPage() {
               <button
                 type="button"
                 onClick={handleSave}
-                disabled={saveResult.status === "saving" || !isDirty}
+                disabled={isLocked || !isDirty}
                 className="w-full px-6 py-4 rounded-xl text-white font-bold text-lg transition-all bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-600 disabled:cursor-not-allowed"
               >
                 {isDirty ? "피드백 저장하기" : "저장됨"}
