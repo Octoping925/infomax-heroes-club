@@ -8,6 +8,7 @@
     "start": "next start",
     "test": "vitest run",
     "test:watch": "vitest",
+    "dump:replay": "vite-node --config vitest.config.ts scripts/dump-replay-raw.mjs",
     "verify:replays": "vite-node --config vitest.config.ts scripts/verify-replay-parser.mjs",
     "generate:talents": "node scripts/generate-talent-manifest.mjs",
     "lint": "biome lint",
