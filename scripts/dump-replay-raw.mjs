@@ -1,5 +1,6 @@
 // .StormReplay → raw JSON (header, details, attributes, tracker). 미니언 등 노이즈 이벤트는 제거한다.
 // Usage: npm run dump:replay -- <replay.StormReplay> [out.json]
+// 뽑은 JSON은 /admin/match/feedback 의 "AI 프롬프트"(팀장·실명 명단 포함) 뒤에 붙여 AI에 넘긴다.
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 import { parseReplayBuffer } from "../domain/hots/replay/parser/parser";

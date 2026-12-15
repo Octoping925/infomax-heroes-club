@@ -1,4 +1,5 @@
 import { MatchHistoryItem } from "@/domain/hots/types/match-contract";
+import { teamNameOf } from "@/domain/hots/utils/team-name";
 
 export function useMatchResult(match: MatchHistoryItem) {
   const { teams, games, winnerTeamNumber } = match;
@@ -13,8 +14,8 @@ export function useMatchResult(match: MatchHistoryItem) {
   const team1Wins = games.filter((g) => g.winnerTeamNumber === 1).length;
   const team2Wins = games.filter((g) => g.winnerTeamNumber === 2).length;
 
-  const team1Name = team1.leader.name.slice(1) + "팀";
-  const team2Name = team2.leader.name.slice(1) + "팀";
+  const team1Name = teamNameOf(team1.leader.name);
+  const team2Name = teamNameOf(team2.leader.name);
 
   const isTeam1Winner = winnerTeamNumber === 1;
   const isTeam2Winner = winnerTeamNumber === 2;

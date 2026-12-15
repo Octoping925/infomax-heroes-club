@@ -7,6 +7,7 @@ import { FeedbackMarkdown } from "@/components/FeedbackMarkdown";
 import { MAP_CATALOG } from "@/domain/hots/constants/maps";
 import type { MatchHistoryItem } from "@/domain/hots/types/match-contract";
 import { resolveDeepLinkedMatch } from "../deep-link";
+import { buildReplayFeedbackPrompt } from "./replay-feedback-prompt";
 
 type SaveResult =
   | { readonly status: "idle" }
@@ -55,6 +56,19 @@ export default function MatchFeedbackPage() {
     () => matches.find((match) => match.id === selectedMatchId) ?? null,
     [matches, selectedMatchId],
   );
+
+  const selectedGame = selectedMatch?.games.find((game) => game.id === selectedGameId) ?? null;
+  const aiPrompt = useMemo(
+    () => (selectedMatch && selectedGame ? buildReplayFeedbackPrompt(selectedMatch, selectedGame) : ""),
+    [selectedMatch, selectedGame],
+  );
+  const [isPromptCopied, setIsPromptCopied] = useState<boolean>(false);
+
+  const handleCopyPrompt = async () => {
+    await navigator.clipboard.writeText(aiPrompt);
+    setIsPromptCopied(true);
+    setTimeout(() => setIsPromptCopied(false), 1500);
+  };
 
   const savedFeedback = feedbacks[selectedGameId] ?? "";
   const isDirty = draft !== savedFeedback;
@@ -237,6 +251,34 @@ export default function MatchFeedbackPage() {
                   </button>
                 ))}
               </div>
+
+              {aiPrompt && (
+                <details className="rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-bold text-gray-300">
+                    🤖 AI 프롬프트 <span className="font-normal text-gray-500">— 이 판의 팀장·실명 명단 포함</span>
+                  </summary>
+                  <div className="mt-3 space-y-2">
+                    <p className="text-xs text-gray-500">
+                      복사한 프롬프트 뒤에 <code>npm run dump:replay -- 리플레이.StormReplay</code>로 뽑은 JSON을 붙여 AI에
+                      넘기세요.
+                    </p>
+                    <textarea
+                      aria-label="AI 프롬프트"
+                      readOnly
+                      value={aiPrompt}
+                      rows={12}
+                      className={`${INPUT_CLASS} font-mono text-xs`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyPrompt()}
+                      className="px-3 py-1.5 rounded-lg border border-white/15 text-sm text-gray-300 hover:bg-white/5"
+                    >
+                      {isPromptCopied ? "✅ 복사됨" : "프롬프트 복사"}
+                    </button>
+                  </div>
+                </details>
+              )}
 
               <div className="flex flex-wrap items-center gap-3">
                 <label
