@@ -188,7 +188,7 @@ export default function MatchFeedbackPage() {
                   value={selectedMatchId}
                   onChange={(event) => handleSelectMatch(event.target.value)}
                   className={INPUT_CLASS}
-                  disabled={isLoadingMatches}
+                  disabled={isLoadingMatches || saveResult.status === "saving"}
                 >
                   <option value="" className="bg-[#1a1a2e]">
                     {isLoadingMatches ? "불러오는 중..." : "내전을 선택하세요"}
