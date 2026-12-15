@@ -4,6 +4,7 @@ import { buildYoutubeEmbedUrl } from "@/domain/hots/utils/youtube";
 import dayjs from "dayjs";
 import "dayjs/locale/ko";
 import { MAP_CATALOG } from "@/domain/hots/constants/maps";
+import { FeedbackMarkdown } from "@/components/FeedbackMarkdown";
 import { GameCard } from "./GameCard";
 import { useMatchResult } from "../hooks/useMatchResult";
 import { formatHighlightTimestamp, MAX_HIGHLIGHT_SECONDS, parseHighlightTimestampInput } from "../utils/highlight-time";
@@ -36,6 +37,8 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
   const [embedNonce, setEmbedNonce] = useState<number>(0);
   const [isHighlightFormOpen, setIsHighlightFormOpen] = useState<boolean>(false);
   const [selectedGameIndex, setSelectedGameIndex] = useState<number>(0);
+  // null = 아직 안 불러옴. 펼칠 때 한 번만 가져온다.
+  const [feedbacks, setFeedbacks] = useState<Record<string, string> | null>(null);
 
   const { team1, team2, team1Name, team2Name, team1Wins, team2Wins, isTeam1Winner, isTeam2Winner } =
     useMatchResult(match);
@@ -55,7 +58,29 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
     setEmbedStartSeconds(0);
     setEmbedNonce(0);
     setSelectedGameIndex(0);
+    setFeedbacks(null);
   }, [match.id]);
+
+  useEffect(() => {
+    if (!isExpanded || feedbacks !== null) {
+      return;
+    }
+
+    let cancelled = false;
+    fetch(`/api/matches/${match.id}/feedback`)
+      .then((response) => (response.ok ? response.json() : { feedbacks: {} }))
+      .then((data: { feedbacks: Record<string, string> }) => {
+        if (!cancelled) setFeedbacks(data.feedbacks);
+      })
+      .catch(() => {
+        // 피드백 조회 실패는 전적 표시를 막지 않는다.
+        if (!cancelled) setFeedbacks({});
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isExpanded, feedbacks, match.id]);
 
   const embedUrl = match.youtubeUrl ? buildYoutubeEmbedUrl(match.youtubeUrl, embedStartSeconds) : null;
 
@@ -202,6 +227,7 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
                         </span>
                         <span className={`block text-base font-bold ${isSelected ? "text-white" : "text-gray-400"}`}>
                           {MAP_CATALOG[game.map].nameKo}
+                          {feedbacks?.[game.id] && <span title="피드백 있음"> 📝</span>}
                         </span>
                       </button>
                     );
@@ -272,6 +298,16 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
                 </div>
               </div>
               <GameCard game={selectedGame} team1Name={team1Name} team2Name={team2Name} />
+              {feedbacks?.[selectedGame.id] && (
+                <details open className="rounded-xl border border-white/10 bg-white/3 px-4 py-3">
+                  <summary className="cursor-pointer text-base font-bold text-gray-300">
+                    📝 G{selectedGame.gameNumber} 피드백
+                  </summary>
+                  <div className="mt-3">
+                    <FeedbackMarkdown markdown={feedbacks[selectedGame.id]} />
+                  </div>
+                </details>
+              )}
             </>
           )}
         </div>
