@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MatchHistoryGame, MatchHistoryItem } from "@/domain/hots/types/match-contract";
-import { buildReplayFeedbackPrompt } from "./replay-feedback-prompt";
+import { buildMatchFeedbackPrompt, buildReplayFeedbackPrompt } from "./replay-feedback-prompt";
 
 function player(name: string, nickname: string) {
   return { id: nickname, name, nickname };
@@ -59,5 +59,29 @@ describe("buildReplayFeedbackPrompt", () => {
       teams: game.teams.map((team) => ({ ...team, result: "DRAW" })),
     } as unknown as MatchHistoryGame;
     expect(buildReplayFeedbackPrompt(match, draw)).toContain("### 민행팀 (팀장 김민행) · 무승부");
+  });
+});
+
+describe("buildMatchFeedbackPrompt", () => {
+  const game1 = { ...game, id: "g0", gameNumber: 1, map: "TowersOfDoom" } as unknown as MatchHistoryGame;
+  const day = { ...match, games: [game1, game] } as unknown as MatchHistoryItem;
+  const prompt = buildMatchFeedbackPrompt(day);
+
+  it("판마다 서브에이전트로 나눠 판별 md 파일을 달라고 한다", () => {
+    expect(prompt).toContain("파일 2개");
+    expect(prompt).toContain("서브에이전트");
+    expect(prompt).toContain("`G1-파멸의탑.md`");
+    expect(prompt).toContain("`G2-하늘사원.md`");
+  });
+
+  it("판마다 명단을 판 순서대로 넣는다", () => {
+    expect(prompt.indexOf("## G1 · 파멸의 탑")).toBeGreaterThan(-1);
+    expect(prompt.indexOf("## G1 · 파멸의 탑")).toBeLessThan(prompt.indexOf("## G2 · 하늘 사원"));
+    expect(prompt.split("| 김민행 | Foo | 제이나 (Jaina) |")).toHaveLength(3);
+  });
+
+  it("팀 이름 규칙은 한 번만 넣는다", () => {
+    expect(prompt.split("부르지 마.")).toHaveLength(2);
+    expect(prompt).toContain("민행팀, 영채팀");
   });
 });

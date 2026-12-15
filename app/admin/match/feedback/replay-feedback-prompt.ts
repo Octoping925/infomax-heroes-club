@@ -3,7 +3,7 @@ import { MAP_CATALOG } from "@/domain/hots/constants/maps";
 import type { MatchHistoryGame, MatchHistoryItem } from "@/domain/hots/types/match-contract";
 import { teamNameOf } from "@/domain/hots/utils/team-name";
 
-// AI 피드백 프롬프트의 원본. 리플레이 raw JSON은 `npm run dump:replay`로 뽑아 이 프롬프트 뒤에 붙인다.
+// AI 피드백 프롬프트의 원본. 리플레이 raw JSON은 `npm run dump:replay`로 뽑아 함께 넘긴다.
 const INTRO = `히어로즈 오브 스톰의 세계적인 코치가 사용하는 지표들을 이용해서, 이 경기의 피드백을 진행해줘. 결과는 markdown으로 출력해줘.
 
 ## 작성 방향
@@ -22,38 +22,81 @@ const INTRO = `히어로즈 오브 스톰의 세계적인 코치가 사용하는
 - 특성과 궁극기의 한글 이름은 확실할 때만 써줘. 확실하지 않으면 영문 ID 대신 효과를 짧게 설명해줘.
 - 이동 경로나 스킬 사용 기록은 데이터에 없으니, 사망 위치와 시간으로 추론한 내용은 "(추정)"이라고 표시해줘.`;
 
-const OUTRO =
-  "아래는 .StormReplay를 디코딩한 raw JSON이야 (header, details, attributes, tracker events. 미니언과 소환물 이벤트는 제거함).";
+const RAW_JSON_NOTE = "(header, details, attributes, tracker events. 미니언과 소환물 이벤트는 제거함)";
 
 const RESULT_LABEL: Record<string, string> = { WIN: "승", LOSE: "패", DRAW: "무승부" };
 
+type Leader = MatchHistoryItem["teams"][number]["leader"];
+
+function leaderOf(match: MatchHistoryItem, teamNumber: number): Leader | undefined {
+  return match.teams.find((t) => t.teamNumber === teamNumber)?.leader;
+}
+
+function teamNameFor(match: MatchHistoryItem, teamNumber: number): string {
+  const leader = leaderOf(match, teamNumber);
+  return leader ? teamNameOf(leader.name) : `${teamNumber}팀`;
+}
+
+function namingRules(match: MatchHistoryItem): string {
+  const names = match.teams.toSorted((a, b) => a.teamNumber - b.teamNumber).map((t) => teamNameFor(match, t.teamNumber));
+  return `- 팀은 팀장 이름으로 불러줘: ${names.join(", ")}. "1팀/2팀"이나 블루/레드로 부르지 마.
+- 리플레이의 \`m_teamId\` 순서는 아래와 다를 수 있으니, \`details.m_playerList\`의 \`m_name\`(게임 닉네임)이나 \`m_hero\`(영웅)로 선수와 팀을 맞춰줘.
+- 선수는 "실명 (영웅)"으로 쓰고, 게임 닉네임은 쓰지 마.`;
+}
+
+function gameLabel(game: MatchHistoryGame): string {
+  return `G${game.gameNumber} · ${MAP_CATALOG[game.map].nameKo}`;
+}
+
+function rosterTables(match: MatchHistoryItem, game: MatchHistoryGame): string {
+  return game.teams
+    .toSorted((a, b) => a.teamNumber - b.teamNumber)
+    .map((team) => {
+      const leader = leaderOf(match, team.teamNumber);
+      const rows = team.members.map(
+        (m) => `| ${m.player.name} | ${m.player.nickname} | ${HERO_CATALOG[m.hero].nameKo} (${m.hero}) |`,
+      );
+      return [
+        `### ${teamNameFor(match, team.teamNumber)}${leader ? ` (팀장 ${leader.name})` : ""} · ${RESULT_LABEL[team.result] ?? team.result}`,
+        "| 실명 | 게임 닉네임 | 영웅 |",
+        "|---|---|---|",
+        ...rows,
+      ].join("\n");
+    })
+    .join("\n\n");
+}
+
 /** 선택한 판의 팀(팀장 이름)·선수(실명) 명단을 넣은 AI 피드백 프롬프트를 만든다. */
 export function buildReplayFeedbackPrompt(match: MatchHistoryItem, game: MatchHistoryGame): string {
-  const teams = game.teams.toSorted((a, b) => a.teamNumber - b.teamNumber);
-  const teamNames = teams.map((team) => {
-    const leader = match.teams.find((t) => t.teamNumber === team.teamNumber)?.leader;
-    return { leader, name: leader ? teamNameOf(leader.name) : `${team.teamNumber}팀` };
-  });
+  return `${INTRO}
 
-  const rosters = teams.map((team, index) => {
-    const { leader, name } = teamNames[index];
-    const rows = team.members.map(
-      (m) => `| ${m.player.name} | ${m.player.nickname} | ${HERO_CATALOG[m.hero].nameKo} (${m.hero}) |`,
-    );
-    return [
-      `### ${name}${leader ? ` (팀장 ${leader.name})` : ""} · ${RESULT_LABEL[team.result] ?? team.result}`,
-      "| 실명 | 게임 닉네임 | 영웅 |",
-      "|---|---|---|",
-      ...rows,
-    ].join("\n");
-  });
+## 이 경기의 팀과 선수 (${gameLabel(game)})
+${namingRules(match)}
 
-  const roster = `## 이 경기의 팀과 선수 (G${game.gameNumber} · ${MAP_CATALOG[game.map].nameKo})
-- 팀은 팀장 이름으로 불러줘: ${teamNames.map((t) => t.name).join(", ")}. "1팀/2팀"이나 블루/레드로 부르지 마.
-- 리플레이의 \`m_teamId\` 순서는 아래와 다를 수 있으니, \`details.m_playerList\`의 \`m_name\`(게임 닉네임)이나 \`m_hero\`(영웅)로 선수와 팀을 맞춰줘.
-- 선수는 "실명 (영웅)"으로 쓰고, 게임 닉네임은 쓰지 마.
+${rosterTables(match, game)}
 
-${rosters.join("\n\n")}`;
+아래는 .StormReplay를 디코딩한 raw JSON이야 ${RAW_JSON_NOTE}.
+`;
+}
 
-  return `${INTRO}\n\n${roster}\n\n${OUTRO}\n`;
+/** 하루 내전의 모든 판을 한 대화에서 판별 서브에이전트로 나눠 분석하게 하는 프롬프트를 만든다. */
+export function buildMatchFeedbackPrompt(match: MatchHistoryItem): string {
+  const games = match.games.toSorted((a, b) => a.gameNumber - b.gameNumber);
+  const fileNames = games.map((g) => `\`G${g.gameNumber}-${MAP_CATALOG[g.map].nameKo.replace(/\s/g, "")}.md\``);
+  const sections = games.map((g) => `## ${gameLabel(g)}\n\n${rosterTables(match, g)}`);
+
+  return `${INTRO}
+
+## 진행 방식
+- 첨부한 raw JSON 파일 ${games.length}개는 이 내전의 ${games.map((g) => `G${g.gameNumber}`).join(", ")}이야. 파일 순서나 이름은 판 순서와 다를 수 있으니, 각 파일의 전장과 \`details.m_playerList\`의 닉네임·영웅으로 아래 판별 명단과 맞춰줘.
+- 판마다 서브에이전트를 하나씩 띄워 병렬로 분석해줘. 각 서브에이전트에는 위의 작성 방향·구성·데이터 해석 규칙, 아래 팀 규칙, 그 판의 명단과 그 판의 JSON 파일만 넘겨줘. 다른 판의 내용을 섞지 마.
+- 결과는 판마다 별도의 md 파일로 줘: ${fileNames.join(", ")}. 각 파일은 위 구성(경기 요약~선수별 피드백)을 그대로 따라줘.
+
+## 팀 규칙
+${namingRules(match)}
+
+${sections.join("\n\n")}
+
+첨부한 파일은 .StormReplay를 디코딩한 raw JSON이야 ${RAW_JSON_NOTE}.
+`;
 }

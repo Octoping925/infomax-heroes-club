@@ -7,7 +7,7 @@ import { FeedbackMarkdown } from "@/components/FeedbackMarkdown";
 import { MAP_CATALOG } from "@/domain/hots/constants/maps";
 import type { MatchHistoryItem } from "@/domain/hots/types/match-contract";
 import { resolveDeepLinkedMatch } from "../deep-link";
-import { buildReplayFeedbackPrompt } from "./replay-feedback-prompt";
+import { buildMatchFeedbackPrompt, buildReplayFeedbackPrompt } from "./replay-feedback-prompt";
 
 type SaveResult =
   | { readonly status: "idle" }
@@ -58,10 +58,12 @@ export default function MatchFeedbackPage() {
   );
 
   const selectedGame = selectedMatch?.games.find((game) => game.id === selectedGameId) ?? null;
-  const aiPrompt = useMemo(
-    () => (selectedMatch && selectedGame ? buildReplayFeedbackPrompt(selectedMatch, selectedGame) : ""),
-    [selectedMatch, selectedGame],
-  );
+  const [promptScope, setPromptScope] = useState<"game" | "match">("game");
+  const aiPrompt = useMemo(() => {
+    if (!selectedMatch) return "";
+    if (promptScope === "match") return buildMatchFeedbackPrompt(selectedMatch);
+    return selectedGame ? buildReplayFeedbackPrompt(selectedMatch, selectedGame) : "";
+  }, [promptScope, selectedMatch, selectedGame]);
   const [isPromptCopied, setIsPromptCopied] = useState<boolean>(false);
 
   const handleCopyPrompt = async () => {
@@ -258,9 +260,41 @@ export default function MatchFeedbackPage() {
                     🤖 AI 프롬프트 <span className="font-normal text-gray-500">— 이 판의 팀장·실명 명단 포함</span>
                   </summary>
                   <div className="mt-3 space-y-2">
+                    <div role="radiogroup" aria-label="프롬프트 범위" className="flex gap-1.5">
+                      {(
+                        [
+                          ["game", `이 판만 (G${selectedGame?.gameNumber ?? "?"})`],
+                          ["match", `하루 전체 (${selectedMatch.games.length}판, 판별 서브에이전트)`],
+                        ] as const
+                      ).map(([scope, label]) => (
+                        <button
+                          type="button"
+                          role="radio"
+                          key={scope}
+                          aria-checked={promptScope === scope}
+                          onClick={() => setPromptScope(scope)}
+                          className={`px-2.5 py-1 rounded-lg border text-xs ${
+                            promptScope === scope
+                              ? "border-cyan-400/50 bg-white/10 text-white"
+                              : "border-white/10 text-gray-400 hover:bg-white/5"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
                     <p className="text-xs text-gray-500">
-                      복사한 프롬프트 뒤에 <code>npm run dump:replay -- 리플레이.StormReplay</code>로 뽑은 JSON을 붙여 AI에
-                      넘기세요.
+                      {promptScope === "game" ? (
+                        <>
+                          복사한 프롬프트 뒤에 <code>npm run dump:replay -- 리플레이.StormReplay</code>로 뽑은 JSON을 붙여
+                          AI에 넘기세요.
+                        </>
+                      ) : (
+                        <>
+                          그날 리플레이를 모두 덤프해 JSON 파일을 전부 첨부하고 프롬프트를 붙여 넣으세요. 예){" "}
+                          <code>for f in *.StormReplay; do npm run dump:replay -- &quot;$f&quot;; done</code>
+                        </>
+                      )}
                     </p>
                     <textarea
                       aria-label="AI 프롬프트"
