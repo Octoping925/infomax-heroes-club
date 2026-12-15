@@ -291,8 +291,8 @@ export default function MatchFeedbackPage() {
                         </>
                       ) : (
                         <>
-                          그날 리플레이를 모두 덤프해 JSON 파일을 전부 첨부하고 프롬프트를 붙여 넣으세요. 예){" "}
-                          <code>for f in *.StormReplay; do npm run dump:replay -- &quot;$f&quot;; done</code>
+                          그날 리플레이 폴더를 <code>npm run dump:replay -- 리플레이폴더</code>로 변환한 뒤, 생긴{" "}
+                          <code>.raw.json</code> 파일을 전부 첨부하고 프롬프트를 붙여 넣으세요.
                         </>
                       )}
                     </p>
