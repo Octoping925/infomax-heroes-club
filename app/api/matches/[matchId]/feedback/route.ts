@@ -1,6 +1,7 @@
 import { prisma } from "@/config/prisma";
 import { getMatchFeedback } from "@/domain/hots/service/match/feedback";
 import type { FeedbackTarget, MatchFeedback } from "@/domain/hots/types/match-contract";
+import { revalidatePath } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 
 const MAX_FEEDBACK_LENGTH = 50_000;
@@ -51,7 +52,7 @@ export async function GET(
 /**
  * 피드백 저장 (관리자 전용, proxy에서 비-GET 요청 인증)
  * PUT /api/matches/[matchId]/feedback  { target: "summary" | "game" | "draft", gameId?, text }
- * 공백뿐인 본문은 삭제(null)로 처리한다.
+ * 공백뿐인 본문은 삭제(null)로 처리하고, 저장 후 그 내전의 피드백 페이지(ISR)를 무효화한다.
  */
 export async function PUT(
   request: NextRequest,
@@ -87,6 +88,7 @@ export async function PUT(
         return NextResponse.json({ error: "내전을 찾을 수 없습니다." }, { status: 404 });
       }
       await prisma.match.update({ where: { id: matchId }, data: { summary: text } });
+      revalidatePath(`/match-history/${matchId}/feedback`);
       return NextResponse.json({ success: true, target, gameId: null, text }, { headers: NO_STORE });
     }
 
@@ -98,6 +100,7 @@ export async function PUT(
 
     const data = target === "game" ? { feedback: text } : { draftFeedback: text };
     await prisma.game.update({ where: { id: gameId }, data });
+    revalidatePath(`/match-history/${matchId}/feedback`);
 
     return NextResponse.json({ success: true, target, gameId, text }, { headers: NO_STORE });
   } catch (err) {

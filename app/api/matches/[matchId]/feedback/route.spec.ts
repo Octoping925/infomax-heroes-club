@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
+import { revalidatePath } from "next/cache";
 
 const { mockPrisma } = vi.hoisted(() => ({
   mockPrisma: {
@@ -38,6 +39,29 @@ describe("/api/matches/[matchId]/feedback route", () => {
     mockPrisma.match.findUnique.mockReset();
     mockPrisma.match.update.mockReset();
     mockPrisma.match.update.mockResolvedValue({});
+    vi.mocked(revalidatePath).mockClear();
+  });
+
+  it("PUT 저장 후 그 내전의 피드백 페이지 캐시를 무효화한다", async () => {
+    mockPrisma.game.findUnique.mockResolvedValue({ matchId: "m1" });
+
+    await PUT(createJsonRequest({ target: "draft", gameId: "g1", text: "밴픽" }), createContext("m1"));
+
+    expect(revalidatePath).toHaveBeenCalledWith("/match-history/m1/feedback");
+  });
+
+  it("PUT summary 저장 후에도 피드백 페이지 캐시를 무효화한다", async () => {
+    mockPrisma.match.findUnique.mockResolvedValue({ id: "m1" });
+
+    await PUT(createJsonRequest({ target: "summary", text: "총평" }), createContext("m1"));
+
+    expect(revalidatePath).toHaveBeenCalledWith("/match-history/m1/feedback");
+  });
+
+  it("PUT 검증 실패 시에는 무효화하지 않는다", async () => {
+    await PUT(createJsonRequest({ target: "etc", text: "a" }), createContext("m1"));
+
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it("GET은 총평과 판별 피드백 묶음을 반환한다", async () => {
