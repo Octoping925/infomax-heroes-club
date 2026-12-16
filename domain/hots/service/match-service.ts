@@ -6,3 +6,4 @@ export * from "./match/history";
 export * from "./match/score";
 export * from "./match/types";
 export * from "./match/update-talents-from-json";
+export * from "./match/feedback";
