@@ -306,6 +306,7 @@ model GameTeamBan {
   gameTeamId String
   hero       Hero
   banOrder   Int // 밴 순서 (1, 2, 3)
+  draftOrder Int? // 양 팀 밴픽 전체 진행 순서 (1~16), 리플레이에 기록이 없으면 null
 
   // Relations
   gameTeam GameTeam @relation(fields: [gameTeamId], references: [id], onDelete: Cascade)
@@ -336,6 +337,7 @@ model GameTeamMember {
   mercCampCaptures Int @default(0) // 캠프 획득 수
   watchTowerCaptures Int @default(0) // 감시탑 획득 수
   regenGlobes Int @default(0) // 회복 구슬 획득 수
+  draftOrder  Int? // 양 팀 밴픽 전체 진행 순서 (1~16), 리플레이에 기록이 없으면 null
 
 
 

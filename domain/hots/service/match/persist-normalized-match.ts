@@ -15,6 +15,7 @@ export type PersistTeam = {
   readonly teamLevel: number;
   readonly players: ReadonlyArray<PersistPlayer>;
   readonly bans: Hero[];
+  readonly banDraftOrders?: ReadonlyArray<number>;
 };
 
 export type PersistGame = {
@@ -115,6 +116,7 @@ export async function persistNormalizedMatch(
           mercCampCaptures: player.mercCampCaptures,
           watchTowerCaptures: player.watchTowerCaptures,
           regenGlobes: player.regenGlobes,
+          draftOrder: player.draftOrder ?? null,
         })),
       });
       const playerById = new Map(team.players.map((player) => [player.playerId, player]));
@@ -129,7 +131,12 @@ export async function persistNormalizedMatch(
       );
       if (team.bans.length > 0) {
         await tx.gameTeamBan.createMany({
-          data: team.bans.map((hero, index) => ({ gameTeamId: gameTeam.id, hero, banOrder: index + 1 })),
+          data: team.bans.map((hero, index) => ({
+            gameTeamId: gameTeam.id,
+            hero,
+            banOrder: index + 1,
+            draftOrder: team.banDraftOrders?.[index] ?? null,
+          })),
         });
       }
     }

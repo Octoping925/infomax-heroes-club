@@ -26,6 +26,8 @@ export type RawPlayerStat = {
   readonly mercCampCaptures?: number;
   readonly watchTowerCaptures?: number;
   readonly regenGlobes?: number;
+  /** 양 팀 밴픽 전체 진행 순서. 리플레이에 기록이 있을 때만 존재 */
+  readonly draftOrder?: number;
 };
 
 export type RawTeam = {
@@ -33,6 +35,8 @@ export type RawTeam = {
   readonly level?: number;
   readonly players: ReadonlyArray<RawPlayerStat>;
   readonly bans?: ReadonlyArray<string>;
+  /** bans와 같은 인덱스의 밴픽 전체 진행 순서. 리플레이에 기록이 있을 때만 존재 */
+  readonly banDraftOrders?: ReadonlyArray<number>;
 };
 
 export type RawGame = {
@@ -65,6 +69,7 @@ export type NormalizedPlayer = {
   readonly mercCampCaptures: number;
   readonly watchTowerCaptures: number;
   readonly regenGlobes: number;
+  readonly draftOrder?: number;
 };
 
 export type NormalizedTeam = {
@@ -72,6 +77,7 @@ export type NormalizedTeam = {
   readonly teamLevel: number;
   readonly players: ReadonlyArray<NormalizedPlayer>;
   readonly bans: ReadonlyArray<Hero>;
+  readonly banDraftOrders?: ReadonlyArray<number>;
 };
 
 export type NormalizedGame = {

@@ -245,6 +245,38 @@ describe("createMatchFromReplays", () => {
     );
   });
 
+  it("stores the replay ban/pick order on members and bans", async () => {
+    const tx = transactionMock();
+    const value = replay();
+    const withDraft: NormalizedReplay = {
+      ...value,
+      game: {
+        ...value.game,
+        team1: {
+          ...value.game.team1,
+          players: value.game.team1.players.map((player, index) => ({ ...player, draftOrder: index + 5 })),
+          bans: ["발리라", "소냐"],
+          banDraftOrders: [1, 3],
+        },
+      },
+    };
+    const input = request();
+    input.drafts[0].token = issueReplayDraft({ normalizedReplay: withDraft, sourceReplayHash: HASH_1 });
+
+    await createMatchFromReplays(input);
+
+    const firstMembers = tx.gameTeamMember.createManyAndReturn.mock.calls[0][0].data;
+    expect(firstMembers.map((member: { draftOrder: number | null }) => member.draftOrder)).toEqual([5, 6, 7, 8, 9]);
+    const secondMembers = tx.gameTeamMember.createManyAndReturn.mock.calls[1][0].data;
+    expect(secondMembers.every((member: { draftOrder: number | null }) => member.draftOrder === null)).toBe(true);
+    expect(tx.gameTeamBan.createMany).toHaveBeenCalledWith({
+      data: [
+        { gameTeamId: "gt1", hero: "Valeera", banOrder: 1, draftOrder: 1 },
+        { gameTeamId: "gt1", hero: "Sonya", banOrder: 2, draftOrder: 3 },
+      ],
+    });
+  });
+
   it("returns an exact retry without creating rows", async () => {
     const tx = existingTransaction();
     await expect(createMatchFromReplays(request())).resolves.toEqual({

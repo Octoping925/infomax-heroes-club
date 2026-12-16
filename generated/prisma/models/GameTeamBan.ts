@@ -28,10 +28,12 @@ export type AggregateGameTeamBan = {
 
 export type GameTeamBanAvgAggregateOutputType = {
   banOrder: number | null
+  draftOrder: number | null
 }
 
 export type GameTeamBanSumAggregateOutputType = {
   banOrder: number | null
+  draftOrder: number | null
 }
 
 export type GameTeamBanMinAggregateOutputType = {
@@ -39,6 +41,7 @@ export type GameTeamBanMinAggregateOutputType = {
   gameTeamId: string | null
   hero: $Enums.Hero | null
   banOrder: number | null
+  draftOrder: number | null
 }
 
 export type GameTeamBanMaxAggregateOutputType = {
@@ -46,6 +49,7 @@ export type GameTeamBanMaxAggregateOutputType = {
   gameTeamId: string | null
   hero: $Enums.Hero | null
   banOrder: number | null
+  draftOrder: number | null
 }
 
 export type GameTeamBanCountAggregateOutputType = {
@@ -53,16 +57,19 @@ export type GameTeamBanCountAggregateOutputType = {
   gameTeamId: number
   hero: number
   banOrder: number
+  draftOrder: number
   _all: number
 }
 
 
 export type GameTeamBanAvgAggregateInputType = {
   banOrder?: true
+  draftOrder?: true
 }
 
 export type GameTeamBanSumAggregateInputType = {
   banOrder?: true
+  draftOrder?: true
 }
 
 export type GameTeamBanMinAggregateInputType = {
@@ -70,6 +77,7 @@ export type GameTeamBanMinAggregateInputType = {
   gameTeamId?: true
   hero?: true
   banOrder?: true
+  draftOrder?: true
 }
 
 export type GameTeamBanMaxAggregateInputType = {
@@ -77,6 +85,7 @@ export type GameTeamBanMaxAggregateInputType = {
   gameTeamId?: true
   hero?: true
   banOrder?: true
+  draftOrder?: true
 }
 
 export type GameTeamBanCountAggregateInputType = {
@@ -84,6 +93,7 @@ export type GameTeamBanCountAggregateInputType = {
   gameTeamId?: true
   hero?: true
   banOrder?: true
+  draftOrder?: true
   _all?: true
 }
 
@@ -178,6 +188,7 @@ export type GameTeamBanGroupByOutputType = {
   gameTeamId: string
   hero: $Enums.Hero
   banOrder: number
+  draftOrder: number | null
   _count: GameTeamBanCountAggregateOutputType | null
   _avg: GameTeamBanAvgAggregateOutputType | null
   _sum: GameTeamBanSumAggregateOutputType | null
@@ -208,6 +219,7 @@ export type GameTeamBanWhereInput = {
   gameTeamId?: Prisma.StringFilter<"GameTeamBan"> | string
   hero?: Prisma.EnumHeroFilter<"GameTeamBan"> | $Enums.Hero
   banOrder?: Prisma.IntFilter<"GameTeamBan"> | number
+  draftOrder?: Prisma.IntNullableFilter<"GameTeamBan"> | number | null
   gameTeam?: Prisma.XOR<Prisma.GameTeamScalarRelationFilter, Prisma.GameTeamWhereInput>
 }
 
@@ -216,6 +228,7 @@ export type GameTeamBanOrderByWithRelationInput = {
   gameTeamId?: Prisma.SortOrder
   hero?: Prisma.SortOrder
   banOrder?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrderInput | Prisma.SortOrder
   gameTeam?: Prisma.GameTeamOrderByWithRelationInput
 }
 
@@ -229,6 +242,7 @@ export type GameTeamBanWhereUniqueInput = Prisma.AtLeast<{
   gameTeamId?: Prisma.StringFilter<"GameTeamBan"> | string
   hero?: Prisma.EnumHeroFilter<"GameTeamBan"> | $Enums.Hero
   banOrder?: Prisma.IntFilter<"GameTeamBan"> | number
+  draftOrder?: Prisma.IntNullableFilter<"GameTeamBan"> | number | null
   gameTeam?: Prisma.XOR<Prisma.GameTeamScalarRelationFilter, Prisma.GameTeamWhereInput>
 }, "id" | "gameTeamId_banOrder" | "gameTeamId_hero">
 
@@ -237,6 +251,7 @@ export type GameTeamBanOrderByWithAggregationInput = {
   gameTeamId?: Prisma.SortOrder
   hero?: Prisma.SortOrder
   banOrder?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.GameTeamBanCountOrderByAggregateInput
   _avg?: Prisma.GameTeamBanAvgOrderByAggregateInput
   _max?: Prisma.GameTeamBanMaxOrderByAggregateInput
@@ -252,12 +267,14 @@ export type GameTeamBanScalarWhereWithAggregatesInput = {
   gameTeamId?: Prisma.StringWithAggregatesFilter<"GameTeamBan"> | string
   hero?: Prisma.EnumHeroWithAggregatesFilter<"GameTeamBan"> | $Enums.Hero
   banOrder?: Prisma.IntWithAggregatesFilter<"GameTeamBan"> | number
+  draftOrder?: Prisma.IntNullableWithAggregatesFilter<"GameTeamBan"> | number | null
 }
 
 export type GameTeamBanCreateInput = {
   id?: string
   hero: $Enums.Hero
   banOrder: number
+  draftOrder?: number | null
   gameTeam: Prisma.GameTeamCreateNestedOneWithoutBansInput
 }
 
@@ -266,12 +283,14 @@ export type GameTeamBanUncheckedCreateInput = {
   gameTeamId: string
   hero: $Enums.Hero
   banOrder: number
+  draftOrder?: number | null
 }
 
 export type GameTeamBanUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   hero?: Prisma.EnumHeroFieldUpdateOperationsInput | $Enums.Hero
   banOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   gameTeam?: Prisma.GameTeamUpdateOneRequiredWithoutBansNestedInput
 }
 
@@ -280,6 +299,7 @@ export type GameTeamBanUncheckedUpdateInput = {
   gameTeamId?: Prisma.StringFieldUpdateOperationsInput | string
   hero?: Prisma.EnumHeroFieldUpdateOperationsInput | $Enums.Hero
   banOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type GameTeamBanCreateManyInput = {
@@ -287,12 +307,14 @@ export type GameTeamBanCreateManyInput = {
   gameTeamId: string
   hero: $Enums.Hero
   banOrder: number
+  draftOrder?: number | null
 }
 
 export type GameTeamBanUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   hero?: Prisma.EnumHeroFieldUpdateOperationsInput | $Enums.Hero
   banOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type GameTeamBanUncheckedUpdateManyInput = {
@@ -300,6 +322,7 @@ export type GameTeamBanUncheckedUpdateManyInput = {
   gameTeamId?: Prisma.StringFieldUpdateOperationsInput | string
   hero?: Prisma.EnumHeroFieldUpdateOperationsInput | $Enums.Hero
   banOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type GameTeamBanListRelationFilter = {
@@ -327,10 +350,12 @@ export type GameTeamBanCountOrderByAggregateInput = {
   gameTeamId?: Prisma.SortOrder
   hero?: Prisma.SortOrder
   banOrder?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrder
 }
 
 export type GameTeamBanAvgOrderByAggregateInput = {
   banOrder?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrder
 }
 
 export type GameTeamBanMaxOrderByAggregateInput = {
@@ -338,6 +363,7 @@ export type GameTeamBanMaxOrderByAggregateInput = {
   gameTeamId?: Prisma.SortOrder
   hero?: Prisma.SortOrder
   banOrder?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrder
 }
 
 export type GameTeamBanMinOrderByAggregateInput = {
@@ -345,10 +371,12 @@ export type GameTeamBanMinOrderByAggregateInput = {
   gameTeamId?: Prisma.SortOrder
   hero?: Prisma.SortOrder
   banOrder?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrder
 }
 
 export type GameTeamBanSumOrderByAggregateInput = {
   banOrder?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrder
 }
 
 export type GameTeamBanCreateNestedManyWithoutGameTeamInput = {
@@ -401,12 +429,14 @@ export type GameTeamBanCreateWithoutGameTeamInput = {
   id?: string
   hero: $Enums.Hero
   banOrder: number
+  draftOrder?: number | null
 }
 
 export type GameTeamBanUncheckedCreateWithoutGameTeamInput = {
   id?: string
   hero: $Enums.Hero
   banOrder: number
+  draftOrder?: number | null
 }
 
 export type GameTeamBanCreateOrConnectWithoutGameTeamInput = {
@@ -443,30 +473,35 @@ export type GameTeamBanScalarWhereInput = {
   gameTeamId?: Prisma.StringFilter<"GameTeamBan"> | string
   hero?: Prisma.EnumHeroFilter<"GameTeamBan"> | $Enums.Hero
   banOrder?: Prisma.IntFilter<"GameTeamBan"> | number
+  draftOrder?: Prisma.IntNullableFilter<"GameTeamBan"> | number | null
 }
 
 export type GameTeamBanCreateManyGameTeamInput = {
   id?: string
   hero: $Enums.Hero
   banOrder: number
+  draftOrder?: number | null
 }
 
 export type GameTeamBanUpdateWithoutGameTeamInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   hero?: Prisma.EnumHeroFieldUpdateOperationsInput | $Enums.Hero
   banOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type GameTeamBanUncheckedUpdateWithoutGameTeamInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   hero?: Prisma.EnumHeroFieldUpdateOperationsInput | $Enums.Hero
   banOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type GameTeamBanUncheckedUpdateManyWithoutGameTeamInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   hero?: Prisma.EnumHeroFieldUpdateOperationsInput | $Enums.Hero
   banOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 
@@ -476,6 +511,7 @@ export type GameTeamBanSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   gameTeamId?: boolean
   hero?: boolean
   banOrder?: boolean
+  draftOrder?: boolean
   gameTeam?: boolean | Prisma.GameTeamDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gameTeamBan"]>
 
@@ -484,6 +520,7 @@ export type GameTeamBanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   gameTeamId?: boolean
   hero?: boolean
   banOrder?: boolean
+  draftOrder?: boolean
   gameTeam?: boolean | Prisma.GameTeamDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gameTeamBan"]>
 
@@ -492,6 +529,7 @@ export type GameTeamBanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   gameTeamId?: boolean
   hero?: boolean
   banOrder?: boolean
+  draftOrder?: boolean
   gameTeam?: boolean | Prisma.GameTeamDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gameTeamBan"]>
 
@@ -500,9 +538,10 @@ export type GameTeamBanSelectScalar = {
   gameTeamId?: boolean
   hero?: boolean
   banOrder?: boolean
+  draftOrder?: boolean
 }
 
-export type GameTeamBanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gameTeamId" | "hero" | "banOrder", ExtArgs["result"]["gameTeamBan"]>
+export type GameTeamBanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gameTeamId" | "hero" | "banOrder" | "draftOrder", ExtArgs["result"]["gameTeamBan"]>
 export type GameTeamBanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   gameTeam?: boolean | Prisma.GameTeamDefaultArgs<ExtArgs>
 }
@@ -523,6 +562,7 @@ export type $GameTeamBanPayload<ExtArgs extends runtime.Types.Extensions.Interna
     gameTeamId: string
     hero: $Enums.Hero
     banOrder: number
+    draftOrder: number | null
   }, ExtArgs["result"]["gameTeamBan"]>
   composites: {}
 }
@@ -951,6 +991,7 @@ export interface GameTeamBanFieldRefs {
   readonly gameTeamId: Prisma.FieldRef<"GameTeamBan", 'String'>
   readonly hero: Prisma.FieldRef<"GameTeamBan", 'Hero'>
   readonly banOrder: Prisma.FieldRef<"GameTeamBan", 'Int'>
+  readonly draftOrder: Prisma.FieldRef<"GameTeamBan", 'Int'>
 }
     
 

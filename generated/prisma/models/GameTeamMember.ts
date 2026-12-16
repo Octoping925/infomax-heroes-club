@@ -41,6 +41,7 @@ export type GameTeamMemberAvgAggregateOutputType = {
   mercCampCaptures: number | null
   watchTowerCaptures: number | null
   regenGlobes: number | null
+  draftOrder: number | null
 }
 
 export type GameTeamMemberSumAggregateOutputType = {
@@ -58,6 +59,7 @@ export type GameTeamMemberSumAggregateOutputType = {
   mercCampCaptures: number | null
   watchTowerCaptures: number | null
   regenGlobes: number | null
+  draftOrder: number | null
 }
 
 export type GameTeamMemberMinAggregateOutputType = {
@@ -80,6 +82,7 @@ export type GameTeamMemberMinAggregateOutputType = {
   mercCampCaptures: number | null
   watchTowerCaptures: number | null
   regenGlobes: number | null
+  draftOrder: number | null
 }
 
 export type GameTeamMemberMaxAggregateOutputType = {
@@ -102,6 +105,7 @@ export type GameTeamMemberMaxAggregateOutputType = {
   mercCampCaptures: number | null
   watchTowerCaptures: number | null
   regenGlobes: number | null
+  draftOrder: number | null
 }
 
 export type GameTeamMemberCountAggregateOutputType = {
@@ -124,6 +128,7 @@ export type GameTeamMemberCountAggregateOutputType = {
   mercCampCaptures: number
   watchTowerCaptures: number
   regenGlobes: number
+  draftOrder: number
   _all: number
 }
 
@@ -143,6 +148,7 @@ export type GameTeamMemberAvgAggregateInputType = {
   mercCampCaptures?: true
   watchTowerCaptures?: true
   regenGlobes?: true
+  draftOrder?: true
 }
 
 export type GameTeamMemberSumAggregateInputType = {
@@ -160,6 +166,7 @@ export type GameTeamMemberSumAggregateInputType = {
   mercCampCaptures?: true
   watchTowerCaptures?: true
   regenGlobes?: true
+  draftOrder?: true
 }
 
 export type GameTeamMemberMinAggregateInputType = {
@@ -182,6 +189,7 @@ export type GameTeamMemberMinAggregateInputType = {
   mercCampCaptures?: true
   watchTowerCaptures?: true
   regenGlobes?: true
+  draftOrder?: true
 }
 
 export type GameTeamMemberMaxAggregateInputType = {
@@ -204,6 +212,7 @@ export type GameTeamMemberMaxAggregateInputType = {
   mercCampCaptures?: true
   watchTowerCaptures?: true
   regenGlobes?: true
+  draftOrder?: true
 }
 
 export type GameTeamMemberCountAggregateInputType = {
@@ -226,6 +235,7 @@ export type GameTeamMemberCountAggregateInputType = {
   mercCampCaptures?: true
   watchTowerCaptures?: true
   regenGlobes?: true
+  draftOrder?: true
   _all?: true
 }
 
@@ -335,6 +345,7 @@ export type GameTeamMemberGroupByOutputType = {
   mercCampCaptures: number
   watchTowerCaptures: number
   regenGlobes: number
+  draftOrder: number | null
   _count: GameTeamMemberCountAggregateOutputType | null
   _avg: GameTeamMemberAvgAggregateOutputType | null
   _sum: GameTeamMemberSumAggregateOutputType | null
@@ -380,6 +391,7 @@ export type GameTeamMemberWhereInput = {
   mercCampCaptures?: Prisma.IntFilter<"GameTeamMember"> | number
   watchTowerCaptures?: Prisma.IntFilter<"GameTeamMember"> | number
   regenGlobes?: Prisma.IntFilter<"GameTeamMember"> | number
+  draftOrder?: Prisma.IntNullableFilter<"GameTeamMember"> | number | null
   gameTeam?: Prisma.XOR<Prisma.GameTeamScalarRelationFilter, Prisma.GameTeamWhereInput>
   player?: Prisma.XOR<Prisma.PlayerScalarRelationFilter, Prisma.PlayerWhereInput>
   talents?: Prisma.GameTeamMemberTalentListRelationFilter
@@ -405,6 +417,7 @@ export type GameTeamMemberOrderByWithRelationInput = {
   mercCampCaptures?: Prisma.SortOrder
   watchTowerCaptures?: Prisma.SortOrder
   regenGlobes?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrderInput | Prisma.SortOrder
   gameTeam?: Prisma.GameTeamOrderByWithRelationInput
   player?: Prisma.PlayerOrderByWithRelationInput
   talents?: Prisma.GameTeamMemberTalentOrderByRelationAggregateInput
@@ -434,6 +447,7 @@ export type GameTeamMemberWhereUniqueInput = Prisma.AtLeast<{
   mercCampCaptures?: Prisma.IntFilter<"GameTeamMember"> | number
   watchTowerCaptures?: Prisma.IntFilter<"GameTeamMember"> | number
   regenGlobes?: Prisma.IntFilter<"GameTeamMember"> | number
+  draftOrder?: Prisma.IntNullableFilter<"GameTeamMember"> | number | null
   gameTeam?: Prisma.XOR<Prisma.GameTeamScalarRelationFilter, Prisma.GameTeamWhereInput>
   player?: Prisma.XOR<Prisma.PlayerScalarRelationFilter, Prisma.PlayerWhereInput>
   talents?: Prisma.GameTeamMemberTalentListRelationFilter
@@ -459,6 +473,7 @@ export type GameTeamMemberOrderByWithAggregationInput = {
   mercCampCaptures?: Prisma.SortOrder
   watchTowerCaptures?: Prisma.SortOrder
   regenGlobes?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.GameTeamMemberCountOrderByAggregateInput
   _avg?: Prisma.GameTeamMemberAvgOrderByAggregateInput
   _max?: Prisma.GameTeamMemberMaxOrderByAggregateInput
@@ -489,6 +504,7 @@ export type GameTeamMemberScalarWhereWithAggregatesInput = {
   mercCampCaptures?: Prisma.IntWithAggregatesFilter<"GameTeamMember"> | number
   watchTowerCaptures?: Prisma.IntWithAggregatesFilter<"GameTeamMember"> | number
   regenGlobes?: Prisma.IntWithAggregatesFilter<"GameTeamMember"> | number
+  draftOrder?: Prisma.IntNullableWithAggregatesFilter<"GameTeamMember"> | number | null
 }
 
 export type GameTeamMemberCreateInput = {
@@ -509,6 +525,7 @@ export type GameTeamMemberCreateInput = {
   mercCampCaptures?: number
   watchTowerCaptures?: number
   regenGlobes?: number
+  draftOrder?: number | null
   gameTeam: Prisma.GameTeamCreateNestedOneWithoutMembersInput
   player: Prisma.PlayerCreateNestedOneWithoutGameTeamMembersInput
   talents?: Prisma.GameTeamMemberTalentCreateNestedManyWithoutGameTeamMemberInput
@@ -534,6 +551,7 @@ export type GameTeamMemberUncheckedCreateInput = {
   mercCampCaptures?: number
   watchTowerCaptures?: number
   regenGlobes?: number
+  draftOrder?: number | null
   talents?: Prisma.GameTeamMemberTalentUncheckedCreateNestedManyWithoutGameTeamMemberInput
 }
 
@@ -555,6 +573,7 @@ export type GameTeamMemberUpdateInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   gameTeam?: Prisma.GameTeamUpdateOneRequiredWithoutMembersNestedInput
   player?: Prisma.PlayerUpdateOneRequiredWithoutGameTeamMembersNestedInput
   talents?: Prisma.GameTeamMemberTalentUpdateManyWithoutGameTeamMemberNestedInput
@@ -580,6 +599,7 @@ export type GameTeamMemberUncheckedUpdateInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   talents?: Prisma.GameTeamMemberTalentUncheckedUpdateManyWithoutGameTeamMemberNestedInput
 }
 
@@ -603,6 +623,7 @@ export type GameTeamMemberCreateManyInput = {
   mercCampCaptures?: number
   watchTowerCaptures?: number
   regenGlobes?: number
+  draftOrder?: number | null
 }
 
 export type GameTeamMemberUpdateManyMutationInput = {
@@ -623,6 +644,7 @@ export type GameTeamMemberUpdateManyMutationInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type GameTeamMemberUncheckedUpdateManyInput = {
@@ -645,6 +667,7 @@ export type GameTeamMemberUncheckedUpdateManyInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type GameTeamMemberListRelationFilter = {
@@ -682,6 +705,7 @@ export type GameTeamMemberCountOrderByAggregateInput = {
   mercCampCaptures?: Prisma.SortOrder
   watchTowerCaptures?: Prisma.SortOrder
   regenGlobes?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrder
 }
 
 export type GameTeamMemberAvgOrderByAggregateInput = {
@@ -699,6 +723,7 @@ export type GameTeamMemberAvgOrderByAggregateInput = {
   mercCampCaptures?: Prisma.SortOrder
   watchTowerCaptures?: Prisma.SortOrder
   regenGlobes?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrder
 }
 
 export type GameTeamMemberMaxOrderByAggregateInput = {
@@ -721,6 +746,7 @@ export type GameTeamMemberMaxOrderByAggregateInput = {
   mercCampCaptures?: Prisma.SortOrder
   watchTowerCaptures?: Prisma.SortOrder
   regenGlobes?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrder
 }
 
 export type GameTeamMemberMinOrderByAggregateInput = {
@@ -743,6 +769,7 @@ export type GameTeamMemberMinOrderByAggregateInput = {
   mercCampCaptures?: Prisma.SortOrder
   watchTowerCaptures?: Prisma.SortOrder
   regenGlobes?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrder
 }
 
 export type GameTeamMemberSumOrderByAggregateInput = {
@@ -760,6 +787,7 @@ export type GameTeamMemberSumOrderByAggregateInput = {
   mercCampCaptures?: Prisma.SortOrder
   watchTowerCaptures?: Prisma.SortOrder
   regenGlobes?: Prisma.SortOrder
+  draftOrder?: Prisma.SortOrder
 }
 
 export type GameTeamMemberScalarRelationFilter = {
@@ -887,6 +915,7 @@ export type GameTeamMemberCreateWithoutPlayerInput = {
   mercCampCaptures?: number
   watchTowerCaptures?: number
   regenGlobes?: number
+  draftOrder?: number | null
   gameTeam: Prisma.GameTeamCreateNestedOneWithoutMembersInput
   talents?: Prisma.GameTeamMemberTalentCreateNestedManyWithoutGameTeamMemberInput
 }
@@ -910,6 +939,7 @@ export type GameTeamMemberUncheckedCreateWithoutPlayerInput = {
   mercCampCaptures?: number
   watchTowerCaptures?: number
   regenGlobes?: number
+  draftOrder?: number | null
   talents?: Prisma.GameTeamMemberTalentUncheckedCreateNestedManyWithoutGameTeamMemberInput
 }
 
@@ -962,6 +992,7 @@ export type GameTeamMemberScalarWhereInput = {
   mercCampCaptures?: Prisma.IntFilter<"GameTeamMember"> | number
   watchTowerCaptures?: Prisma.IntFilter<"GameTeamMember"> | number
   regenGlobes?: Prisma.IntFilter<"GameTeamMember"> | number
+  draftOrder?: Prisma.IntNullableFilter<"GameTeamMember"> | number | null
 }
 
 export type GameTeamMemberCreateWithoutGameTeamInput = {
@@ -982,6 +1013,7 @@ export type GameTeamMemberCreateWithoutGameTeamInput = {
   mercCampCaptures?: number
   watchTowerCaptures?: number
   regenGlobes?: number
+  draftOrder?: number | null
   player: Prisma.PlayerCreateNestedOneWithoutGameTeamMembersInput
   talents?: Prisma.GameTeamMemberTalentCreateNestedManyWithoutGameTeamMemberInput
 }
@@ -1005,6 +1037,7 @@ export type GameTeamMemberUncheckedCreateWithoutGameTeamInput = {
   mercCampCaptures?: number
   watchTowerCaptures?: number
   regenGlobes?: number
+  draftOrder?: number | null
   talents?: Prisma.GameTeamMemberTalentUncheckedCreateNestedManyWithoutGameTeamMemberInput
 }
 
@@ -1052,6 +1085,7 @@ export type GameTeamMemberCreateWithoutTalentsInput = {
   mercCampCaptures?: number
   watchTowerCaptures?: number
   regenGlobes?: number
+  draftOrder?: number | null
   gameTeam: Prisma.GameTeamCreateNestedOneWithoutMembersInput
   player: Prisma.PlayerCreateNestedOneWithoutGameTeamMembersInput
 }
@@ -1076,6 +1110,7 @@ export type GameTeamMemberUncheckedCreateWithoutTalentsInput = {
   mercCampCaptures?: number
   watchTowerCaptures?: number
   regenGlobes?: number
+  draftOrder?: number | null
 }
 
 export type GameTeamMemberCreateOrConnectWithoutTalentsInput = {
@@ -1112,6 +1147,7 @@ export type GameTeamMemberUpdateWithoutTalentsInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   gameTeam?: Prisma.GameTeamUpdateOneRequiredWithoutMembersNestedInput
   player?: Prisma.PlayerUpdateOneRequiredWithoutGameTeamMembersNestedInput
 }
@@ -1136,6 +1172,7 @@ export type GameTeamMemberUncheckedUpdateWithoutTalentsInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type GameTeamMemberCreateManyPlayerInput = {
@@ -1157,6 +1194,7 @@ export type GameTeamMemberCreateManyPlayerInput = {
   mercCampCaptures?: number
   watchTowerCaptures?: number
   regenGlobes?: number
+  draftOrder?: number | null
 }
 
 export type GameTeamMemberUpdateWithoutPlayerInput = {
@@ -1177,6 +1215,7 @@ export type GameTeamMemberUpdateWithoutPlayerInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   gameTeam?: Prisma.GameTeamUpdateOneRequiredWithoutMembersNestedInput
   talents?: Prisma.GameTeamMemberTalentUpdateManyWithoutGameTeamMemberNestedInput
 }
@@ -1200,6 +1239,7 @@ export type GameTeamMemberUncheckedUpdateWithoutPlayerInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   talents?: Prisma.GameTeamMemberTalentUncheckedUpdateManyWithoutGameTeamMemberNestedInput
 }
 
@@ -1222,6 +1262,7 @@ export type GameTeamMemberUncheckedUpdateManyWithoutPlayerInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type GameTeamMemberCreateManyGameTeamInput = {
@@ -1243,6 +1284,7 @@ export type GameTeamMemberCreateManyGameTeamInput = {
   mercCampCaptures?: number
   watchTowerCaptures?: number
   regenGlobes?: number
+  draftOrder?: number | null
 }
 
 export type GameTeamMemberUpdateWithoutGameTeamInput = {
@@ -1263,6 +1305,7 @@ export type GameTeamMemberUpdateWithoutGameTeamInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   player?: Prisma.PlayerUpdateOneRequiredWithoutGameTeamMembersNestedInput
   talents?: Prisma.GameTeamMemberTalentUpdateManyWithoutGameTeamMemberNestedInput
 }
@@ -1286,6 +1329,7 @@ export type GameTeamMemberUncheckedUpdateWithoutGameTeamInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   talents?: Prisma.GameTeamMemberTalentUncheckedUpdateManyWithoutGameTeamMemberNestedInput
 }
 
@@ -1308,6 +1352,7 @@ export type GameTeamMemberUncheckedUpdateManyWithoutGameTeamInput = {
   mercCampCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   watchTowerCaptures?: Prisma.IntFieldUpdateOperationsInput | number
   regenGlobes?: Prisma.IntFieldUpdateOperationsInput | number
+  draftOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 
@@ -1361,6 +1406,7 @@ export type GameTeamMemberSelect<ExtArgs extends runtime.Types.Extensions.Intern
   mercCampCaptures?: boolean
   watchTowerCaptures?: boolean
   regenGlobes?: boolean
+  draftOrder?: boolean
   gameTeam?: boolean | Prisma.GameTeamDefaultArgs<ExtArgs>
   player?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
   talents?: boolean | Prisma.GameTeamMember$talentsArgs<ExtArgs>
@@ -1387,6 +1433,7 @@ export type GameTeamMemberSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   mercCampCaptures?: boolean
   watchTowerCaptures?: boolean
   regenGlobes?: boolean
+  draftOrder?: boolean
   gameTeam?: boolean | Prisma.GameTeamDefaultArgs<ExtArgs>
   player?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gameTeamMember"]>
@@ -1411,6 +1458,7 @@ export type GameTeamMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   mercCampCaptures?: boolean
   watchTowerCaptures?: boolean
   regenGlobes?: boolean
+  draftOrder?: boolean
   gameTeam?: boolean | Prisma.GameTeamDefaultArgs<ExtArgs>
   player?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gameTeamMember"]>
@@ -1435,9 +1483,10 @@ export type GameTeamMemberSelectScalar = {
   mercCampCaptures?: boolean
   watchTowerCaptures?: boolean
   regenGlobes?: boolean
+  draftOrder?: boolean
 }
 
-export type GameTeamMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gameTeamId" | "playerId" | "hero" | "position" | "kills" | "deaths" | "takedowns" | "heroDamage" | "siegeDamage" | "damageTaken" | "healingDone" | "experienceContribution" | "timeSpentDead" | "timeCCdEnemyHeroes" | "dpm" | "mercCampCaptures" | "watchTowerCaptures" | "regenGlobes", ExtArgs["result"]["gameTeamMember"]>
+export type GameTeamMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gameTeamId" | "playerId" | "hero" | "position" | "kills" | "deaths" | "takedowns" | "heroDamage" | "siegeDamage" | "damageTaken" | "healingDone" | "experienceContribution" | "timeSpentDead" | "timeCCdEnemyHeroes" | "dpm" | "mercCampCaptures" | "watchTowerCaptures" | "regenGlobes" | "draftOrder", ExtArgs["result"]["gameTeamMember"]>
 export type GameTeamMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   gameTeam?: boolean | Prisma.GameTeamDefaultArgs<ExtArgs>
   player?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
@@ -1480,6 +1529,7 @@ export type $GameTeamMemberPayload<ExtArgs extends runtime.Types.Extensions.Inte
     mercCampCaptures: number
     watchTowerCaptures: number
     regenGlobes: number
+    draftOrder: number | null
   }, ExtArgs["result"]["gameTeamMember"]>
   composites: {}
 }
@@ -1925,6 +1975,7 @@ export interface GameTeamMemberFieldRefs {
   readonly mercCampCaptures: Prisma.FieldRef<"GameTeamMember", 'Int'>
   readonly watchTowerCaptures: Prisma.FieldRef<"GameTeamMember", 'Int'>
   readonly regenGlobes: Prisma.FieldRef<"GameTeamMember", 'Int'>
+  readonly draftOrder: Prisma.FieldRef<"GameTeamMember", 'Int'>
 }
     
 

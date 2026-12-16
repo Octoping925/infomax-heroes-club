@@ -1679,7 +1679,8 @@ export const GameTeamBanScalarFieldEnum = {
   id: 'id',
   gameTeamId: 'gameTeamId',
   hero: 'hero',
-  banOrder: 'banOrder'
+  banOrder: 'banOrder',
+  draftOrder: 'draftOrder'
 } as const
 
 export type GameTeamBanScalarFieldEnum = (typeof GameTeamBanScalarFieldEnum)[keyof typeof GameTeamBanScalarFieldEnum]
@@ -1704,7 +1705,8 @@ export const GameTeamMemberScalarFieldEnum = {
   dpm: 'dpm',
   mercCampCaptures: 'mercCampCaptures',
   watchTowerCaptures: 'watchTowerCaptures',
-  regenGlobes: 'regenGlobes'
+  regenGlobes: 'regenGlobes',
+  draftOrder: 'draftOrder'
 } as const
 
 export type GameTeamMemberScalarFieldEnum = (typeof GameTeamMemberScalarFieldEnum)[keyof typeof GameTeamMemberScalarFieldEnum]
