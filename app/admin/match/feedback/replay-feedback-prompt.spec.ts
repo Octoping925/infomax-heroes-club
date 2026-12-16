@@ -66,8 +66,12 @@ describe("buildReplayFeedbackPrompt", () => {
     expect(moonLine).not.toContain("첸");
   });
 
-  it("전적이 없는 선수는 기록 없음", () => {
-    expect(prompt).toContain("- 이철수 (민행팀): 기록 없음");
+  it("전적 조회에 실패한 선수는 기록 없음과 구분해 조회 실패로 쓴다", () => {
+    expect(prompt).toContain("- 이철수 (민행팀): 전적 조회 실패");
+  });
+
+  it("이전 판이 없는 선수는 기록 없음", () => {
+    expect(buildReplayFeedbackPrompt(match, game, { ...records, Bar: [] })).toContain("- 이철수 (민행팀): 기록 없음");
   });
 
   it("밴픽 작성 방향에 저격밴 구분을 요청한다", () => {

@@ -59,7 +59,7 @@ function namingRules(match: MatchHistoryItem): string {
 - 선수는 "실명 (영웅)"으로 쓰고, 게임 닉네임은 쓰지 마.`;
 }
 
-/** playerId → 그 내전 이전의 영웅별 전적. 조회 실패한 선수는 키가 없다. */
+/** playerId → 그 내전 이전의 영웅별 전적. 조회 실패한 선수는 키가 없다("전적 조회 실패"로 표기). */
 export type PlayerHeroRecords = Readonly<Record<string, ReadonlyArray<HeroWinRateResponse>>>;
 
 const TOP_HERO_COUNT = 10;
@@ -79,7 +79,10 @@ function heroRecordSection(match: MatchHistoryItem, records: PlayerHeroRecords):
     .flatMap((team) =>
       team.members.map((member) => {
         const label = `- ${member.name} (${teamNameFor(match, team.teamNumber)}):`;
-        const stats = (records[member.id] ?? [])
+        if (!(member.id in records)) {
+          return `${label} 전적 조회 실패`;
+        }
+        const stats = records[member.id]
           .filter((s) => s.totalGames > 0)
           .toSorted((a, b) => b.totalGames - a.totalGames);
         if (stats.length === 0) {
