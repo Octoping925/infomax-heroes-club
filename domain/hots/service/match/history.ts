@@ -74,6 +74,7 @@ export async function getMatchHistory(
                 select: {
                   banOrder: true,
                   hero: true,
+                  draftOrder: true,
                 },
               },
               members: {
@@ -94,6 +95,7 @@ export async function getMatchHistory(
                   mercCampCaptures: true,
                   watchTowerCaptures: true,
                   playerId: true,
+                  draftOrder: true,
                 },
               },
             },
@@ -184,6 +186,7 @@ export async function getMatchHistory(
           bans: team.bans.map((ban) => ({
             banOrder: ban.banOrder,
             hero: ban.hero,
+            draftOrder: ban.draftOrder,
           })),
           members: team.members.map((member) => {
             const ranked = rankedMap.get(member.id);
@@ -196,6 +199,7 @@ export async function getMatchHistory(
               talents: resolveTalentPicks(member.hero, talentMap.get(member.id) ?? []),
               rank: ranked?.rank ?? 0,
               rankScore: ranked?.totalScore ?? 0,
+              draftOrder: member.draftOrder,
             };
           }),
         })),

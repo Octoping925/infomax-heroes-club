@@ -33,11 +33,14 @@ export type MatchHistoryGameTeamMember = {
   watchTowerCaptures: number;
   rank: number;
   rankScore: number;
+  /** 양 팀 밴픽 전체 진행 순서. 리플레이에 기록이 없으면 null */
+  draftOrder: number | null;
 };
 
 export type MatchHistoryGameTeamBan = {
   readonly banOrder: number;
   readonly hero: Hero;
+  readonly draftOrder: number | null;
 };
 
 export type MatchHistoryGameTeam = {
