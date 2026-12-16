@@ -192,6 +192,7 @@ function normalizePlayer(player: Record<string, unknown>): ReplayImportPlayer {
     mercCampCaptures: readStat(stats, "MercCampCaptures"),
     watchTowerCaptures: readStat(stats, "WatchTowerCaptures"),
     regenGlobes: readStat(stats, "RegenGlobes"),
+    ...draftOrderField(player.draftOrder),
   };
 }
 
@@ -209,18 +210,21 @@ function normalizeTeam(
     }
     return player;
   });
-  const bans = Array.isArray(rawBans)
-    ? rawBans.map((entry) => {
-        const ban = readObject(entry, "ban");
-        return HERO_CATALOG[readBannedHero(ban.hero)].nameKo;
-      })
-    : [];
+  const rawBanEntries = Array.isArray(rawBans) ? rawBans.map((entry) => readObject(entry, "ban")) : [];
+  const bans = rawBanEntries.map((ban) => HERO_CATALOG[readBannedHero(ban.hero)].nameKo);
+  const banDraftOrders = rawBanEntries.flatMap((ban) => draftOrderField(ban.draftOrder).draftOrder ?? []);
   return {
     win,
     level: toNonNegativeInt(readNumber(team.level ?? 0)),
     players: teamPlayers,
     bans,
+    ...(bans.length > 0 && banDraftOrders.length === bans.length ? { banDraftOrders } : {}),
   };
+}
+
+// draft 토큰 직렬화(canonicalJson)가 undefined 값을 거부하므로 값이 없으면 키 자체를 뺀다.
+function draftOrderField(value: unknown): { draftOrder?: number } {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? { draftOrder: value } : {};
 }
 
 function readTwoTeams(value: unknown): [Record<string, unknown>, Record<string, unknown>] {

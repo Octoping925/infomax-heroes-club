@@ -124,6 +124,7 @@ function toPersistTeam(
     sourceTeamNumber: teamNumber,
     teamLevel: team.teamLevel,
     bans: [...team.bans],
+    banDraftOrders: team.banDraftOrders,
     players: team.players.map(
       ({ nickname, ...stats }): PersistPlayer => ({
         playerId: playerIdByNickname.get(nickname)!,
@@ -284,6 +285,7 @@ function normalizeTeam(rawTeam: RawTeam, label: string): NormalizedTeam {
     teamLevel: toNonNegativeInt(rawTeam.level ?? 0),
     players,
     bans,
+    banDraftOrders: rawTeam.banDraftOrders,
   };
 }
 
@@ -314,6 +316,7 @@ function normalizePlayer(rawPlayer: RawPlayerStat, teamLabel: string): Normalize
     mercCampCaptures: toNonNegativeInt(rawPlayer.mercCampCaptures ?? 0),
     watchTowerCaptures: toNonNegativeInt(rawPlayer.watchTowerCaptures ?? 0),
     regenGlobes: toNonNegativeInt(rawPlayer.regenGlobes ?? 0),
+    draftOrder: rawPlayer.draftOrder,
   };
 }
 

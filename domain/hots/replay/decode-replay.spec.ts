@@ -30,9 +30,60 @@ describe("decodeReplayRuntime", () => {
       talents: ["AbathurPressurizedGlands"],
     });
   });
+
+  it("assigns the overall ban/pick order from tracker events, counting skipped bans", () => {
+    // 2026-04-22 블랙하트 항만 리플레이의 실제 밴픽 진행을 옮겨 왔다. 슬롯 5는 비어 있다.
+    const ban = (team: 1 | 2, hero: string) => ({ _eventid: 13, _gameloop: 0, m_hero: hero, m_controllingTeam: team });
+    const pick = (slot: number) => ({ _eventid: 14, _gameloop: 0, m_hero: "Abathur", m_controllingPlayer: slot });
+    const result = normalizeDecodedReplay(
+      decodeReplayRuntime(
+        createRuntime({
+          banAttributes: { 4023: "Garr", 4025: "Sylv", 4043: "DECK", 4028: "VALE", 4030: "Barb", 4045: "" },
+          draftEvents: [
+            ban(2, "Valeera"),
+            ban(1, "Garrosh"),
+            ban(2, "Barbarian"),
+            ban(1, "Sylvanas"),
+            pick(6),
+            pick(1),
+            pick(7),
+            pick(4),
+            pick(10),
+            ban(1, "Deckard"),
+            ban(2, "NONE"),
+            pick(0),
+            pick(2),
+            pick(8),
+            pick(9),
+            pick(3),
+          ],
+        }),
+      ),
+    );
+
+    expect(result.game.team1.banDraftOrders).toEqual([2, 4, 10]);
+    expect(result.game.team2.banDraftOrders).toEqual([1, 3]);
+    const pickOrder = (team: typeof result.game.team1) => team.players.map((player) => player.draftOrder);
+    expect(pickOrder(result.game.team1)).toEqual([12, 6, 13, 16, 8]);
+    expect(pickOrder(result.game.team2)).toEqual([5, 7, 14, 15, 9]);
+  });
+
+  it("omits draft order keys when the replay has no draft events", () => {
+    // draft 토큰 직렬화는 undefined 값을 거부하므로 키가 아예 없어야 한다.
+    const result = normalizeDecodedReplay(decodeReplayRuntime(createRuntime({ banAttributes: { 4023: "Garr" } })));
+
+    expect(result.game.team1.bans).toEqual(["가로쉬"]);
+    expect("banDraftOrders" in result.game.team1).toBe(false);
+    expect(result.game.team1.players.some((player) => "draftOrder" in player)).toBe(false);
+  });
 });
 
-function createRuntime(): ParsedReplayRuntime {
+function createRuntime(
+  options: {
+    readonly banAttributes?: Readonly<Record<number, string>>;
+    readonly draftEvents?: ReadonlyArray<Record<string, unknown>>;
+  } = {},
+): ParsedReplayRuntime {
   const handles = Array.from({ length: 10 }, (_, index) => `3-Hero-1-${index + 1}`);
   const playerInitEvents = handles.map((handle, index) => ({
     _eventid: 10,
@@ -75,6 +126,7 @@ function createRuntime(): ParsedReplayRuntime {
         m_name: `player${index + 1}`,
         m_hero: "아바투르",
         m_teamId: index < 5 ? 0 : 1,
+        m_workingSetSlotId: index < 5 ? index : index + 1,
         m_toon: {
           m_region: 3,
           m_programId: "Hero",
@@ -83,8 +135,15 @@ function createRuntime(): ParsedReplayRuntime {
         },
       })),
     }),
-    decodeAttributesEvents: () => ({ scopes: { 16: {} } }),
+    decodeAttributesEvents: () => ({
+      scopes: {
+        16: Object.fromEntries(
+          Object.entries(options.banAttributes ?? {}).map(([id, value]) => [id, [{ attrid: Number(id), value }]]),
+        ),
+      },
+    }),
     decodeTrackerEvents: () => [
+      ...(options.draftEvents ?? []),
       ...playerInitEvents,
       { _eventid: 10, m_eventName: "GatesOpen", _gameloop: 610 },
       {

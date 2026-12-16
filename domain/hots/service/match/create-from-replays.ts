@@ -309,6 +309,7 @@ function toPersistTeam(game: NormalizedGame, teamNumber: 1 | 2, sourceTeamNumber
     sourceTeamNumber,
     teamLevel: team.teamLevel,
     bans: [...team.bans],
+    banDraftOrders: team.banDraftOrders,
     players: team.players.map(({ nickname, ...stats }): PersistPlayer => ({ playerId: nickname, ...stats })),
   };
 }

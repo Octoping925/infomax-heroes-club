@@ -9,6 +9,8 @@ const TRACKER_STAT_EVENT_ID = 10;
 const TRACKER_SCORE_EVENT_ID = 11;
 const TRACKER_UNIT_BORN_EVENT_ID = 1;
 const TRACKER_UNIT_DIED_EVENT_ID = 2;
+const TRACKER_HERO_BANNED_EVENT_ID = 13;
+const TRACKER_HERO_PICKED_EVENT_ID = 14;
 const WINDOWS_EPOCH_OFFSET_MS = 11_644_473_600_000;
 const GAME_LOOPS_PER_SECOND = 16;
 const CORE_UNIT_TYPES = new Set(["KingsCore", "VanndarStormpike", "DrekThar"]);
@@ -25,7 +27,10 @@ type MutablePlayer = {
   gameStats: Record<string, number>;
   talents: Record<string, string>;
   win: boolean | null;
+  draftOrder?: number;
 };
+
+type DecodedBan = { hero: string; draftOrder?: number };
 
 export function parseAndNormalizeReplay(
   source: Buffer,
@@ -55,6 +60,7 @@ export function decodeReplayRuntime(runtime: ParsedReplayRuntime): unknown {
   const attributes = readObject(runtime.decodeAttributesEvents());
   const playerList = readArray(details.m_playerList);
   const players: Record<string, MutablePlayer> = {};
+  const playerIdBySlot = new Map<number, string>();
   const teams: Record<0 | 1, { ids: string[]; level: number }> = {
     0: { ids: [], level: 0 },
     1: { ids: [], level: 0 },
@@ -73,14 +79,22 @@ export function decodeReplayRuntime(runtime: ParsedReplayRuntime): unknown {
       win: null,
     };
     teams[team].ids.push(id);
+    if (typeof player.m_workingSetSlotId === "number") {
+      playerIdBySlot.set(player.m_workingSetSlotId, id);
+    }
   }
 
   const trackerPlayerIds = new Map<number, string>();
   const coreUnitTags = new Set<string>();
   let gatesOpenLoop = 0;
   let finalGameLoop = readNonNegativeNumber(runtime.header.m_elapsedGameLoops);
+  const draftEvents: Record<string, unknown>[] = [];
   for (const rawEvent of trackerEvents) {
     const event = readObject(rawEvent);
+    if (event._eventid === TRACKER_HERO_BANNED_EVENT_ID || event._eventid === TRACKER_HERO_PICKED_EVENT_ID) {
+      draftEvents.push(event);
+      continue;
+    }
     const eventName = readOptionalString(event.m_eventName);
     if (
       event._eventid === TRACKER_UNIT_BORN_EVENT_ID &&
@@ -135,6 +149,8 @@ export function decodeReplayRuntime(runtime: ParsedReplayRuntime): unknown {
       .map((player) => player.team),
   );
   const winner = winningTeams.size === 1 ? Array.from(winningTeams)[0] : null;
+  const bans = readBans(attributes);
+  applyDraftOrder(draftEvents, bans, playerIdBySlot, players);
 
   return {
     status: 1,
@@ -146,7 +162,7 @@ export function decodeReplayRuntime(runtime: ParsedReplayRuntime): unknown {
       map: readString(details.m_title),
       winner,
       teams,
-      bans: readBans(attributes),
+      bans,
     },
     players,
   };
@@ -206,8 +222,44 @@ function applyTalentEvent(
   }
 }
 
-function readBans(attributes: Record<string, unknown>): Record<0 | 1, Array<{ hero: string }>> {
-  const result: Record<0 | 1, Array<{ hero: string }>> = { 0: [], 1: [] };
+/**
+ * 밴픽 이벤트는 진행 순서대로 기록되고 _gameloop는 전부 0이라 배열 순서가 곧 순번이다.
+ * 스킵한 밴(NONE)도 순번 하나를 차지하므로 저장된 순번에는 빈칸이 생길 수 있다.
+ * 밴은 attributes에서 읽은 팀별 목록과 팀 안 순서로 짝짓고, 개수가 어긋나면 그 팀은 순번을 붙이지 않는다.
+ */
+function applyDraftOrder(
+  events: ReadonlyArray<Record<string, unknown>>,
+  bans: Record<0 | 1, DecodedBan[]>,
+  playerIdBySlot: ReadonlyMap<number, string>,
+  players: Record<string, MutablePlayer>,
+): void {
+  const banOrders: Record<0 | 1, number[]> = { 0: [], 1: [] };
+  events.forEach((event, index) => {
+    const draftOrder = index + 1;
+    if (event._eventid === TRACKER_HERO_PICKED_EVENT_ID) {
+      const playerId =
+        typeof event.m_controllingPlayer === "number" ? playerIdBySlot.get(event.m_controllingPlayer) : undefined;
+      if (playerId) {
+        players[playerId].draftOrder = draftOrder;
+      }
+      return;
+    }
+    const team = event.m_controllingTeam === 1 ? 0 : event.m_controllingTeam === 2 ? 1 : null;
+    if (team !== null && readOptionalString(event.m_hero) !== "NONE") {
+      banOrders[team].push(draftOrder);
+    }
+  });
+  for (const team of [0, 1] as const) {
+    if (banOrders[team].length === bans[team].length) {
+      bans[team].forEach((ban, index) => {
+        ban.draftOrder = banOrders[team][index];
+      });
+    }
+  }
+}
+
+function readBans(attributes: Record<string, unknown>): Record<0 | 1, DecodedBan[]> {
+  const result: Record<0 | 1, DecodedBan[]> = { 0: [], 1: [] };
   const scopes = readObject(attributes.scopes ?? {});
   const draft = readObject(scopes["16"] ?? {});
   for (const [attributeId, rawEntries] of Object.entries(draft)) {
