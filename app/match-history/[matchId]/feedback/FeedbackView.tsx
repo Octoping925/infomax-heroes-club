@@ -13,6 +13,7 @@ import { Ban } from "../../components/Ban";
 import { GameCard } from "../../components/GameCard";
 import { formatGameLength, WINNER_BORDER_TOP } from "../../components/MatchCard";
 import { useMatchResult } from "../../hooks/useMatchResult";
+import { buildDraftPhases, type DraftPhase, type DraftStep } from "./draft-timeline";
 
 interface FeedbackViewProps {
   readonly match: MatchHistoryItem;
@@ -34,6 +35,7 @@ export function FeedbackView({ match, feedback }: FeedbackViewProps) {
   const hasAny = feedback.summary !== null || Object.keys(feedback.games).length > 0;
   const selectedGame = match.games.find((game) => game.id === selectedTab);
   const gameFeedback = selectedGame ? feedback.games[selectedGame.id] : undefined;
+  const draftPhases = selectedGame ? buildDraftPhases(selectedGame.teams) : null;
   const teamNames: Record<number, string> = { 1: team1Name, 2: team2Name };
 
   return (
@@ -147,14 +149,22 @@ export function FeedbackView({ match, feedback }: FeedbackViewProps) {
                   </details>
                 </Panel>
               ) : (
-                // 넓은 화면에선 조합을 왼쪽에 고정해 두고 오른쪽에서 밴픽 피드백을 읽는다.
-                <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
-                  <div className="space-y-3 lg:sticky lg:top-4 lg:self-start">
-                    {selectedGame.teams
-                      .toSorted((a, b) => a.teamNumber - b.teamNumber)
-                      .map((team) => (
-                        <DraftTeam key={team.id} team={team} name={teamNames[team.teamNumber] ?? `${team.teamNumber}팀`} />
-                      ))}
+                // 넓은 화면에선 밴픽 진행을 왼쪽에 고정해 두고 오른쪽에서 밴픽 피드백을 읽는다.
+                <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+                  <div className="space-y-3 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto scrollbar-hide">
+                    {draftPhases ? (
+                      <DraftTimeline phases={draftPhases} teams={selectedGame.teams} teamNames={teamNames} />
+                    ) : (
+                      selectedGame.teams
+                        .toSorted((a, b) => a.teamNumber - b.teamNumber)
+                        .map((team) => (
+                          <DraftTeam
+                            key={team.id}
+                            team={team}
+                            name={teamNames[team.teamNumber] ?? `${team.teamNumber}팀`}
+                          />
+                        ))
+                    )}
                   </div>
                   <Panel>
                     {gameFeedback?.draftFeedback ? (
@@ -203,6 +213,119 @@ function DraftTeam({ team, name }: { readonly team: MatchHistoryGame["teams"][nu
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+const DRAFT_PICK_STYLE: Record<number, string> = {
+  1: "border-cyan-400/30 bg-cyan-400/10",
+  2: "border-fuchsia-400/30 bg-fuchsia-400/10",
+};
+// 1팀은 왼쪽, 2팀은 오른쪽. 가운데 열에 진행 순번을 둔다.
+const DRAFT_ROW = "grid grid-cols-[minmax(0,1fr)_1.75rem_minmax(0,1fr)] items-center gap-x-1.5";
+
+/** 양 팀 밴픽을 진행 순서대로 좌우에 나눠 보여주는 타임라인. */
+function DraftTimeline({
+  phases,
+  teams,
+  teamNames,
+}: {
+  readonly phases: ReadonlyArray<DraftPhase>;
+  readonly teams: ReadonlyArray<MatchHistoryGame["teams"][number]>;
+  readonly teamNames: Readonly<Record<number, string>>;
+}) {
+  const teamHeader = (teamNumber: 1 | 2) => {
+    const team = teams.find((candidate) => candidate.teamNumber === teamNumber);
+    return (
+      <div className={`min-w-0 ${teamNumber === 1 ? "text-right" : ""}`}>
+        <span className={`block truncate text-base font-black ${DRAFT_TEAM_STYLE[teamNumber]}`}>
+          {teamNames[teamNumber] ?? `${teamNumber}팀`}
+        </span>
+        {team && <span className="text-sm text-gray-400">{RESULT_LABEL[team.result] ?? team.result}</span>}
+      </div>
+    );
+  };
+
+  return (
+    <div className="rounded-xl border border-white/10 bg-white/3 px-3 py-3">
+      <div className={`${DRAFT_ROW} mb-1`}>
+        {teamHeader(1)}
+        <span />
+        {teamHeader(2)}
+      </div>
+      {phases.map((phase) => (
+        <section key={phase.label} className="mt-3">
+          <h3 className="mb-1.5 flex items-center gap-2 text-xs font-bold text-gray-500">
+            <span className="h-px flex-1 bg-white/10" />
+            {phase.label}
+            <span className="h-px flex-1 bg-white/10" />
+          </h3>
+          <ol className="space-y-1">
+            {phase.steps.map((step) => (
+              <DraftRow key={step.order} step={step} />
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function DraftRow({ step }: { readonly step: DraftStep }) {
+  const order = <span className="text-center text-xs font-bold tabular-nums text-gray-500">{step.order}</span>;
+  if (step.kind === "skip") {
+    return (
+      <li className={`${DRAFT_ROW} text-xs text-gray-500`}>
+        <span className="border-t border-dashed border-white/15" />
+        {order}
+        <span className="flex items-center gap-2">
+          밴 건너뜀
+          <span className="flex-1 border-t border-dashed border-white/15" />
+        </span>
+      </li>
+    );
+  }
+  const cell = <DraftCell step={step} />;
+  return (
+    <li className={DRAFT_ROW}>
+      {step.teamNumber === 1 ? cell : <span />}
+      {order}
+      {step.teamNumber === 1 ? <span /> : cell}
+    </li>
+  );
+}
+
+/** 한 칸. 1팀은 영웅 아이콘이 가운데를 향하도록 좌우를 뒤집는다. */
+function DraftCell({ step }: { readonly step: Exclude<DraftStep, { kind: "skip" }> }) {
+  const hero = HERO_CATALOG[step.hero];
+  const isBan = step.kind === "ban";
+  return (
+    <div
+      className={`flex min-w-0 items-center gap-2 rounded-lg border px-2 py-0.5 ${
+        step.teamNumber === 1 ? "flex-row-reverse text-right" : ""
+      } ${isBan ? "border-red-400/25 bg-red-500/10" : (DRAFT_PICK_STYLE[step.teamNumber] ?? "border-white/10")}`}
+    >
+      {hero?.image && (
+        <Image
+          src={hero.image}
+          alt={hero.nameKo}
+          width={26}
+          height={26}
+          className={`shrink-0 rounded-md object-cover ${isBan ? "opacity-60 grayscale" : ""}`}
+        />
+      )}
+      <div className="min-w-0 leading-tight">
+        <span
+          className={`block truncate text-sm font-bold ${
+            isBan ? "text-gray-400 line-through decoration-red-400/70" : "text-gray-100"
+          }`}
+        >
+          {hero?.nameKo ?? step.hero}
+        </span>
+        <span className={`block truncate text-xs ${isBan ? "text-red-300/70" : "text-gray-400"}`}>
+          {isBan ? "밴" : step.playerName}
+        </span>
+      </div>
     </div>
   );
 }
