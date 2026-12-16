@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { MatchFeedback, MatchHighlightItem, MatchHistoryItem } from "@/domain/hots/types/match-contract";
+import type { MatchHighlightItem, MatchHistoryItem } from "@/domain/hots/types/match-contract";
 import { buildYoutubeEmbedUrl } from "@/domain/hots/utils/youtube";
 import dayjs from "dayjs";
 import "dayjs/locale/ko";
@@ -37,8 +37,6 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
   const [embedNonce, setEmbedNonce] = useState<number>(0);
   const [isHighlightFormOpen, setIsHighlightFormOpen] = useState<boolean>(false);
   const [selectedGameIndex, setSelectedGameIndex] = useState<number>(0);
-  // null = 아직 안 불러옴. 펼칠 때 한 번만 가져온다.
-  const [feedback, setFeedback] = useState<MatchFeedback | null>(null);
 
   const { team1, team2, team1Name, team2Name, team1Wins, team2Wins, isTeam1Winner, isTeam2Winner } =
     useMatchResult(match);
@@ -58,31 +56,8 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
     setEmbedStartSeconds(0);
     setEmbedNonce(0);
     setSelectedGameIndex(0);
-    setFeedback(null);
   }, [match.id]);
 
-  useEffect(() => {
-    if (!isExpanded || feedback !== null) {
-      return;
-    }
-
-    let cancelled = false;
-    fetch(`/api/matches/${match.id}/feedback`)
-      .then((response) => (response.ok ? response.json() : EMPTY_FEEDBACK))
-      .then((data: MatchFeedback) => {
-        if (!cancelled) setFeedback(data);
-      })
-      .catch(() => {
-        // 피드백 조회 실패는 전적 표시를 막지 않는다.
-        if (!cancelled) setFeedback(EMPTY_FEEDBACK);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isExpanded, feedback, match.id]);
-
-  const hasFeedback = feedback !== null && (feedback.summary !== null || Object.keys(feedback.games).length > 0);
 
   const embedUrl = match.youtubeUrl ? buildYoutubeEmbedUrl(match.youtubeUrl, embedStartSeconds) : null;
 
@@ -229,7 +204,7 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
                         </span>
                         <span className={`block text-base font-bold ${isSelected ? "text-white" : "text-gray-400"}`}>
                           {MAP_CATALOG[game.map].nameKo}
-                          {feedback?.games[game.id] && <span title="피드백 있음"> 📝</span>}
+                          {game.hasFeedback && <span title="피드백 있음"> 📝</span>}
                         </span>
                       </button>
                     );
@@ -237,7 +212,7 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {hasFeedback && (
+                    {match.hasFeedback && (
                       <Link
                         href={`/match-history/${match.id}/feedback`}
                         className="px-2.5 py-1 rounded-full text-base font-bold border bg-amber-500/15 text-amber-100 border-amber-400/30 hover:bg-amber-500/25 transition-all"
@@ -315,8 +290,6 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
     </div>
   );
 }
-
-const EMPTY_FEEDBACK: MatchFeedback = { summary: null, games: {} };
 
 // 키는 승리 팀 번호, 0은 무승부.
 const WINNER_BG: Record<number, string> = { 0: "bg-gray-600", 1: "bg-cyan-300", 2: "bg-fuchsia-300" };

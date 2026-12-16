@@ -103,6 +103,21 @@ export async function getMatchHistory(
     },
   });
 
+  // 본문(최대 5만 자)은 싣지 않고 유무만 싣는다. ISR 페이로드가 가볍고, 전적 카드가 추가 요청 없이 버튼을 띄운다.
+  const matchIds = matches.map((match) => match.id);
+  const [gamesWithFeedback, matchesWithSummary] = await Promise.all([
+    prisma.game.findMany({
+      where: { matchId: { in: matchIds }, OR: [{ feedback: { not: null } }, { draftFeedback: { not: null } }] },
+      select: { id: true, matchId: true },
+    }),
+    prisma.match.findMany({ where: { id: { in: matchIds }, summary: { not: null } }, select: { id: true } }),
+  ]);
+  const gameIdsWithFeedback = new Set(gamesWithFeedback.map((game) => game.id));
+  const matchIdsWithFeedback = new Set([
+    ...gamesWithFeedback.map((game) => game.matchId),
+    ...matchesWithSummary.map((match) => match.id),
+  ]);
+
   const memberIds = matches.flatMap((match) =>
     match.games.flatMap((game) => game.teams.flatMap((team) => team.members.map((member) => member.id))),
   );
@@ -142,6 +157,7 @@ export async function getMatchHistory(
       note: highlight.note,
       createdAt: highlight.createdAt.toISOString(),
     })),
+    hasFeedback: matchIdsWithFeedback.has(match.id),
     teams: match.teams.map((team) => ({
       id: team.id,
       teamNumber: team.teamNumber,
@@ -159,6 +175,7 @@ export async function getMatchHistory(
         gameLength: game.gameLength,
         map: game.map,
         winnerTeamNumber: game.winnerTeamNumber,
+        hasFeedback: gameIdsWithFeedback.has(game.id),
         teams: game.teams.map((team) => ({
           id: team.id,
           teamNumber: team.teamNumber,
