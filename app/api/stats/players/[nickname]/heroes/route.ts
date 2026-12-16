@@ -8,7 +8,7 @@ import {
   updateCountsByResult,
 } from "@/app/api/stats/utils/stats";
 import { GameMap, Hero, GameResult } from "@/domain/hots/models";
-import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
+import { buildPlayedAtFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 
 type RouteParams = {
   params: Promise<{ nickname: string }>;
@@ -16,7 +16,7 @@ type RouteParams = {
 
 /**
  * 특정 플레이어의 영웅별 승률 조회
- * GET /api/stats/players/[nickname]/heroes
+ * GET /api/stats/players/[nickname]/heroes?year=&before=<ISO>  (before: 그 시각 미만 경기만)
  */
 export async function GET(
   request: NextRequest,
@@ -24,7 +24,7 @@ export async function GET(
 ): Promise<NextResponse<PlayerHeroWinRateResponse | { error: string }>> {
   const { nickname } = await params;
   const year = parseYearParam(request.nextUrl.searchParams.get("year"));
-  const playedAt = buildPlayedAtYearFilter(year);
+  const playedAt = buildPlayedAtFilter(year, request.nextUrl.searchParams.get("before"));
 
   const player = await prisma.player.findUnique({
     where: { nickname: nickname },

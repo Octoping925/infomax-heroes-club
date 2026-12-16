@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildPlayedAtFilter,
   buildPlayedAtYearFilter,
   getKoreanYear,
   parseBoolean,
@@ -63,5 +64,32 @@ describe("stats query 유틸", () => {
   it("getKoreanYear는 UTC 경계에서도 KST 연도를 계산한다", () => {
     expect(getKoreanYear(new Date("2025-12-31T14:59:59.999Z"))).toBe(2025);
     expect(getKoreanYear(new Date("2025-12-31T15:00:00.000Z"))).toBe(2026);
+  });
+});
+
+describe("buildPlayedAtFilter", () => {
+  it("before만 있으면 lt만 건다", () => {
+    expect(buildPlayedAtFilter(undefined, "2026-12-16T00:00:00.000Z")).toEqual({
+      lt: new Date("2026-12-16T00:00:00.000Z"),
+    });
+  });
+
+  it("year와 before가 함께면 더 이른 lt를 쓴다", () => {
+    expect(buildPlayedAtFilter(2026, "2026-06-01T00:00:00.000Z")).toEqual({
+      gte: new Date("2025-12-31T15:00:00.000Z"),
+      lt: new Date("2026-06-01T00:00:00.000Z"),
+    });
+  });
+
+  it("before가 연도 끝보다 늦으면 연도 끝을 쓴다", () => {
+    expect(buildPlayedAtFilter(2025, "2026-06-01T00:00:00.000Z")).toEqual(buildPlayedAtYearFilter(2025));
+  });
+
+  it("잘못된 before는 무시한다", () => {
+    expect(buildPlayedAtFilter(undefined, "abc")).toBeUndefined();
+  });
+
+  it("둘 다 없으면 undefined", () => {
+    expect(buildPlayedAtFilter(undefined, null)).toBeUndefined();
   });
 });

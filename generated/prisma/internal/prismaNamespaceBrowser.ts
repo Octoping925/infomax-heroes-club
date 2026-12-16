@@ -124,6 +124,7 @@ export const MatchScalarFieldEnum = {
   winnerTeamNumber: 'winnerTeamNumber',
   replayImportFingerprint: 'replayImportFingerprint',
   youtubeUrl: 'youtubeUrl',
+  summary: 'summary',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -171,6 +172,7 @@ export const GameScalarFieldEnum = {
   map: 'map',
   winnerTeamNumber: 'winnerTeamNumber',
   feedback: 'feedback',
+  draftFeedback: 'draftFeedback',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

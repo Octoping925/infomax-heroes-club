@@ -4,7 +4,10 @@ import type { NextRequest } from "next/server";
 const { mockPrisma } = vi.hoisted(() => ({
   mockPrisma: {
     game: {
-      findMany: vi.fn(),
+      findUnique: vi.fn(),
+      update: vi.fn(),
+    },
+    match: {
       findUnique: vi.fn(),
       update: vi.fn(),
     },
@@ -29,28 +32,45 @@ function createJsonRequest(body: unknown): NextRequest {
 
 describe("/api/matches/[matchId]/feedback route", () => {
   beforeEach(() => {
-    mockPrisma.game.findMany.mockReset();
     mockPrisma.game.findUnique.mockReset();
     mockPrisma.game.update.mockReset();
     mockPrisma.game.update.mockResolvedValue({});
+    mockPrisma.match.findUnique.mockReset();
+    mockPrisma.match.update.mockReset();
+    mockPrisma.match.update.mockResolvedValue({});
   });
 
-  it("GET은 피드백 있는 판만 gameId→본문 맵으로 반환한다", async () => {
-    mockPrisma.game.findMany.mockResolvedValue([{ id: "g1", feedback: "# a" }]);
+  it("GET은 총평과 판별 피드백 묶음을 반환한다", async () => {
+    mockPrisma.match.findUnique.mockResolvedValue({
+      summary: "# 총평",
+      games: [{ id: "g1", feedback: "# a", draftFeedback: "밴픽" }],
+    });
 
     const response = await GET(createJsonRequest(null), createContext("m1"));
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body).toEqual({ feedbacks: { g1: "# a" } });
-    expect(mockPrisma.game.findMany).toHaveBeenCalledWith({
-      where: { matchId: "m1", feedback: { not: null } },
-      select: { id: true, feedback: true },
-    });
+    expect(body).toEqual({ summary: "# 총평", games: { g1: { feedback: "# a", draftFeedback: "밴픽" } } });
   });
 
-  it("PUT은 gameId가 없으면 400", async () => {
-    const response = await PUT(createJsonRequest({ feedback: "a" }), createContext("m1"));
+  it("GET은 내전이 없으면 404", async () => {
+    mockPrisma.match.findUnique.mockResolvedValue(null);
+
+    const response = await GET(createJsonRequest(null), createContext("m1"));
+
+    expect(response.status).toBe(404);
+  });
+
+  it("PUT은 target이 셋 중 하나가 아니면 400", async () => {
+    const response = await PUT(createJsonRequest({ target: "etc", gameId: "g1", text: "a" }), createContext("m1"));
+
+    expect(response.status).toBe(400);
+    expect(mockPrisma.game.update).not.toHaveBeenCalled();
+    expect(mockPrisma.match.update).not.toHaveBeenCalled();
+  });
+
+  it("PUT game은 gameId가 없으면 400", async () => {
+    const response = await PUT(createJsonRequest({ target: "game", text: "a" }), createContext("m1"));
 
     expect(response.status).toBe(400);
     expect(mockPrisma.game.update).not.toHaveBeenCalled();
@@ -58,7 +78,7 @@ describe("/api/matches/[matchId]/feedback route", () => {
 
   it("PUT은 50000자 초과 시 400", async () => {
     const response = await PUT(
-      createJsonRequest({ gameId: "g1", feedback: "a".repeat(50_001) }),
+      createJsonRequest({ target: "game", gameId: "g1", text: "a".repeat(50_001) }),
       createContext("m1"),
     );
 
@@ -66,30 +86,60 @@ describe("/api/matches/[matchId]/feedback route", () => {
     expect(mockPrisma.game.update).not.toHaveBeenCalled();
   });
 
-  it("PUT은 다른 내전의 판이면 404", async () => {
+  it("PUT draft는 다른 내전의 판이면 404", async () => {
     mockPrisma.game.findUnique.mockResolvedValue({ matchId: "other" });
 
-    const response = await PUT(createJsonRequest({ gameId: "g1", feedback: "a" }), createContext("m1"));
+    const response = await PUT(createJsonRequest({ target: "draft", gameId: "g1", text: "a" }), createContext("m1"));
 
     expect(response.status).toBe(404);
     expect(mockPrisma.game.update).not.toHaveBeenCalled();
   });
 
-  it("PUT은 공백뿐인 본문을 null로 저장한다", async () => {
+  it("PUT draft는 game.draftFeedback을 갱신한다", async () => {
     mockPrisma.game.findUnique.mockResolvedValue({ matchId: "m1" });
 
-    const response = await PUT(createJsonRequest({ gameId: "g1", feedback: "  \n " }), createContext("m1"));
+    const response = await PUT(createJsonRequest({ target: "draft", gameId: "g1", text: "밴픽" }), createContext("m1"));
+    const body = await response.json();
+
+    expect(body).toEqual({ success: true, target: "draft", gameId: "g1", text: "밴픽" });
+    expect(mockPrisma.game.update).toHaveBeenCalledWith({ where: { id: "g1" }, data: { draftFeedback: "밴픽" } });
+  });
+
+  it("PUT summary는 gameId 없이 match.summary를 갱신한다", async () => {
+    mockPrisma.match.findUnique.mockResolvedValue({ id: "m1" });
+
+    const response = await PUT(createJsonRequest({ target: "summary", text: "# 총평" }), createContext("m1"));
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body).toEqual({ success: true, gameId: "g1", feedback: null });
+    expect(body).toEqual({ success: true, target: "summary", gameId: null, text: "# 총평" });
+    expect(mockPrisma.match.update).toHaveBeenCalledWith({ where: { id: "m1" }, data: { summary: "# 총평" } });
+  });
+
+  it("PUT summary는 내전이 없으면 404", async () => {
+    mockPrisma.match.findUnique.mockResolvedValue(null);
+
+    const response = await PUT(createJsonRequest({ target: "summary", text: "a" }), createContext("m1"));
+
+    expect(response.status).toBe(404);
+    expect(mockPrisma.match.update).not.toHaveBeenCalled();
+  });
+
+  it("PUT은 공백뿐인 본문을 null로 저장한다", async () => {
+    mockPrisma.game.findUnique.mockResolvedValue({ matchId: "m1" });
+
+    const response = await PUT(createJsonRequest({ target: "game", gameId: "g1", text: "  \n " }), createContext("m1"));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual({ success: true, target: "game", gameId: "g1", text: null });
     expect(mockPrisma.game.update).toHaveBeenCalledWith({ where: { id: "g1" }, data: { feedback: null } });
   });
 
   it("PUT은 본문을 trim 없이 저장한다", async () => {
     mockPrisma.game.findUnique.mockResolvedValue({ matchId: "m1" });
 
-    await PUT(createJsonRequest({ gameId: "g1", feedback: "    code\n" }), createContext("m1"));
+    await PUT(createJsonRequest({ target: "game", gameId: "g1", text: "    code\n" }), createContext("m1"));
 
     expect(mockPrisma.game.update).toHaveBeenCalledWith({ where: { id: "g1" }, data: { feedback: "    code\n" } });
   });

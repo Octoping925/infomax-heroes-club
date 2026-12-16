@@ -76,3 +76,17 @@ export type MatchHistoryItem = {
   readonly games: MatchHistoryGame[];
 };
 
+
+/** 판별 피드백. 본문이 있는 칸만 들어간다. */
+export type GameFeedback = {
+  readonly feedback?: string;
+  readonly draftFeedback?: string;
+};
+
+/** 내전 하나의 피드백 묶음(총평 + 판별 경기·밴픽 피드백). */
+export type MatchFeedback = {
+  readonly summary: string | null;
+  readonly games: Readonly<Record<string, GameFeedback>>;
+};
+
+export type FeedbackTarget = "summary" | "game" | "draft";
