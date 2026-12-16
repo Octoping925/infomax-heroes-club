@@ -9,7 +9,13 @@ import type { PlayerHeroWinRateResponse } from "@/app/api/stats/types";
 import type { FeedbackTarget, MatchFeedback, MatchHistoryItem } from "@/domain/hots/types/match-contract";
 import { resolveDeepLinkedMatch } from "../deep-link";
 import { applySavedText, savedTextOf } from "./feedback-state";
-import { buildMatchFeedbackPrompt, buildReplayFeedbackPrompt, type PlayerHeroRecords } from "./replay-feedback-prompt";
+import {
+  buildDraftFeedbackPrompt,
+  buildMatchDraftFeedbackPrompt,
+  buildMatchFeedbackPrompt,
+  buildReplayFeedbackPrompt,
+  type PlayerHeroRecords,
+} from "./replay-feedback-prompt";
 
 type SaveResult =
   | { readonly status: "idle" }
@@ -95,10 +101,17 @@ export default function MatchFeedbackPage() {
   const [promptScope, setPromptScope] = useState<"game" | "match">("game");
   const aiPrompt = useMemo(() => {
     if (!selectedMatch) return "";
-    const records = heroRecords ?? {};
-    if (promptScope === "match") return buildMatchFeedbackPrompt(selectedMatch, records);
-    return selectedGame ? buildReplayFeedbackPrompt(selectedMatch, selectedGame, records) : "";
-  }, [promptScope, selectedMatch, selectedGame, heroRecords]);
+    if (target === "draft") {
+      const records = heroRecords ?? {};
+      if (promptScope === "match") return buildMatchDraftFeedbackPrompt(selectedMatch, records);
+      return selectedGame ? buildDraftFeedbackPrompt(selectedMatch, selectedGame, records) : "";
+    }
+    // 경기와 총평은 한 프롬프트다. 총평은 하루 전체 프롬프트에서만 나온다.
+    if (promptScope === "match" || target === "summary") return buildMatchFeedbackPrompt(selectedMatch);
+    return selectedGame ? buildReplayFeedbackPrompt(selectedMatch, selectedGame) : "";
+  }, [target, promptScope, selectedMatch, selectedGame, heroRecords]);
+  const effectiveScope = target === "summary" ? "match" : promptScope;
+  const isWaitingRecords = target === "draft" && heroRecords === null;
   const [isPromptCopied, setIsPromptCopied] = useState<boolean>(false);
 
   const handleCopyPrompt = async () => {
@@ -329,24 +342,33 @@ export default function MatchFeedbackPage() {
               {aiPrompt && (
                 <details className="rounded-xl border border-white/10 bg-black/20 px-4 py-3">
                   <summary className="cursor-pointer text-sm font-bold text-gray-300">
-                    🤖 AI 프롬프트 <span className="font-normal text-gray-500">— 팀장·실명 명단, 선수 영웅 전적 포함</span>
+                    🤖 AI 프롬프트{" "}
+                    <span className="font-normal text-gray-500">
+                      {target === "draft"
+                        ? "— 밴픽: 명단, 밴픽 순서 읽는 법, 앞 판 밴·픽 요약, 선수 영웅 전적"
+                        : "— 경기 + 총평: 팀장·실명 명단"}
+                    </span>
                   </summary>
                   <div className="mt-3 space-y-2">
                     <div role="radiogroup" aria-label="프롬프트 범위" className="flex gap-1.5">
                       {(
                         [
                           ["game", `이 판만 (G${selectedGame?.gameNumber ?? "?"})`],
-                          ["match", `하루 전체 (${selectedMatch.games.length}판, 판별 서브에이전트)`],
+                          [
+                            "match",
+                            `하루 전체 (${selectedMatch.games.length}판, 판별 서브에이전트${target === "draft" ? "" : " + 총평"})`,
+                          ],
                         ] as const
                       ).map(([scope, label]) => (
                         <button
                           type="button"
                           role="radio"
                           key={scope}
-                          aria-checked={promptScope === scope}
+                          aria-checked={effectiveScope === scope}
                           onClick={() => setPromptScope(scope)}
-                          className={`px-2.5 py-1 rounded-lg border text-xs ${
-                            promptScope === scope
+                          disabled={target === "summary" && scope === "game"}
+                          className={`px-2.5 py-1 rounded-lg border text-xs disabled:opacity-40 ${
+                            effectiveScope === scope
                               ? "border-cyan-400/50 bg-white/10 text-white"
                               : "border-white/10 text-gray-400 hover:bg-white/5"
                           }`}
@@ -356,7 +378,7 @@ export default function MatchFeedbackPage() {
                       ))}
                     </div>
                     <p className="text-xs text-gray-500">
-                      {promptScope === "game" ? (
+                      {effectiveScope === "game" ? (
                         <>
                           복사한 프롬프트 뒤에 <code>npm run dump:replay -- 리플레이.StormReplay</code>로 뽑은 JSON을 붙여
                           AI에 넘기세요.
@@ -378,10 +400,10 @@ export default function MatchFeedbackPage() {
                     <button
                       type="button"
                       onClick={() => void handleCopyPrompt()}
-                      disabled={heroRecords === null}
+                      disabled={isWaitingRecords}
                       className="px-3 py-1.5 rounded-lg border border-white/15 text-sm text-gray-300 hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {heroRecords === null ? "선수 전적 불러오는 중…" : isPromptCopied ? "✅ 복사됨" : "프롬프트 복사"}
+                      {isWaitingRecords ? "선수 전적 불러오는 중…" : isPromptCopied ? "✅ 복사됨" : "프롬프트 복사"}
                     </button>
                   </div>
                 </details>

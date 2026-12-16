@@ -4,8 +4,13 @@ import { getMatchFeedback } from "@/domain/hots/service/match/feedback";
 import { getMatchHistory } from "@/domain/hots/service/match-service";
 import { FeedbackView } from "./FeedbackView";
 
-// 피드백은 관리자가 수시로 고치므로 요청마다 렌더링한다.
-export const dynamic = "force-dynamic";
+// 처음 방문할 때 만들어 캐시한다(ISR). 정적 페이지라 전적의 링크가 미리 불러와 바로 열린다.
+// 피드백 저장(PUT)과 내전 데이터 변경(revalidateMatchPages) 때 즉시 무효화하고, 1시간마다 안전망으로 재생성한다.
+export const revalidate = 3600;
+
+export function generateStaticParams(): Array<{ matchId: string }> {
+  return [];
+}
 
 export default async function MatchFeedbackPage({ params }: { params: Promise<{ matchId: string }> }) {
   const { matchId } = await params;

@@ -23,17 +23,32 @@ const INTRO = `히어로즈 오브 스톰의 세계적인 코치가 사용하는
 - 특성과 궁극기의 한글 이름은 확실할 때만 써줘. 확실하지 않으면 영문 ID 대신 효과를 짧게 설명해줘.
 - 이동 경로나 스킬 사용 기록은 데이터에 없으니, 사망 위치와 시간으로 추론한 내용은 "(추정)"이라고 표시해줘.`;
 
-const DRAFT_GUIDE = `## 밴픽 피드백 (경기 피드백과 별도 파일)
-1. 밴 의도: 양 팀의 밴을 하나씩 짚고, 상대 선수의 주력 영웅을 노린 저격밴인지, 메타나 전장 때문인지 구분해줘. 저격밴 판단은 아래 "선수별 영웅 전적"을 근거로 써줘.
-2. 픽 조합과 상성: 양 팀 조합의 강점과 약점, 서로에 대한 상성
-3. 전장 궁합: 이 전장의 승리 조건에 맞는 조합이었는지
-4. 더 나은 대안: 밴이나 픽을 바꿨다면 어땠을지, 다음에 같은 상황이면 무엇을 고를지
-- 픽 순서는 데이터에 없으니 추정하지 마. 선수 전적은 밴과 픽의 근거로만 짧게 인용해줘.`;
+// 밴픽 프롬프트는 경기 프롬프트와 따로 쓴다. 밴픽 순서는 리플레이 tracker에 있다.
+const DRAFT_INTRO = `히어로즈 오브 스톰의 세계적인 코치의 시각으로, 이 경기의 밴픽(드래프트)만 집중해서 피드백해줘. 경기 운영 피드백은 따로 하니 여기서는 다루지 마. 결과는 markdown으로 출력해줘.
+
+## 작성 방향
+- 쉬운 한국어로 써줘. 영어 용어와 번역투 표현은 피하고, 게임 용어는 한국 히오스 유저들이 실제로 쓰는 말로 써줘.
+- 결과론으로만 평가하지 마. 밴픽 시점에 알 수 있었던 정보(앞 판 결과, 선수 전적, 이미 나온 밴과 픽)로 그 선택이 합리적이었는지 판단해줘.
+- 경기 내용은 조합이 실제로 의도대로 작동했는지 확인하는 근거로만 짧게 써줘.
+
+## 구성
+1. 밴픽 요약: 전장, 승패, 실제 밴픽 순서 (예: "1밴 민행팀 일리단 → 1밴 수관팀 정예 타우렌 족장 → … → 1픽 수관팀 타이커스(채수관) → …")
+2. 밴 의도: 밴마다 상대 선수의 주력 영웅을 노린 저격밴인지, 메타나 전장 때문인지 구분해줘. 저격밴 판단은 아래 "선수별 영웅 전적"을 근거로 써줘.
+3. 픽 흐름: 선픽의 의도, 상대 픽에 대한 대응 픽(카운터), 마지막 픽을 잘 썼는지
+4. 조합 평가: 양 팀 조합의 강점과 약점, 서로에 대한 상성, 이 전장의 승리 조건과의 궁합, 조합이 실제 경기에서 의도대로 작동했는지
+5. 앞 판에서의 적응: 앞 판 결과를 보고 바꾼 것과 안 바꾼 것 (첫 판이면 생략)
+6. 더 나은 대안: 밴이나 픽을 바꿨다면 어땠을지, 다음에 같은 상황이면 무엇을 고를지
+
+## 밴픽 순서 읽는 법
+- tracker의 \`NNet.Replay.Tracker.SHeroBannedEvent\`와 \`NNet.Replay.Tracker.SHeroPickedEvent\`가 실제 진행 순서대로 들어 있어. 두 이벤트를 배열에 나온 순서 그대로 이어 읽으면 밴픽 순서야. \`_gameloop\`로는 순서를 판단하지 마.
+- \`m_controllingPlayer\`는 \`details.m_playerList\`의 순번(0부터)이야. 그 선수의 \`m_name\`(게임 닉네임)으로 아래 명단의 실명과 맞춰줘.
+- \`m_controllingTeam\`은 \`m_teamId + 1\`이야. 그 팀 선수들의 닉네임으로 어느 팀(팀장 이름)인지 맞춰줘.
+- \`m_hero\`는 내부 ID라 영웅 이름과 다를 수 있어(예: \`Crusader\`=요한나, \`DemonHunter\`=발라, \`L90ETC\`=정예 타우렌 족장). 픽은 선수의 영웅으로, 밴은 아래 DB 밴 목록으로 맞춰줘.`;
 
 const SUMMARY_GUIDE = `## 총평 (\`총평.md\`)
 모든 판의 분석이 끝난 뒤, 판별 결과를 모아서 이 내전 하루 전체의 총평을 써줘.
 1. 오늘의 흐름: 판마다 한두 줄로 무슨 일이 있었고 스코어가 어떻게 흘러갔는지
-2. 팀별 공통 패턴: 여러 판에 걸쳐 반복된 강점과 약점 (밴픽 포함)
+2. 팀별 공통 패턴: 여러 판에 걸쳐 반복된 강점과 약점
 3. 오늘 눈에 띈 선수: 양 팀에서 활약이 좋았던 선수와 이유
 4. 다음 내전 과제: 팀별로 다음에 바로 고칠 것 2~3개`;
 
@@ -125,25 +140,92 @@ function rosterTables(match: MatchHistoryItem, game: MatchHistoryGame): string {
     .join("\n\n");
 }
 
-/** 선택한 판의 팀(팀장 이름)·선수(실명) 명단을 넣은 AI 피드백 프롬프트를 만든다. */
-export function buildReplayFeedbackPrompt(
-  match: MatchHistoryItem,
-  game: MatchHistoryGame,
-  records: PlayerHeroRecords,
-): string {
-  const base = gameFileBase(game);
+function heroNameOf(hero: string): string {
+  return HERO_CATALOG[hero as keyof typeof HERO_CATALOG]?.nameKo ?? hero;
+}
+
+/** 한 판의 팀별 밴·픽과 승패 (DB 기록). */
+function draftSummary(match: MatchHistoryItem, game: MatchHistoryGame): string {
+  const teams = game.teams.toSorted((a, b) => a.teamNumber - b.teamNumber);
+  const winner = teams.find((t) => t.result === "WIN");
+  const outcome = winner ? `${teamNameFor(match, winner.teamNumber)} 승` : "무승부";
+  const lines = teams.map((team) => {
+    const bans = team.bans.toSorted((a, b) => a.banOrder - b.banOrder).map((b) => heroNameOf(b.hero));
+    const picks = team.members.map((m) => `${heroNameOf(m.hero)}(${m.player.name})`);
+    return `- ${teamNameFor(match, team.teamNumber)} 밴: ${bans.join(", ") || "없음"} / 픽: ${picks.join(", ")}`;
+  });
+  return [`### ${gameLabel(game)} · ${outcome}`, ...lines].join("\n");
+}
+
+function previousDrafts(match: MatchHistoryItem, game: MatchHistoryGame): string {
+  const previous = match.games
+    .filter((g) => g.gameNumber < game.gameNumber)
+    .toSorted((a, b) => a.gameNumber - b.gameNumber);
+  return previous.length > 0 ? previous.map((g) => draftSummary(match, g)).join("\n\n") : "앞 판 없음 (이 판이 첫 판)";
+}
+
+/** 선택한 판의 경기 피드백 프롬프트. 팀(팀장 이름)·선수(실명) 명단을 넣는다. */
+export function buildReplayFeedbackPrompt(match: MatchHistoryItem, game: MatchHistoryGame): string {
   return `${INTRO}
 
-${DRAFT_GUIDE}
-
 ## 결과 파일
-- \`${base}.md\`: 위 구성(경기 요약~선수별 피드백)
-- \`${base}-밴픽.md\`: 위 밴픽 피드백 구성
+- \`${gameFileBase(game)}.md\`: 위 구성(경기 요약~선수별 피드백)
 
 ## 이 경기의 팀과 선수 (${gameLabel(game)})
 ${namingRules(match)}
 
 ${rosterTables(match, game)}
+
+아래는 .StormReplay를 디코딩한 raw JSON이야 ${RAW_JSON_NOTE}.
+`;
+}
+
+/** 하루 내전의 모든 판을 판별 서브에이전트로 나눠 경기 피드백을 쓰고, 끝으로 총평을 쓰게 하는 프롬프트. */
+export function buildMatchFeedbackPrompt(match: MatchHistoryItem): string {
+  const games = match.games.toSorted((a, b) => a.gameNumber - b.gameNumber);
+  const fileNames = games.map((g) => `\`${gameFileBase(g)}.md\``);
+  const sections = games.map((g) => `## ${gameLabel(g)}\n\n${rosterTables(match, g)}`);
+
+  return `${INTRO}
+
+${SUMMARY_GUIDE}
+
+## 진행 방식
+- 첨부한 raw JSON 파일 ${games.length}개는 이 내전의 ${games.map((g) => `G${g.gameNumber}`).join(", ")}이야. 파일 순서나 이름은 판 순서와 다를 수 있으니, 각 파일의 전장과 \`details.m_playerList\`의 닉네임·영웅으로 아래 판별 명단과 맞춰줘.
+- 판마다 서브에이전트를 하나씩 띄워 병렬로 분석해줘. 각 서브에이전트에는 위의 작성 방향·구성·데이터 해석 규칙, 아래 팀 규칙, 그 판의 명단과 그 판의 JSON 파일만 넘겨줘. 다른 판의 내용을 섞지 마.
+- 결과는 판마다 별도의 md 파일로 줘: ${fileNames.join(", ")}. 각 파일은 위 구성(경기 요약~선수별 피드백)을 그대로 따라줘.
+- 판별 분석이 모두 끝나면 결과를 모아서 \`총평.md\`를 써줘.
+
+## 팀 규칙
+${namingRules(match)}
+
+${sections.join("\n\n")}
+
+첨부한 파일은 .StormReplay를 디코딩한 raw JSON이야 ${RAW_JSON_NOTE}.
+`;
+}
+
+/** 선택한 판의 밴픽 피드백 프롬프트. 명단, 이 판과 앞 판들의 밴·픽, 선수별 영웅 전적을 넣는다. */
+export function buildDraftFeedbackPrompt(
+  match: MatchHistoryItem,
+  game: MatchHistoryGame,
+  records: PlayerHeroRecords,
+): string {
+  return `${DRAFT_INTRO}
+
+## 결과 파일
+- \`${gameFileBase(game)}-밴픽.md\`: 위 구성(밴픽 요약~더 나은 대안)
+
+## 이 경기의 팀과 선수 (${gameLabel(game)})
+${namingRules(match)}
+
+${rosterTables(match, game)}
+
+## 이 판의 밴·픽 (DB 기록)
+${draftSummary(match, game)}
+
+## 그날 앞 판들의 밴·픽·승패 (DB 기록)
+${previousDrafts(match, game)}
 
 ${heroRecordSection(match, records)}
 
@@ -151,28 +233,26 @@ ${heroRecordSection(match, records)}
 `;
 }
 
-/** 하루 내전의 모든 판을 한 대화에서 판별 서브에이전트로 나눠 분석하게 하는 프롬프트를 만든다. */
-export function buildMatchFeedbackPrompt(match: MatchHistoryItem, records: PlayerHeroRecords): string {
+/** 하루 내전의 모든 판을 판별 서브에이전트로 나눠 밴픽 피드백을 쓰게 하는 프롬프트. */
+export function buildMatchDraftFeedbackPrompt(match: MatchHistoryItem, records: PlayerHeroRecords): string {
   const games = match.games.toSorted((a, b) => a.gameNumber - b.gameNumber);
-  const fileNames = games.map((g) => `\`${gameFileBase(g)}.md\`, \`${gameFileBase(g)}-밴픽.md\``);
+  const fileNames = games.map((g) => `\`${gameFileBase(g)}-밴픽.md\``);
   const sections = games.map((g) => `## ${gameLabel(g)}\n\n${rosterTables(match, g)}`);
 
-  return `${INTRO}
-
-${DRAFT_GUIDE}
-
-${SUMMARY_GUIDE}
+  return `${DRAFT_INTRO}
 
 ## 진행 방식
 - 첨부한 raw JSON 파일 ${games.length}개는 이 내전의 ${games.map((g) => `G${g.gameNumber}`).join(", ")}이야. 파일 순서나 이름은 판 순서와 다를 수 있으니, 각 파일의 전장과 \`details.m_playerList\`의 닉네임·영웅으로 아래 판별 명단과 맞춰줘.
-- 판마다 서브에이전트를 하나씩 띄워 병렬로 분석해줘. 각 서브에이전트에는 위의 작성 방향·구성·밴픽 피드백 구성·데이터 해석 규칙, 아래 팀 규칙과 선수별 영웅 전적, 그 판의 명단과 그 판의 JSON 파일만 넘겨줘. 다른 판의 내용을 섞지 마.
-- 결과는 판마다 md 파일 두 개로 줘: ${fileNames.join(", ")}. 경기 파일은 위 구성(경기 요약~선수별 피드백)을, \`-밴픽.md\` 파일은 밴픽 피드백 구성을 따라줘.
-- 판별 분석이 모두 끝나면 결과를 모아서 \`총평.md\`를 써줘.
+- 판마다 서브에이전트를 하나씩 띄워 병렬로 분석해줘. 각 서브에이전트에는 위의 작성 방향·구성·밴픽 순서 읽는 법, 아래 팀 규칙과 선수별 영웅 전적, 그 판의 명단, 아래 "판별 밴·픽·승패" 중 그 판과 그 판보다 앞 판의 요약, 그 판의 JSON 파일만 넘겨줘. 뒤 판의 결과는 넘기지 마(밴픽 시점에는 몰랐던 정보야).
+- 결과는 판마다 별도의 md 파일로 줘: ${fileNames.join(", ")}. 각 파일은 위 구성(밴픽 요약~더 나은 대안)을 그대로 따라줘.
 
 ## 팀 규칙
 ${namingRules(match)}
 
 ${heroRecordSection(match, records)}
+
+## 판별 밴·픽·승패 (DB 기록)
+${games.map((g) => draftSummary(match, g)).join("\n\n")}
 
 ${sections.join("\n\n")}
 

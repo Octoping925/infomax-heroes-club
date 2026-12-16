@@ -7,4 +7,5 @@ import { revalidatePath } from "next/cache";
 export function revalidateMatchPages(): void {
   revalidatePath("/stats");
   revalidatePath("/match-history");
+  revalidatePath("/match-history/[matchId]/feedback", "page");
 }
