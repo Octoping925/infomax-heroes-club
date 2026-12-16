@@ -35,6 +35,23 @@ export function buildPlayedAtYearFilter(
   };
 }
 
+/** 연도 필터에 `before`(ISO 시각, 미만) 상한을 더한다. 잘못된 before는 무시한다. */
+export function buildPlayedAtFilter(
+  year: number | undefined,
+  before: string | null | undefined,
+): { readonly gte?: Date; readonly lt?: Date } | undefined {
+  const yearFilter = buildPlayedAtYearFilter(year);
+  const beforeDate = before ? new Date(before) : null;
+  if (!beforeDate || Number.isNaN(beforeDate.getTime())) {
+    return yearFilter;
+  }
+  if (!yearFilter) {
+    return { lt: beforeDate };
+  }
+
+  return { gte: yearFilter.gte, lt: beforeDate < yearFilter.lt ? beforeDate : yearFilter.lt };
+}
+
 export function getKoreanYear(date: Date): number {
   return new Date(date.getTime() + KOREA_UTC_OFFSET_HOURS * HOUR_IN_MS).getUTCFullYear();
 }
