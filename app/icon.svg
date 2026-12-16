@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="72%">
+      <stop offset="0" stop-color="#112436"/>
+      <stop offset="0.58" stop-color="#08101a"/>
+      <stop offset="1" stop-color="#05070b"/>
+    </radialGradient>
+
+    <radialGradient id="aura" cx="50%" cy="48%" r="48%">
+      <stop offset="0" stop-color="#7de3f2" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#9cd3ff" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#05070b" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="shieldFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f2236"/>
+      <stop offset="0.55" stop-color="#091320"/>
+      <stop offset="1" stop-color="#060c14"/>
+    </linearGradient>
+
+    <linearGradient id="shieldRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b4e0ff"/>
+      <stop offset="0.48" stop-color="#7de3f2"/>
+      <stop offset="1" stop-color="#359db5"/>
+    </linearGradient>
+
+    <linearGradient id="stormLeft" x1="0.2" y1="1" x2="0.8" y2="0">
+      <stop offset="0" stop-color="#359db5" stop-opacity="0.2"/>
+      <stop offset="0.45" stop-color="#7de3f2" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#dff6ff"/>
+    </linearGradient>
+
+    <linearGradient id="stormRight" x1="0.8" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#359db5" stop-opacity="0.2"/>
+      <stop offset="0.45" stop-color="#7de3f2" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#dff6ff"/>
+    </linearGradient>
+
+    <linearGradient id="gold" x1="172" y1="316" x2="348" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e5953c"/>
+      <stop offset="0.5" stop-color="#f5b971"/>
+      <stop offset="1" stop-color="#ffebc4"/>
+    </linearGradient>
+
+    <linearGradient id="goldIM" x1="197" y1="178" x2="315" y2="134" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#eea24a"/>
+      <stop offset="0.55" stop-color="#f5b971"/>
+      <stop offset="1" stop-color="#ffebc4"/>
+    </linearGradient>
+
+    <linearGradient id="heroWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f7fb"/>
+      <stop offset="0.68" stop-color="#dceeff"/>
+      <stop offset="1" stop-color="#9cd3ff"/>
+    </linearGradient>
+
+    <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7de3f2" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#7de3f2" stop-opacity="0.03"/>
+    </linearGradient>
+
+    <clipPath id="shieldClip">
+      <path d="M256 100 L374 132 L368 286 Q364 358 256 414 Q148 358 144 286 L138 132 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Base rounded square background (only element with rx so PNG script removes it cleanly) -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="200" fill="url(#aura)"/>
+
+  <!-- Twin Storm Vortex Blades (tapered both ends, kept inside r<=200 maskable safe circle) -->
+  <path
+    d="M124 390 C68 334 55 244 82 172 C104 112 164 66 234 58 C176 78 128 124 110 182 C90 248 98 328 124 390 Z"
+    fill="url(#stormLeft)"
+  />
+  <path
+    d="M388 122 C444 178 457 268 430 340 C408 400 348 446 278 454 C336 434 384 388 402 330 C422 264 414 184 388 122 Z"
+    fill="url(#stormRight)"
+  />
+
+  <!-- Club Crest Shield Fill -->
+  <path
+    d="M256 100 L374 132 L368 286 Q364 358 256 414 Q148 358 144 286 L138 132 Z"
+    fill="url(#shieldFill)"
+  />
+
+  <!-- Interior financial terminal backdrop (clipped to shield, sealed beneath rim) -->
+  <g clip-path="url(#shieldClip)">
+    <!-- Top crown band for IM -->
+    <path d="M130 92 H382 V190 H130 Z" fill="#132b42" fill-opacity="0.78"/>
+    <path d="M138 190 H374" stroke="#7de3f2" stroke-opacity="0.42" stroke-width="3"/>
+
+    <!-- Subtle financial terminal grid -->
+    <path d="M140 234 H372 M140 278 H372 M140 322 H372 M140 366 H372" stroke="#7de3f2" stroke-opacity="0.09" stroke-width="2"/>
+    <path d="M196 190 V414 M256 190 V414 M316 190 V414" stroke="#7de3f2" stroke-opacity="0.09" stroke-width="2"/>
+
+    <!-- Subtle ascending market bar columns -->
+    <rect x="172" y="324" width="24" height="90" fill="url(#barGrad)"/>
+    <rect x="208" y="300" width="24" height="114" fill="url(#barGrad)"/>
+    <rect x="244" y="278" width="24" height="136" fill="url(#barGrad)"/>
+    <rect x="280" y="254" width="24" height="160" fill="url(#barGrad)"/>
+    <rect x="316" y="230" width="24" height="184" fill="url(#barGrad)"/>
+  </g>
+
+  <!-- Inner shield bevel highlight -->
+  <path
+    d="M256 112 L362 141 L357 284 Q353 349 256 401 Q159 349 155 284 L150 141 Z"
+    fill="none"
+    stroke="#9cd3ff"
+    stroke-opacity="0.22"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+
+  <!-- Club Crest Shield Outer Rim (drawn over interior layers so edges stay razor-clean) -->
+  <path
+    d="M256 100 L374 132 L368 286 Q364 358 256 414 Q148 358 144 286 L138 132 Z"
+    fill="none"
+    stroke="url(#shieldRim)"
+    stroke-width="11"
+    stroke-linejoin="round"
+  />
+
+  <!-- "IM" Monogram in Crown (Yonhap InfoMax, clean clearance below bevel & wide gap) -->
+  <!-- I -->
+  <path d="M197 134 H213 V178 H197 Z" fill="url(#goldIM)"/>
+  <!-- M -->
+  <path d="M233 134 H250 L274 159 L298 134 H315 V178 H299 V154 L274 178 L249 154 V178 H233 Z" fill="url(#goldIM)"/>
+
+  <!-- Heroic "H" (Heroes of the Storm) -->
+  <!-- Left pillar -->
+  <path d="M180 208 H212 V348 H180 L174 340 V216 Z" fill="url(#heroWhite)"/>
+  <!-- Right pillar -->
+  <path d="M300 208 H332 L338 216 V340 L332 348 H300 Z" fill="url(#heroWhite)"/>
+
+  <!-- Rising Financial Breakout Chart Line (Infomax market trend + win-rate surge, acting as H crossbar) -->
+  <!-- Cutout halo layer (kept cleanly inside shield inner bevel) -->
+  <path
+    d="M174 313 L242 257 L268 279 L329 220"
+    fill="none"
+    stroke="#08121d"
+    stroke-width="32"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M300 206 L354 196 L342 250 Z"
+    fill="#08121d"
+    stroke="#08121d"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+
+  <!-- Seamless Gold Chart Shaft + Arrowhead -->
+  <path
+    d="M174 313 L242 257 L268 279 L329 220"
+    fill="none"
+    stroke="url(#gold)"
+    stroke-width="20"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M306 208 L348 200 L339 243 L325 223 Z"
+    fill="url(#gold)"
+  />
+</svg>
