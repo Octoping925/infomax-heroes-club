@@ -198,6 +198,7 @@ model Match {
   winnerTeamNumber Int? // 승리 팀 번호 (1 or 2), null이면 무승부
   replayImportFingerprint String? // 리플레이 순서·매핑·팀 방향·리더·유형의 정확 재시도 식별자
   youtubeUrl       String?
+  summary          String? // 내전 총평 마크다운
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -268,6 +269,7 @@ model Game {
   map              GameMap
   winnerTeamNumber Int? // 승리 팀 번호 (1 or 2), null이면 무승부
   feedback         String? // 판별 피드백 마크다운
+  draftFeedback    String? // 판별 밴픽 피드백 마크다운
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

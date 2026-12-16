@@ -41,6 +41,7 @@ export type MatchMinAggregateOutputType = {
   winnerTeamNumber: number | null
   replayImportFingerprint: string | null
   youtubeUrl: string | null
+  summary: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +53,7 @@ export type MatchMaxAggregateOutputType = {
   winnerTeamNumber: number | null
   replayImportFingerprint: string | null
   youtubeUrl: string | null
+  summary: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -63,6 +65,7 @@ export type MatchCountAggregateOutputType = {
   winnerTeamNumber: number
   replayImportFingerprint: number
   youtubeUrl: number
+  summary: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -84,6 +87,7 @@ export type MatchMinAggregateInputType = {
   winnerTeamNumber?: true
   replayImportFingerprint?: true
   youtubeUrl?: true
+  summary?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -95,6 +99,7 @@ export type MatchMaxAggregateInputType = {
   winnerTeamNumber?: true
   replayImportFingerprint?: true
   youtubeUrl?: true
+  summary?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +111,7 @@ export type MatchCountAggregateInputType = {
   winnerTeamNumber?: true
   replayImportFingerprint?: true
   youtubeUrl?: true
+  summary?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -204,6 +210,7 @@ export type MatchGroupByOutputType = {
   winnerTeamNumber: number | null
   replayImportFingerprint: string | null
   youtubeUrl: string | null
+  summary: string | null
   createdAt: Date
   updatedAt: Date
   _count: MatchCountAggregateOutputType | null
@@ -238,6 +245,7 @@ export type MatchWhereInput = {
   winnerTeamNumber?: Prisma.IntNullableFilter<"Match"> | number | null
   replayImportFingerprint?: Prisma.StringNullableFilter<"Match"> | string | null
   youtubeUrl?: Prisma.StringNullableFilter<"Match"> | string | null
+  summary?: Prisma.StringNullableFilter<"Match"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Match"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Match"> | Date | string
   teams?: Prisma.MatchTeamListRelationFilter
@@ -252,6 +260,7 @@ export type MatchOrderByWithRelationInput = {
   winnerTeamNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   replayImportFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   youtubeUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  summary?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   teams?: Prisma.MatchTeamOrderByRelationAggregateInput
@@ -269,6 +278,7 @@ export type MatchWhereUniqueInput = Prisma.AtLeast<{
   winnerTeamNumber?: Prisma.IntNullableFilter<"Match"> | number | null
   replayImportFingerprint?: Prisma.StringNullableFilter<"Match"> | string | null
   youtubeUrl?: Prisma.StringNullableFilter<"Match"> | string | null
+  summary?: Prisma.StringNullableFilter<"Match"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Match"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Match"> | Date | string
   teams?: Prisma.MatchTeamListRelationFilter
@@ -283,6 +293,7 @@ export type MatchOrderByWithAggregationInput = {
   winnerTeamNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   replayImportFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   youtubeUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  summary?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.MatchCountOrderByAggregateInput
@@ -302,6 +313,7 @@ export type MatchScalarWhereWithAggregatesInput = {
   winnerTeamNumber?: Prisma.IntNullableWithAggregatesFilter<"Match"> | number | null
   replayImportFingerprint?: Prisma.StringNullableWithAggregatesFilter<"Match"> | string | null
   youtubeUrl?: Prisma.StringNullableWithAggregatesFilter<"Match"> | string | null
+  summary?: Prisma.StringNullableWithAggregatesFilter<"Match"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Match"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Match"> | Date | string
 }
@@ -313,6 +325,7 @@ export type MatchCreateInput = {
   winnerTeamNumber?: number | null
   replayImportFingerprint?: string | null
   youtubeUrl?: string | null
+  summary?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teams?: Prisma.MatchTeamCreateNestedManyWithoutMatchInput
@@ -327,6 +340,7 @@ export type MatchUncheckedCreateInput = {
   winnerTeamNumber?: number | null
   replayImportFingerprint?: string | null
   youtubeUrl?: string | null
+  summary?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teams?: Prisma.MatchTeamUncheckedCreateNestedManyWithoutMatchInput
@@ -341,6 +355,7 @@ export type MatchUpdateInput = {
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   replayImportFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   youtubeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teams?: Prisma.MatchTeamUpdateManyWithoutMatchNestedInput
@@ -355,6 +370,7 @@ export type MatchUncheckedUpdateInput = {
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   replayImportFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   youtubeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teams?: Prisma.MatchTeamUncheckedUpdateManyWithoutMatchNestedInput
@@ -369,6 +385,7 @@ export type MatchCreateManyInput = {
   winnerTeamNumber?: number | null
   replayImportFingerprint?: string | null
   youtubeUrl?: string | null
+  summary?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -380,6 +397,7 @@ export type MatchUpdateManyMutationInput = {
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   replayImportFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   youtubeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -391,6 +409,7 @@ export type MatchUncheckedUpdateManyInput = {
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   replayImportFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   youtubeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -402,6 +421,7 @@ export type MatchCountOrderByAggregateInput = {
   winnerTeamNumber?: Prisma.SortOrder
   replayImportFingerprint?: Prisma.SortOrder
   youtubeUrl?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -417,6 +437,7 @@ export type MatchMaxOrderByAggregateInput = {
   winnerTeamNumber?: Prisma.SortOrder
   replayImportFingerprint?: Prisma.SortOrder
   youtubeUrl?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -428,6 +449,7 @@ export type MatchMinOrderByAggregateInput = {
   winnerTeamNumber?: Prisma.SortOrder
   replayImportFingerprint?: Prisma.SortOrder
   youtubeUrl?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -502,6 +524,7 @@ export type MatchCreateWithoutHighlightsInput = {
   winnerTeamNumber?: number | null
   replayImportFingerprint?: string | null
   youtubeUrl?: string | null
+  summary?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teams?: Prisma.MatchTeamCreateNestedManyWithoutMatchInput
@@ -515,6 +538,7 @@ export type MatchUncheckedCreateWithoutHighlightsInput = {
   winnerTeamNumber?: number | null
   replayImportFingerprint?: string | null
   youtubeUrl?: string | null
+  summary?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teams?: Prisma.MatchTeamUncheckedCreateNestedManyWithoutMatchInput
@@ -544,6 +568,7 @@ export type MatchUpdateWithoutHighlightsInput = {
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   replayImportFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   youtubeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teams?: Prisma.MatchTeamUpdateManyWithoutMatchNestedInput
@@ -557,6 +582,7 @@ export type MatchUncheckedUpdateWithoutHighlightsInput = {
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   replayImportFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   youtubeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teams?: Prisma.MatchTeamUncheckedUpdateManyWithoutMatchNestedInput
@@ -570,6 +596,7 @@ export type MatchCreateWithoutTeamsInput = {
   winnerTeamNumber?: number | null
   replayImportFingerprint?: string | null
   youtubeUrl?: string | null
+  summary?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   games?: Prisma.GameCreateNestedManyWithoutMatchInput
@@ -583,6 +610,7 @@ export type MatchUncheckedCreateWithoutTeamsInput = {
   winnerTeamNumber?: number | null
   replayImportFingerprint?: string | null
   youtubeUrl?: string | null
+  summary?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   games?: Prisma.GameUncheckedCreateNestedManyWithoutMatchInput
@@ -612,6 +640,7 @@ export type MatchUpdateWithoutTeamsInput = {
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   replayImportFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   youtubeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   games?: Prisma.GameUpdateManyWithoutMatchNestedInput
@@ -625,6 +654,7 @@ export type MatchUncheckedUpdateWithoutTeamsInput = {
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   replayImportFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   youtubeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   games?: Prisma.GameUncheckedUpdateManyWithoutMatchNestedInput
@@ -638,6 +668,7 @@ export type MatchCreateWithoutGamesInput = {
   winnerTeamNumber?: number | null
   replayImportFingerprint?: string | null
   youtubeUrl?: string | null
+  summary?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teams?: Prisma.MatchTeamCreateNestedManyWithoutMatchInput
@@ -651,6 +682,7 @@ export type MatchUncheckedCreateWithoutGamesInput = {
   winnerTeamNumber?: number | null
   replayImportFingerprint?: string | null
   youtubeUrl?: string | null
+  summary?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teams?: Prisma.MatchTeamUncheckedCreateNestedManyWithoutMatchInput
@@ -680,6 +712,7 @@ export type MatchUpdateWithoutGamesInput = {
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   replayImportFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   youtubeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teams?: Prisma.MatchTeamUpdateManyWithoutMatchNestedInput
@@ -693,6 +726,7 @@ export type MatchUncheckedUpdateWithoutGamesInput = {
   winnerTeamNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   replayImportFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   youtubeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teams?: Prisma.MatchTeamUncheckedUpdateManyWithoutMatchNestedInput
@@ -755,6 +789,7 @@ export type MatchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   winnerTeamNumber?: boolean
   replayImportFingerprint?: boolean
   youtubeUrl?: boolean
+  summary?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   teams?: boolean | Prisma.Match$teamsArgs<ExtArgs>
@@ -770,6 +805,7 @@ export type MatchSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   winnerTeamNumber?: boolean
   replayImportFingerprint?: boolean
   youtubeUrl?: boolean
+  summary?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["match"]>
@@ -781,6 +817,7 @@ export type MatchSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   winnerTeamNumber?: boolean
   replayImportFingerprint?: boolean
   youtubeUrl?: boolean
+  summary?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["match"]>
@@ -792,11 +829,12 @@ export type MatchSelectScalar = {
   winnerTeamNumber?: boolean
   replayImportFingerprint?: boolean
   youtubeUrl?: boolean
+  summary?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type MatchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "playedAt" | "winnerTeamNumber" | "replayImportFingerprint" | "youtubeUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["match"]>
+export type MatchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "playedAt" | "winnerTeamNumber" | "replayImportFingerprint" | "youtubeUrl" | "summary" | "createdAt" | "updatedAt", ExtArgs["result"]["match"]>
 export type MatchInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   teams?: boolean | Prisma.Match$teamsArgs<ExtArgs>
   games?: boolean | Prisma.Match$gamesArgs<ExtArgs>
@@ -820,6 +858,7 @@ export type $MatchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     winnerTeamNumber: number | null
     replayImportFingerprint: string | null
     youtubeUrl: string | null
+    summary: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["match"]>
@@ -1254,6 +1293,7 @@ export interface MatchFieldRefs {
   readonly winnerTeamNumber: Prisma.FieldRef<"Match", 'Int'>
   readonly replayImportFingerprint: Prisma.FieldRef<"Match", 'String'>
   readonly youtubeUrl: Prisma.FieldRef<"Match", 'String'>
+  readonly summary: Prisma.FieldRef<"Match", 'String'>
   readonly createdAt: Prisma.FieldRef<"Match", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Match", 'DateTime'>
 }
