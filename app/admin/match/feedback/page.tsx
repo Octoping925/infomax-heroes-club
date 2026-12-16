@@ -5,9 +5,11 @@ import dayjs from "dayjs";
 import { TopBar } from "@/components/TopBar";
 import { FeedbackMarkdown } from "@/components/FeedbackMarkdown";
 import { MAP_CATALOG } from "@/domain/hots/constants/maps";
-import type { MatchHistoryItem } from "@/domain/hots/types/match-contract";
+import type { PlayerHeroWinRateResponse } from "@/app/api/stats/types";
+import type { FeedbackTarget, MatchFeedback, MatchHistoryItem } from "@/domain/hots/types/match-contract";
 import { resolveDeepLinkedMatch } from "../deep-link";
-import { buildMatchFeedbackPrompt, buildReplayFeedbackPrompt } from "./replay-feedback-prompt";
+import { applySavedText, savedTextOf } from "./feedback-state";
+import { buildMatchFeedbackPrompt, buildReplayFeedbackPrompt, type PlayerHeroRecords } from "./replay-feedback-prompt";
 
 type SaveResult =
   | { readonly status: "idle" }
@@ -17,9 +19,38 @@ type SaveResult =
 
 type UpdateFeedbackResponse = {
   readonly success: true;
-  readonly gameId: string;
-  readonly feedback: string | null;
+  readonly target: FeedbackTarget;
+  readonly gameId: string | null;
+  readonly text: string | null;
 };
+
+const TARGET_OPTIONS: ReadonlyArray<readonly [FeedbackTarget, string]> = [
+  ["game", "📝 경기"],
+  ["draft", "🚫 밴픽"],
+  ["summary", "📋 총평 (내전 전체)"],
+];
+
+const TARGET_PLACEHOLDER: Record<FeedbackTarget, string> = {
+  game: "## 경기 요약\n- ...",
+  draft: "## 밴 의도\n- ...",
+  summary: "## 오늘의 흐름\n- ...",
+};
+
+/** 내전 출전 선수들의 그 내전 이전 영웅 전적. 실패한 선수는 빠진다. */
+async function fetchPlayerHeroRecords(match: MatchHistoryItem): Promise<PlayerHeroRecords> {
+  const players = match.teams.flatMap((team) => team.members);
+  const before = encodeURIComponent(match.playedAt);
+  const results = await Promise.allSettled(
+    players.map(async (player) => {
+      const response = await fetch(`/api/stats/players/${encodeURIComponent(player.nickname)}/heroes?before=${before}`);
+      if (!response.ok) throw new Error(`${player.nickname} 전적 조회 실패`);
+      const data: PlayerHeroWinRateResponse = await response.json();
+      return [player.id, data.heroStats] as const;
+    }),
+  );
+
+  return Object.fromEntries(results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : [])));
+}
 
 type ApiErrorResponse = {
   readonly error: string;
@@ -39,7 +70,10 @@ export default function MatchFeedbackPage() {
   const [selectedMatchId, setSelectedMatchId] = useState<string>("");
   const [matchSearchText, setMatchSearchText] = useState<string>("");
   const [isLoadingMatches, setIsLoadingMatches] = useState<boolean>(false);
-  const [feedbacks, setFeedbacks] = useState<Record<string, string>>({});
+  const [feedback, setFeedback] = useState<MatchFeedback | null>(null);
+  const [target, setTarget] = useState<FeedbackTarget>("game");
+  // null = 선수 전적 불러오는 중
+  const [heroRecords, setHeroRecords] = useState<PlayerHeroRecords | null>(null);
   // 피드백을 불러온 내전 id. 불러오기 전/실패 시엔 편집을 막아 기존 피드백을 모르고 덮어쓰지 않게 한다.
   const [loadedMatchId, setLoadedMatchId] = useState<string | null>(null);
   const [selectedGameId, setSelectedGameId] = useState<string>("");
@@ -61,9 +95,10 @@ export default function MatchFeedbackPage() {
   const [promptScope, setPromptScope] = useState<"game" | "match">("game");
   const aiPrompt = useMemo(() => {
     if (!selectedMatch) return "";
-    if (promptScope === "match") return buildMatchFeedbackPrompt(selectedMatch);
-    return selectedGame ? buildReplayFeedbackPrompt(selectedMatch, selectedGame) : "";
-  }, [promptScope, selectedMatch, selectedGame]);
+    const records = heroRecords ?? {};
+    if (promptScope === "match") return buildMatchFeedbackPrompt(selectedMatch, records);
+    return selectedGame ? buildReplayFeedbackPrompt(selectedMatch, selectedGame, records) : "";
+  }, [promptScope, selectedMatch, selectedGame, heroRecords]);
   const [isPromptCopied, setIsPromptCopied] = useState<boolean>(false);
 
   const handleCopyPrompt = async () => {
@@ -72,8 +107,8 @@ export default function MatchFeedbackPage() {
     setTimeout(() => setIsPromptCopied(false), 1500);
   };
 
-  const savedFeedback = feedbacks[selectedGameId] ?? "";
-  const isDirty = draft !== savedFeedback;
+  const savedText = savedTextOf(feedback, target, selectedGameId);
+  const isDirty = draft !== savedText;
   const isLocked = !selectedMatch || loadedMatchId !== selectedMatch.id || saveResult.status === "saving";
 
   useEffect(() => {
@@ -98,10 +133,11 @@ export default function MatchFeedbackPage() {
     void run();
   }, []);
 
-  // 내전이 바뀌면 그 내전의 피드백을 불러오고 첫 판을 선택한다.
+  // 내전이 바뀌면 그 내전의 피드백을 불러오고 첫 판·경기 피드백을 선택한다.
   useEffect(() => {
     const firstGameId = selectedMatch?.games[0]?.id ?? "";
-    setFeedbacks({});
+    setFeedback(null);
+    setTarget("game");
     setLoadedMatchId(null);
     setSelectedGameId(firstGameId);
     setDraft("");
@@ -113,13 +149,13 @@ export default function MatchFeedbackPage() {
     let cancelled = false;
     fetch(`/api/matches/${selectedMatch.id}/feedback`, { cache: "no-store" })
       .then(async (response) => {
-        const data: { feedbacks: Record<string, string> } | ApiErrorResponse = await response.json();
+        const data: MatchFeedback | ApiErrorResponse = await response.json();
         if (!response.ok || "error" in data) {
           throw new Error("error" in data ? data.error : "피드백 조회에 실패했습니다.");
         }
         if (!cancelled) {
-          setFeedbacks(data.feedbacks);
-          setDraft(data.feedbacks[firstGameId] ?? "");
+          setFeedback(data);
+          setDraft(savedTextOf(data, "game", firstGameId));
           setLoadedMatchId(selectedMatch.id);
         }
       })
@@ -128,6 +164,23 @@ export default function MatchFeedbackPage() {
           setSaveResult({ status: "error", message: err instanceof Error ? err.message : "알 수 없는 오류" });
         }
       });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedMatch]);
+
+  // 프롬프트용 선수 영웅 전적. 내전 날짜 이전 판만 센다.
+  useEffect(() => {
+    setHeroRecords(null);
+    if (!selectedMatch) {
+      return;
+    }
+
+    let cancelled = false;
+    void fetchPlayerHeroRecords(selectedMatch).then((records) => {
+      if (!cancelled) setHeroRecords(records);
+    });
 
     return () => {
       cancelled = true;
@@ -143,7 +196,14 @@ export default function MatchFeedbackPage() {
   const handleSelectGame = (gameId: string) => {
     if (gameId === selectedGameId || !confirmDiscard()) return;
     setSelectedGameId(gameId);
-    setDraft(feedbacks[gameId] ?? "");
+    setDraft(savedTextOf(feedback, target, gameId));
+    setSaveResult({ status: "idle" });
+  };
+
+  const handleSelectTarget = (next: FeedbackTarget) => {
+    if (next === target || !confirmDiscard()) return;
+    setTarget(next);
+    setDraft(savedTextOf(feedback, next, selectedGameId));
     setSaveResult({ status: "idle" });
   };
 
@@ -152,7 +212,7 @@ export default function MatchFeedbackPage() {
   };
 
   const handleSave = async (): Promise<void> => {
-    if (!selectedMatch || !selectedGameId) {
+    if (!selectedMatch || (target !== "summary" && !selectedGameId)) {
       return;
     }
 
@@ -161,26 +221,18 @@ export default function MatchFeedbackPage() {
       const response = await fetch(`/api/matches/${selectedMatch.id}/feedback`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gameId: selectedGameId, feedback: draft }),
+        body: JSON.stringify({ target, gameId: target === "summary" ? undefined : selectedGameId, text: draft }),
       });
       const data: UpdateFeedbackResponse | ApiErrorResponse = await response.json();
       if (!response.ok || "error" in data) {
         throw new Error("error" in data ? data.error : "피드백 저장에 실패했습니다.");
       }
 
-      setFeedbacks((prev) => {
-        const next = { ...prev };
-        if (data.feedback === null) {
-          delete next[data.gameId];
-        } else {
-          next[data.gameId] = data.feedback;
-        }
-        return next;
-      });
-      setDraft(data.feedback ?? "");
+      setFeedback((prev) => (prev ? applySavedText(prev, data.target, data.gameId, data.text) : prev));
+      setDraft(data.text ?? "");
       setSaveResult({
         status: "success",
-        message: data.feedback === null ? "피드백이 삭제되었습니다." : "피드백이 저장되었습니다.",
+        message: data.text === null ? "피드백이 삭제되었습니다." : "피드백이 저장되었습니다.",
       });
     } catch (err) {
       setSaveResult({ status: "error", message: err instanceof Error ? err.message : "알 수 없는 오류" });
@@ -189,7 +241,7 @@ export default function MatchFeedbackPage() {
 
   return (
     <div className="min-h-screen bg-[#0a0a12] text-white">
-      <TopBar title="📝 판별 피드백 입력" value="admin-feedback" />
+      <TopBar title="📝 피드백 입력" value="admin-feedback" />
 
       <main className="w-full px-6 py-8">
         <div className="max-w-5xl mx-auto space-y-6">
@@ -233,6 +285,26 @@ export default function MatchFeedbackPage() {
 
           {selectedMatch && (
             <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-4">
+              <div role="radiogroup" aria-label="피드백 종류" className="flex flex-wrap gap-1.5">
+                {TARGET_OPTIONS.map(([option, label]) => (
+                  <button
+                    type="button"
+                    role="radio"
+                    key={option}
+                    aria-checked={target === option}
+                    onClick={() => handleSelectTarget(option)}
+                    disabled={isLocked}
+                    className={`px-3 py-1.5 rounded-lg border text-sm font-bold ${
+                      target === option
+                        ? "border-cyan-400/50 bg-white/10 text-white"
+                        : "border-white/10 text-gray-400 hover:bg-white/5"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
               <div role="tablist" className="flex flex-wrap gap-2">
                 {selectedMatch.games.map((game) => (
                   <button
@@ -241,15 +313,15 @@ export default function MatchFeedbackPage() {
                     key={game.id}
                     aria-selected={game.id === selectedGameId}
                     onClick={() => handleSelectGame(game.id)}
-                    disabled={isLocked}
-                    className={`px-3 py-2 rounded-lg border text-left transition-colors ${
+                    disabled={isLocked || target === "summary"}
+                    className={`px-3 py-2 rounded-lg border text-left transition-colors disabled:opacity-50 ${
                       game.id === selectedGameId
                         ? "bg-white/10 border-cyan-400/50 text-white"
                         : "bg-white/3 border-white/10 text-gray-400 hover:bg-white/5"
                     }`}
                   >
                     G{game.gameNumber} · {MAP_CATALOG[game.map].nameKo}
-                    {feedbacks[game.id] && " 📝"}
+                    {feedback?.games[game.id] && " 📝"}
                   </button>
                 ))}
               </div>
@@ -257,7 +329,7 @@ export default function MatchFeedbackPage() {
               {aiPrompt && (
                 <details className="rounded-xl border border-white/10 bg-black/20 px-4 py-3">
                   <summary className="cursor-pointer text-sm font-bold text-gray-300">
-                    🤖 AI 프롬프트 <span className="font-normal text-gray-500">— 이 판의 팀장·실명 명단 포함</span>
+                    🤖 AI 프롬프트 <span className="font-normal text-gray-500">— 팀장·실명 명단, 선수 영웅 전적 포함</span>
                   </summary>
                   <div className="mt-3 space-y-2">
                     <div role="radiogroup" aria-label="프롬프트 범위" className="flex gap-1.5">
@@ -306,9 +378,10 @@ export default function MatchFeedbackPage() {
                     <button
                       type="button"
                       onClick={() => void handleCopyPrompt()}
-                      className="px-3 py-1.5 rounded-lg border border-white/15 text-sm text-gray-300 hover:bg-white/5"
+                      disabled={heroRecords === null}
+                      className="px-3 py-1.5 rounded-lg border border-white/15 text-sm text-gray-300 hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {isPromptCopied ? "✅ 복사됨" : "프롬프트 복사"}
+                      {heroRecords === null ? "선수 전적 불러오는 중…" : isPromptCopied ? "✅ 복사됨" : "프롬프트 복사"}
                     </button>
                   </div>
                 </details>
@@ -355,7 +428,7 @@ export default function MatchFeedbackPage() {
                   onChange={(event) => setDraft(event.target.value)}
                   rows={20}
                   disabled={isLocked}
-                  placeholder={"## 총평\n- ..."}
+                  placeholder={TARGET_PLACEHOLDER[target]}
                   className={`${INPUT_CLASS} font-mono text-sm`}
                 />
               )}

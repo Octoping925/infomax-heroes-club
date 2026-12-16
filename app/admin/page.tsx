@@ -21,7 +21,7 @@ const SECTIONS = [
       { href: "/admin/match", label: "경기 입력", desc: "리플레이 업로드로 내전 생성" },
       { href: "/admin/health", label: "데이터 점검", desc: "누락 항목·메타 수집 상태" },
       { href: "/admin/match/talents", label: "특성 JSON", desc: "특성 일괄 보정" },
-      { href: "/admin/match/feedback", label: "판별 피드백", desc: "판마다 마크다운 피드백 입력" },
+      { href: "/admin/match/feedback", label: "피드백", desc: "경기·밴픽·총평 마크다운 피드백 입력" },
     ],
   },
   {
