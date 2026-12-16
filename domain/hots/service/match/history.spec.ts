@@ -6,6 +6,9 @@ const { mockPrisma, mockFetchPlayerMap } = vi.hoisted(() => ({
     match: {
       findMany: vi.fn(),
     },
+    game: {
+      findMany: vi.fn(),
+    },
   },
   mockFetchPlayerMap: vi.fn(),
 }));
@@ -24,6 +27,7 @@ describe("getMatchHistory", () => {
   beforeEach(() => {
     mockPrisma.$queryRaw.mockReset().mockResolvedValue([]);
     mockPrisma.match.findMany.mockReset();
+    mockPrisma.game.findMany.mockReset().mockResolvedValue([]);
     mockFetchPlayerMap.mockReset();
   });
 
@@ -156,5 +160,48 @@ describe("getMatchHistory", () => {
     mockPrisma.match.findMany.mockResolvedValue([]);
     await getMatchHistory(10, { matchId: "m9" });
     expect(mockPrisma.match.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "m9" } }));
+  });
+
+  it("피드백 유무를 내전·판 단위 플래그로 싣고 본문은 싣지 않는다", async () => {
+    const game = (id: string, gameNumber: number) => ({
+      id,
+      gameNumber,
+      gameLength: 600,
+      map: "SkyTemple",
+      winnerTeamNumber: 1,
+      teams: [],
+    });
+    const match = (id: string, games: ReturnType<typeof game>[]) => ({
+      id,
+      playedAt: new Date("2026-12-16T00:00:00.000Z"),
+      type: "DINNER",
+      winnerTeamNumber: 1,
+      youtubeUrl: null,
+      highlights: [],
+      teams: [],
+      games,
+    });
+    mockFetchPlayerMap.mockResolvedValue(new Map());
+    mockPrisma.match.findMany
+      .mockResolvedValueOnce([match("m1", [game("g1", 1), game("g2", 2)]), match("m2", [game("g3", 1)]), match("m3", [game("g4", 1)])])
+      .mockResolvedValueOnce([{ id: "m3" }]);
+    mockPrisma.game.findMany.mockResolvedValue([{ id: "g2", matchId: "m1" }]);
+
+    const result = await getMatchHistory(10);
+
+    expect(result.map((m) => m.hasFeedback)).toEqual([true, false, true]);
+    expect(result[0]?.games.map((g) => g.hasFeedback)).toEqual([false, true]);
+    expect(result[2]?.games[0]?.hasFeedback).toBe(false);
+    expect(mockPrisma.game.findMany).toHaveBeenCalledWith({
+      where: {
+        matchId: { in: ["m1", "m2", "m3"] },
+        OR: [{ feedback: { not: null } }, { draftFeedback: { not: null } }],
+      },
+      select: { id: true, matchId: true },
+    });
+    expect(mockPrisma.match.findMany).toHaveBeenLastCalledWith({
+      where: { id: { in: ["m1", "m2", "m3"] }, summary: { not: null } },
+      select: { id: true },
+    });
   });
 });

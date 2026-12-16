@@ -23,6 +23,12 @@ type UpdateFeedbackResponse = {
 
 type RouteContext = { params: Promise<{ matchId: string }> };
 
+/** 피드백 페이지와, 피드백 유무 플래그를 담은 전적 페이지(ISR)를 무효화한다. */
+function revalidateFeedbackPages(matchId: string): void {
+  revalidatePath(`/match-history/${matchId}/feedback`);
+  revalidatePath("/match-history");
+}
+
 function isFeedbackTarget(value: unknown): value is FeedbackTarget {
   return TARGETS.includes(value as FeedbackTarget);
 }
@@ -88,7 +94,7 @@ export async function PUT(
         return NextResponse.json({ error: "내전을 찾을 수 없습니다." }, { status: 404 });
       }
       await prisma.match.update({ where: { id: matchId }, data: { summary: text } });
-      revalidatePath(`/match-history/${matchId}/feedback`);
+      revalidateFeedbackPages(matchId);
       return NextResponse.json({ success: true, target, gameId: null, text }, { headers: NO_STORE });
     }
 
@@ -100,7 +106,7 @@ export async function PUT(
 
     const data = target === "game" ? { feedback: text } : { draftFeedback: text };
     await prisma.game.update({ where: { id: gameId }, data });
-    revalidatePath(`/match-history/${matchId}/feedback`);
+    revalidateFeedbackPages(matchId);
 
     return NextResponse.json({ success: true, target, gameId, text }, { headers: NO_STORE });
   } catch (err) {

@@ -48,6 +48,8 @@ describe("/api/matches/[matchId]/feedback route", () => {
     await PUT(createJsonRequest({ target: "draft", gameId: "g1", text: "밴픽" }), createContext("m1"));
 
     expect(revalidatePath).toHaveBeenCalledWith("/match-history/m1/feedback");
+    // 전적 카드의 "피드백 보기" 버튼 여부도 바뀔 수 있다.
+    expect(revalidatePath).toHaveBeenCalledWith("/match-history");
   });
 
   it("PUT summary 저장 후에도 피드백 페이지 캐시를 무효화한다", async () => {

@@ -55,6 +55,8 @@ export type MatchHistoryGame = {
   readonly gameLength: number;
   readonly map: GameMap;
   readonly winnerTeamNumber: number | null;
+  /** 경기 또는 밴픽 피드백이 있는지. 본문은 /api/matches/[matchId]/feedback에서 가져온다. */
+  readonly hasFeedback: boolean;
   readonly teams: MatchHistoryGameTeam[];
 };
 
@@ -72,6 +74,8 @@ export type MatchHistoryItem = {
   readonly winnerTeamNumber: number | null;
   readonly youtubeUrl: string | null;
   readonly highlights: ReadonlyArray<MatchHighlightItem>;
+  /** 총평이나 판별 피드백이 하나라도 있는지. */
+  readonly hasFeedback: boolean;
   readonly teams: MatchHistoryMatchTeam[];
   readonly games: MatchHistoryGame[];
 };
