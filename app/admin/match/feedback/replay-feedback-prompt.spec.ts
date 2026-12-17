@@ -102,11 +102,13 @@ describe("buildReplayFeedbackPrompt (경기, 판 하나)", () => {
     expect(prompt).not.toContain("선수별 영웅 전적");
   });
 
-  it("가독성 포맷 규칙(인용구·볼드 선두·표)과 시각화 블록(timeline·players)을 안내한다", () => {
+  it("가독성 포맷 규칙(인용구·볼드 선두·표·레벨 중심 시점)과 시각화 블록(timeline·players)을 안내한다", () => {
     expect(prompt).toContain("인용구(`>`)");
     expect(prompt).toContain("2문장 이내");
     expect(prompt).toContain("마크다운 표");
     expect(prompt).toContain("단순 명단 나열은 생략");
+    expect(prompt).toContain("초 단위 시각");
+    expect(prompt).toContain('"time": "Lv7"');
     expect(prompt).toContain("```timeline");
     expect(prompt).toContain("```players");
   });
