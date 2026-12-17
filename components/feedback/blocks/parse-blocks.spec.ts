@@ -17,6 +17,7 @@ describe("parseCustomFeedbackBlock - timeline", () => {
     const raw = JSON.stringify([
       { time: "03:45", team: "민행팀", tag: "승부처", title: "첫 제단 한타 대승", detail: "10레벨 선점" },
       { time: "14:20", team: 2, summary: "우두머리 스틸" },
+      { level: "Lv16", team: "민행팀", title: "후반 한타 승리" },
     ]);
 
     const result = parseCustomFeedbackBlock("timeline", raw, { 1: "민행팀", 2: "영채팀" });
@@ -27,6 +28,7 @@ describe("parseCustomFeedbackBlock - timeline", () => {
         items: [
           { time: "03:45", team: 1, tag: "승부처", title: "첫 제단 한타 대승", detail: "10레벨 선점" },
           { time: "14:20", team: 2, title: "우두머리 스틸" },
+          { time: "Lv16", team: 1, title: "후반 한타 승리" },
         ],
       },
     });

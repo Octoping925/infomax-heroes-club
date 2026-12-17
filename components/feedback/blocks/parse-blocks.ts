@@ -122,10 +122,10 @@ function parseTimeline(raw: unknown, teamNames?: TeamNameMap): ParseBlockResult 
     if (!isRecord(entry)) {
       return { ok: false, reason: "timeline 항목은 객체여야 합니다." };
     }
-    const time = nonEmptyString(entry.time);
+    const time = nonEmptyString(entry.time) ?? nonEmptyString(entry.level);
     const title = nonEmptyString(entry.title) ?? nonEmptyString(entry.summary);
     if (!time || !title) {
-      return { ok: false, reason: "timeline 항목마다 time과 title(또는 summary)이 필요합니다." };
+      return { ok: false, reason: "timeline 항목마다 time(또는 level)과 title(또는 summary)이 필요합니다." };
     }
     const detail = nonEmptyString(entry.detail);
     const tag = nonEmptyString(entry.tag);
