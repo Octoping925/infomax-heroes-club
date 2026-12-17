@@ -121,6 +121,7 @@ export function HeroDuoRankingChart({ onSelectPlayer }: HeroDuoRankingChartProps
   }, [data, normalizedQuery, roleCombo]);
 
   const topThree = filteredRows.slice(0, 3);
+  const visibleRows = filteredRows.slice(0, 100);
 
   if (error) {
     return (
@@ -131,16 +132,20 @@ export function HeroDuoRankingChart({ onSelectPlayer }: HeroDuoRankingChartProps
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* 컨트롤 바 */}
-      <section className="rounded-[14px] border border-white/10 bg-white/3 p-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-xl border border-white/10 bg-black/30 p-1" role="group" aria-label="영웅 조합 유형">
+      <section className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-4 space-y-3.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div
+            className="grid w-full grid-cols-2 rounded-xl border border-white/10 bg-black/30 p-1 sm:inline-flex sm:w-auto"
+            role="group"
+            aria-label="영웅 조합 유형"
+          >
             <button
               type="button"
               aria-pressed={order === "best"}
               onClick={() => setOrder("best")}
-              className={`min-h-10 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+              className={`min-h-10 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-4 ${
                 order === "best" ? "bg-cyan-500 text-black" : "text-gray-300 hover:text-white"
               }`}
             >
@@ -150,7 +155,7 @@ export function HeroDuoRankingChart({ onSelectPlayer }: HeroDuoRankingChartProps
               type="button"
               aria-pressed={order === "worst"}
               onClick={() => setOrder("worst")}
-              className={`min-h-10 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+              className={`min-h-10 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-4 ${
                 order === "worst" ? "bg-rose-500 text-white" : "text-gray-300 hover:text-white"
               }`}
             >
@@ -158,41 +163,43 @@ export function HeroDuoRankingChart({ onSelectPlayer }: HeroDuoRankingChartProps
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-medium text-gray-400">최소 경기</span>
-            {MIN_GAME_PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                aria-pressed={minCount === preset}
-                onClick={() => setMinCount(preset)}
-                className={`min-h-9 rounded-lg border px-2.5 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                  minCount === preset
-                    ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
-                    : "border-white/10 bg-white/4 text-gray-300 hover:bg-white/10"
-                }`}
-              >
-                {preset}판+
-              </button>
-            ))}
+          <div className="space-y-1.5 sm:flex sm:items-center sm:gap-1.5 sm:space-y-0">
+            <span className="block text-xs font-medium text-gray-400 sm:mr-1">최소 경기</span>
+            <div className="grid grid-cols-4 gap-1.5 sm:flex">
+              {MIN_GAME_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  aria-pressed={minCount === preset}
+                  onClick={() => setMinCount(preset)}
+                  className={`min-h-9 rounded-lg border px-2 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-2.5 ${
+                    minCount === preset
+                      ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
+                      : "border-white/10 bg-white/4 text-gray-300 hover:bg-white/10"
+                  }`}
+                >
+                  {preset}판+
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="grid gap-2.5 border-t border-white/10 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-2 border-t border-white/10 pt-3 sm:grid-cols-2 lg:grid-cols-4">
           <input
             type="search"
             value={heroQuery}
             onChange={(event) => setHeroQuery(event.target.value)}
             placeholder="영웅 검색 (예: 아나, 디아블로)"
             aria-label="영웅 검색"
-            className="min-h-10 rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs text-white placeholder:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs text-white placeholder:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
           />
 
           <select
             aria-label="맵 필터"
             value={selectedMap}
             onChange={(event) => setSelectedMap(event.target.value)}
-            className="min-h-10 rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
           >
             <option value="">전체 맵</option>
             {MAP_ENTRIES.map((entry) => (
@@ -202,34 +209,36 @@ export function HeroDuoRankingChart({ onSelectPlayer }: HeroDuoRankingChartProps
             ))}
           </select>
 
-          <select
-            aria-label="역할군 조합 필터"
-            value={roleCombo}
-            onChange={(event) => setRoleCombo(event.target.value as RoleComboFilter)}
-            className="min-h-10 rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
-            {ROLE_COMBO_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <div className="grid grid-cols-2 gap-2 sm:contents">
+            <select
+              aria-label="역할군 조합 필터"
+              value={roleCombo}
+              onChange={(event) => setRoleCombo(event.target.value as RoleComboFilter)}
+              className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-2.5 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-3"
+            >
+              {ROLE_COMBO_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
 
-          <select
-            aria-label="정렬 기준"
-            value={sort}
-            onChange={(event) => setSort(event.target.value as DuoSortMode)}
-            className="min-h-10 rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            <select
+              aria-label="정렬 기준"
+              value={sort}
+              onChange={(event) => setSort(event.target.value as DuoSortMode)}
+              className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-2.5 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-3"
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <p className="text-xs text-gray-400">
+        <p className="text-xs leading-relaxed text-gray-400">
           두 영웅의 개별 기본 승률 평균 대비 함께 나왔을 때의 <span className="text-gray-200">시너지 리프트</span>와
           동호회 대표 시전자 조합을 함께 보여줍니다.
         </p>
@@ -265,7 +274,7 @@ export function HeroDuoRankingChart({ onSelectPlayer }: HeroDuoRankingChartProps
                   className="flex overflow-hidden rounded-[14px] border border-white/10 bg-white/3"
                 >
                   <div className={`w-1.5 shrink-0 ${railColor}`} aria-hidden="true" />
-                  <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+                  <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3.5 sm:p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-gray-400">
                         #{idx + 1} · {ROLE_SHORT_LABEL[entryA.role]}+{ROLE_SHORT_LABEL[entryB.role]}
@@ -274,7 +283,7 @@ export function HeroDuoRankingChart({ onSelectPlayer }: HeroDuoRankingChartProps
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      <div className="flex items-center -space-x-2 shrink-0">
+                      <div className="flex shrink-0 items-center -space-x-2">
                         <Image
                           src={entryA.image}
                           alt={entryA.nameKo}
@@ -311,7 +320,7 @@ export function HeroDuoRankingChart({ onSelectPlayer }: HeroDuoRankingChartProps
                       <WinRateBar winRate={item.winRate} />
                     </div>
 
-                    <div className="mt-auto border-t border-white/8 pt-2.5 text-[11px] text-gray-400">
+                    <div className="mt-auto border-t border-white/8 pt-2 text-[11px] text-gray-400">
                       {item.signaturePair ? (
                         <div className="flex flex-wrap items-center justify-between gap-1">
                           <span>대표 시전자</span>
@@ -342,9 +351,94 @@ export function HeroDuoRankingChart({ onSelectPlayer }: HeroDuoRankingChartProps
             })}
           </section>
 
-          {/* 전체 순위표 */}
-          <section className="overflow-x-auto rounded-[14px] border border-white/10 bg-white/3">
-            <table className="min-w-[740px] w-full text-sm">
+          {/* 모바일 전용 카드 리스트 */}
+          <section className="overflow-hidden rounded-[14px] border border-white/10 bg-white/3 md:hidden" aria-label="전체 영웅 조합 순위">
+            <div className="border-b border-white/10 bg-white/4 px-3.5 py-2.5 text-xs font-semibold text-gray-300">
+              전체 순위 ({visibleRows.length}개 조합)
+            </div>
+            <ul className="divide-y divide-white/8">
+              {visibleRows.map((item, index) => {
+                const entryA = HERO_CATALOG[item.heroA];
+                const entryB = HERO_CATALOG[item.heroB];
+
+                return (
+                  <li key={`${item.heroA}:${item.heroB}`} className="space-y-2 px-3.5 py-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="w-6 shrink-0 text-xs font-semibold tabular-nums text-gray-400">
+                          #{index + 1}
+                        </span>
+                        <div className="flex shrink-0 items-center -space-x-1.5">
+                          <Image
+                            src={entryA.image}
+                            alt={entryA.nameKo}
+                            width={26}
+                            height={26}
+                            className="h-6.5 w-6.5 rounded-full border border-white/20 object-cover"
+                          />
+                          <Image
+                            src={entryB.image}
+                            alt={entryB.nameKo}
+                            width={26}
+                            height={26}
+                            className="h-6.5 w-6.5 rounded-full border border-white/20 object-cover"
+                          />
+                        </div>
+                        <span className="min-w-0 truncate text-sm font-semibold text-white">
+                          {entryA.nameKo} <span className="text-gray-500">×</span> {entryB.nameKo}
+                        </span>
+                      </div>
+                      <span
+                        className={`shrink-0 text-base font-bold tabular-nums ${
+                          item.winRate >= 50 ? "text-emerald-300" : "text-rose-300"
+                        }`}
+                      >
+                        {item.winRate}%
+                      </span>
+                    </div>
+
+                    <WinRateBar winRate={item.winRate} />
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-gray-300">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-white/8 px-1.5 py-0.5 text-[10px] font-medium text-gray-300">
+                          {ROLE_SHORT_LABEL[entryA.role]}+{ROLE_SHORT_LABEL[entryB.role]}
+                        </span>
+                        <span>
+                          {item.wins}승 {item.losses}패 <span className="text-gray-400">({item.totalGames}판)</span>
+                        </span>
+                      </div>
+                      <SynergyLiftBadge value={item.synergyLift} />
+                    </div>
+
+                    {item.signaturePair && (
+                      <p className="text-[11px] text-gray-400">
+                        대표{" "}
+                        <span className="text-gray-200">
+                          <SignaturePlayerLink
+                            playerId={item.signaturePair.playerAId}
+                            nickname={item.signaturePair.playerANickname}
+                            onSelectPlayer={onSelectPlayer}
+                          />
+                          ×
+                          <SignaturePlayerLink
+                            playerId={item.signaturePair.playerBId}
+                            nickname={item.signaturePair.playerBNickname}
+                            onSelectPlayer={onSelectPlayer}
+                          />
+                        </span>{" "}
+                        ({item.signaturePair.wins}승 {item.signaturePair.losses}패)
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          {/* 데스크톱 순위표 */}
+          <section className="hidden overflow-x-auto rounded-[14px] border border-white/10 bg-white/3 md:block">
+            <table className="w-full text-sm">
               <thead className="border-b border-white/10 bg-white/4 text-xs text-gray-400">
                 <tr>
                   <th className="w-12 px-3 py-3 text-right font-medium">#</th>
@@ -357,7 +451,7 @@ export function HeroDuoRankingChart({ onSelectPlayer }: HeroDuoRankingChartProps
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/8 tabular-nums">
-                {filteredRows.slice(0, 100).map((item, index) => {
+                {visibleRows.map((item, index) => {
                   const entryA = HERO_CATALOG[item.heroA];
                   const entryB = HERO_CATALOG[item.heroB];
 
@@ -366,7 +460,7 @@ export function HeroDuoRankingChart({ onSelectPlayer }: HeroDuoRankingChartProps
                       <td className="px-3 py-3 text-right text-gray-400">{index + 1}</td>
                       <td className="px-3 py-3">
                         <div className="flex items-center gap-2.5">
-                          <div className="flex items-center -space-x-1.5 shrink-0">
+                          <div className="flex shrink-0 items-center -space-x-1.5">
                             <Image
                               src={entryA.image}
                               alt={entryA.nameKo}

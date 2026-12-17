@@ -98,12 +98,16 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
   const topThree = entries.slice(0, 3);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* 컨트롤 바 */}
-      <section className="rounded-[14px] border border-white/10 bg-white/3 p-4 space-y-4">
+      <section className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-4 space-y-3.5">
         {/* 카테고리 탭 */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1 rounded-xl border border-white/10 bg-black/30 p-1" role="tablist" aria-label="퍼포먼스 부문">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div
+            className="grid w-full grid-cols-2 gap-1 rounded-xl border border-white/10 bg-black/30 p-1 sm:inline-flex sm:w-auto"
+            role="tablist"
+            aria-label="퍼포먼스 부문"
+          >
             {LEADERBOARD_CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
@@ -111,7 +115,7 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                 role="tab"
                 aria-selected={category === cat.id}
                 onClick={() => handleSelectCategory(cat.id)}
-                className={`min-h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+                className={`min-h-10 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-3.5 sm:text-sm ${
                   category === cat.id ? "bg-cyan-500 text-black" : "text-gray-300 hover:text-white"
                 }`}
               >
@@ -121,7 +125,11 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
           </div>
 
           {activeMetric.supportsPerMinute && (
-            <div className="inline-flex rounded-lg border border-white/10 bg-black/30 p-0.5" role="group" aria-label="시간 기준">
+            <div
+              className="grid w-full grid-cols-2 rounded-lg border border-white/10 bg-black/30 p-0.5 sm:inline-flex sm:w-auto"
+              role="group"
+              aria-label="시간 기준"
+            >
               <button
                 type="button"
                 aria-pressed={perMinute}
@@ -146,8 +154,8 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
           )}
         </div>
 
-        {/* 세부 지표 칩 */}
-        <div className="flex flex-wrap gap-1.5">
+        {/* 세부 지표 칩 (모바일 가로 스크롤) */}
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {categoryMetrics.map((metric) => {
             const active = activeMetric.id === metric.id;
             return (
@@ -156,7 +164,7 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                 type="button"
                 aria-pressed={active}
                 onClick={() => setMetricId(metric.id)}
-                className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+                className={`min-h-9 shrink-0 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
                   active
                     ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
                     : "border-white/10 bg-white/4 text-gray-300 hover:bg-white/10"
@@ -168,43 +176,73 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
           })}
         </div>
 
-        {/* 포지션 필터 + 최소 경기 수 */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {ROLE_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={roleFilter === opt.value}
-                onClick={() => setRoleFilter(opt.value)}
-                className={`min-h-9 rounded-lg border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                  roleFilter === opt.value
-                    ? "border-cyan-400/70 bg-cyan-500/15 text-white"
-                    : "border-white/10 bg-white/4 text-gray-400 hover:text-white"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+        {/* 포지션 & 최소 경기 필터: 모바일은 컴팩트 2열 셀렉트, 데스크톱은 칩 */}
+        <div className="border-t border-white/10 pt-3">
+          <div className="grid grid-cols-2 gap-2 sm:hidden">
+            <select
+              aria-label="포지션 필터"
+              value={roleFilter}
+              onChange={(event) => setRoleFilter(event.target.value as HeroRole | "ALL")}
+              className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-2.5 text-xs font-medium text-white"
+            >
+              {ROLE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="최소 경기 수"
+              value={minGames}
+              onChange={(event) => setMinGames(Number(event.target.value))}
+              className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-2.5 text-xs font-medium text-white"
+            >
+              {MIN_GAME_PRESETS.map((preset) => (
+                <option key={preset} value={preset}>
+                  최소 {preset}판 이상
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-medium text-gray-400">최소 경기</span>
-            {MIN_GAME_PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                aria-pressed={minGames === preset}
-                onClick={() => setMinGames(preset)}
-                className={`min-h-9 rounded-lg border px-2.5 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                  minGames === preset
-                    ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
-                    : "border-white/10 bg-white/4 text-gray-300 hover:bg-white/10"
-                }`}
-              >
-                {preset}판+
-              </button>
-            ))}
+          <div className="hidden flex-wrap items-center justify-between gap-3 sm:flex">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {ROLE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={roleFilter === opt.value}
+                  onClick={() => setRoleFilter(opt.value)}
+                  className={`min-h-9 rounded-lg border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+                    roleFilter === opt.value
+                      ? "border-cyan-400/70 bg-cyan-500/15 text-white"
+                      : "border-white/10 bg-white/4 text-gray-400 hover:text-white"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs font-medium text-gray-400">최소 경기</span>
+              {MIN_GAME_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  aria-pressed={minGames === preset}
+                  onClick={() => setMinGames(preset)}
+                  className={`min-h-9 rounded-lg border px-2.5 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+                    minGames === preset
+                      ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
+                      : "border-white/10 bg-white/4 text-gray-300 hover:bg-white/10"
+                  }`}
+                >
+                  {preset}판+
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -238,7 +276,7 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                   className="flex overflow-hidden rounded-[14px] border border-white/10 bg-white/3"
                 >
                   <div className={`w-1.5 shrink-0 ${railColor}`} aria-hidden="true" />
-                  <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+                  <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3.5 sm:p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-gray-400">#{idx + 1}</span>
                       <span className="text-xs tabular-nums text-gray-400">
@@ -246,14 +284,14 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5">
                       {heroEntry && (
                         <Image
                           src={heroEntry.image}
                           alt={heroEntry.nameKo}
-                          width={40}
-                          height={40}
-                          className="h-10 w-10 shrink-0 rounded-full border border-white/15 object-cover"
+                          width={38}
+                          height={38}
+                          className="h-9.5 w-9.5 shrink-0 rounded-full border border-white/15 object-cover"
                         />
                       )}
                       <div className="min-w-0">
@@ -268,15 +306,15 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                         ) : (
                           <p className="truncate text-base font-bold text-white">{entry.player.playerNickname}</p>
                         )}
-                        <p className="text-xs text-gray-400">
+                        <p className="truncate text-xs text-gray-400">
                           {entry.player.primaryRole ? HeroRoleLabelMap[entry.player.primaryRole] : "-"}
                           {heroEntry ? ` · 주력 ${heroEntry.nameKo}` : ""}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-auto flex items-baseline justify-between border-t border-white/8 pt-2.5 tabular-nums">
-                      <span className="text-2xl font-bold text-white">
+                    <div className="mt-auto flex items-baseline justify-between border-t border-white/8 pt-2 tabular-nums">
+                      <span className="text-xl font-bold text-white sm:text-2xl">
                         {activeMetric.formatValue(entry.value, effectivePerMinute)}
                       </span>
                       <span className="text-xs text-gray-400">KDA {entry.player.kda.toFixed(2)}</span>
@@ -287,16 +325,16 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
             })}
           </section>
 
-          {/* 전체 순위 리스트 */}
-          <section className="overflow-x-auto rounded-[14px] border border-white/10 bg-white/3">
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-xs text-gray-400">
+          {/* 전체 순위 리스트 (모바일 2줄 스택 / 데스크톱 4열 그리드) */}
+          <section className="overflow-hidden rounded-[14px] border border-white/10 bg-white/3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3.5 py-3 text-xs text-gray-400 sm:px-4">
               <span>
                 <strong className="font-semibold text-white">{activeMetric.label}</strong> 전체 순위 ({entries.length}명)
               </span>
               {clubAvgValue !== null && (
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
                   <span className="inline-block h-3 w-0.5 bg-white/80" aria-hidden="true" />
-                  동호회 평균 ({activeMetric.formatValue(clubAvgValue, effectivePerMinute)})
+                  평균 {activeMetric.formatValue(clubAvgValue, effectivePerMinute)}
                 </span>
               )}
             </div>
@@ -307,18 +345,83 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                 return (
                   <li
                     key={entry.player.playerId}
-                    className="grid grid-cols-[2rem_minmax(0,11rem)_1fr_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-white/5 sm:grid-cols-[2.5rem_13rem_1fr_7.5rem]"
+                    className="px-3.5 py-3 transition-colors hover:bg-white/5 sm:grid sm:grid-cols-[2.5rem_13rem_1fr_7.5rem] sm:items-center sm:gap-3 sm:px-4"
                   >
-                    <span className="text-right text-xs font-semibold tabular-nums text-gray-400">{idx + 1}</span>
+                    {/* 모바일 전용 2줄 구성 */}
+                    <div className="space-y-2 sm:hidden">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="w-6 shrink-0 text-xs font-semibold tabular-nums text-gray-400">
+                            #{idx + 1}
+                          </span>
+                          {heroEntry && (
+                            <Image
+                              src={heroEntry.image}
+                              alt={heroEntry.nameKo}
+                              width={24}
+                              height={24}
+                              className="h-6 w-6 shrink-0 rounded-full border border-white/15 object-cover"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              {onSelectPlayer ? (
+                                <button
+                                  type="button"
+                                  onClick={() => onSelectPlayer(entry.player.playerId)}
+                                  className="truncate text-left text-sm font-semibold text-white hover:text-cyan-300"
+                                >
+                                  {entry.player.playerNickname}
+                                </button>
+                              ) : (
+                                <span className="truncate text-sm font-semibold text-white">
+                                  {entry.player.playerNickname}
+                                </span>
+                              )}
+                              {entry.player.primaryRole && (
+                                <span className="shrink-0 rounded bg-white/8 px-1.5 py-0.5 text-[10px] font-medium text-gray-300">
+                                  {ROLE_SHORT_LABEL[entry.player.primaryRole]}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] tabular-nums text-gray-400">
+                              {entry.player.totalGames}판 · 승률 {entry.player.winRate}%
+                            </p>
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-sm font-bold tabular-nums text-white">
+                          {activeMetric.formatValue(entry.value, effectivePerMinute)}
+                        </span>
+                      </div>
 
-                    <div className="flex min-w-0 items-center gap-2">
+                      <div className="relative h-2 w-full overflow-hidden rounded-full bg-white/8">
+                        <div
+                          className={`h-full rounded-full ${activeMetric.barColorClass}`}
+                          style={{ width: `${entry.barPercent}%` }}
+                        />
+                        {clubAvgMarkerPercent !== null && (
+                          <div
+                            className="absolute inset-y-0 w-0.5 bg-white/85"
+                            style={{ left: `${clubAvgMarkerPercent}%` }}
+                            title="동호회 평균"
+                          />
+                        )}
+                      </div>
+                    </div>
+
+                    {/* 데스크톱 4열 구성 */}
+                    <span className="hidden text-right text-xs font-semibold tabular-nums text-gray-400 sm:block">
+                      {idx + 1}
+                    </span>
+
+                    <div className="hidden min-w-0 items-center gap-2 sm:flex">
                       {heroEntry && (
                         <Image
                           src={heroEntry.image}
                           alt={heroEntry.nameKo}
                           width={26}
                           height={26}
-                          className="h-6.5 w-6.5 shrink-0 rounded-full border border-white/15 object-cover max-sm:hidden"
+                          className="h-6.5 w-6.5 shrink-0 rounded-full border border-white/15 object-cover"
                         />
                       )}
                       <div className="min-w-0">
@@ -348,7 +451,7 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                       </div>
                     </div>
 
-                    <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-white/8">
+                    <div className="relative hidden h-2.5 w-full overflow-hidden rounded-full bg-white/8 sm:block">
                       <div
                         className={`h-full rounded-full ${activeMetric.barColorClass}`}
                         style={{ width: `${entry.barPercent}%` }}
@@ -362,7 +465,7 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                       )}
                     </div>
 
-                    <span className="text-right text-sm font-bold tabular-nums text-white">
+                    <span className="hidden text-right text-sm font-bold tabular-nums text-white sm:block">
                       {activeMetric.formatValue(entry.value, effectivePerMinute)}
                     </span>
                   </li>
