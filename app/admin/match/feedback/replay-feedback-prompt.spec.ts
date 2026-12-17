@@ -113,6 +113,13 @@ describe("buildReplayFeedbackPrompt (경기, 판 하나)", () => {
     expect(prompt).toContain("```players");
   });
 
+  it("미리 정한 경기 평가 지표와 데이터에 없는 지표 금지를 넣는다", () => {
+    expect(prompt).not.toContain("세계적인");
+    expect(prompt).toContain("## 평가 지표");
+    expect(prompt).toContain("2~3개를 골라");
+    expect(prompt).toContain("데이터에 없는 지표는 평가하지 마");
+  });
+
   it("무승부는 무승부로 표기한다", () => {
     const draw = {
       ...game,
@@ -164,6 +171,14 @@ describe("buildDraftFeedbackPrompt (밴픽, 판 하나)", () => {
 
   it("이 판의 명단을 넣는다", () => {
     expect(prompt).toContain("| 김민행 | Foo | 제이나 (Jaina) |");
+  });
+
+  it("미리 정한 밴픽 평가 지표와 고정된 compare 항목을 넣는다", () => {
+    expect(prompt).not.toContain("세계적인");
+    expect(prompt).toContain("## 밴픽 평가 지표");
+    expect(prompt).toContain("4. 강해지는 시점");
+    expect(prompt).toContain("7. 실행 난이도");
+    expect(prompt).toContain("`운영`, `전장 궁합`, `한타력`, `초반 주도권`, `후반 강함`, `상성 우위`, `숙련도`, `쉬운 운용`");
   });
 
   it("리플레이 속 밴픽 이벤트의 위치와 읽는 법을 알려준다", () => {
