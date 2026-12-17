@@ -1,4 +1,5 @@
 import type { Hero, HeroRole, TalentTier, GameMap, Talent } from "@/domain/hots/models";
+import type { GameTimeline } from "./game-timeline";
 
 export type RawTalentRecord = Partial<Record<`${TalentTier}`, string | null>>;
 
@@ -46,6 +47,8 @@ export type RawGame = {
   readonly map: string;
   readonly team1: RawTeam;
   readonly team2: RawTeam;
+  /** 리플레이에서 추출한 경기 시계열. 기록이 있을 때만 존재 */
+  readonly timeline?: GameTimeline;
 };
 
 export type RawReplayImportData = Record<string, ReadonlyArray<RawGame>>;

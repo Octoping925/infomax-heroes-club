@@ -1,5 +1,6 @@
 import { prisma } from "@/config/prisma";
 import { fetchPlayerMap } from "@/app/api/stats/utils/player";
+import { parseStoredGameTimeline } from "@/domain/hots/types/game-timeline";
 import type { MatchHistoryItem } from "@/domain/hots/types/match-contract";
 import { resolveTalentPicks } from "@/domain/hots/service/talent-resolver";
 import { Prisma } from "@/generated/prisma/client";
@@ -8,7 +9,7 @@ import { toPlayerStats } from "./common";
 
 export async function getMatchHistory(
   take: number,
-  options: { readonly matchId?: string } = {},
+  options: { readonly matchId?: string; readonly includeTimeline?: boolean } = {},
 ): Promise<MatchHistoryItem[]> {
   const playerMap = await fetchPlayerMap();
 
@@ -107,12 +108,13 @@ export async function getMatchHistory(
 
   // 본문(최대 5만 자)은 싣지 않고 유무만 싣는다. ISR 페이로드가 가볍고, 전적 카드가 추가 요청 없이 버튼을 띄운다.
   const matchIds = matches.map((match) => match.id);
-  const [gamesWithFeedback, matchesWithSummary] = await Promise.all([
+  const [gamesWithFeedback, matchesWithSummary, timelineMap] = await Promise.all([
     prisma.game.findMany({
       where: { matchId: { in: matchIds }, OR: [{ feedback: { not: null } }, { draftFeedback: { not: null } }] },
       select: { id: true, matchId: true },
     }),
     prisma.match.findMany({ where: { id: { in: matchIds }, summary: { not: null } }, select: { id: true } }),
+    options.includeTimeline && matchIds.length > 0 ? fetchGameTimelineMap(matchIds) : Promise.resolve(new Map()),
   ]);
   const gameIdsWithFeedback = new Set(gamesWithFeedback.map((game) => game.id));
   const matchIdsWithFeedback = new Set([
@@ -178,6 +180,7 @@ export async function getMatchHistory(
         map: game.map,
         winnerTeamNumber: game.winnerTeamNumber,
         hasFeedback: gameIdsWithFeedback.has(game.id),
+        ...(options.includeTimeline ? { timeline: timelineMap.get(game.id) ?? null } : {}),
         teams: game.teams.map((team) => ({
           id: team.id,
           teamNumber: team.teamNumber,
@@ -206,4 +209,30 @@ export async function getMatchHistory(
       };
     }),
   }));
+}
+
+/**
+ * 피드백 상세 화면에서만 시계열 JSONB를 별도 조회해 목록 ISR 페이로드를 가볍게 유지한다.
+ * 마이그레이션 적용 전(P2022)에는 빈 맵으로 폴백해 기존 피드백 화면이 깨지지 않게 한다.
+ */
+async function fetchGameTimelineMap(matchIds: ReadonlyArray<string>) {
+  try {
+    const rows = await prisma.game.findMany({
+      where: { matchId: { in: [...matchIds] }, timeline: { not: Prisma.DbNull } },
+      select: { id: true, timeline: true },
+    });
+    const map = new Map<string, ReturnType<typeof parseStoredGameTimeline>>();
+    for (const row of rows) {
+      const parsed = parseStoredGameTimeline(row.timeline);
+      if (parsed) {
+        map.set(row.id, parsed);
+      }
+    }
+    return map;
+  } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2022") {
+      return new Map<string, ReturnType<typeof parseStoredGameTimeline>>();
+    }
+    throw error;
+  }
 }

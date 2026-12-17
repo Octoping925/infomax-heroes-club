@@ -8,12 +8,15 @@ import { type ReactNode, useState } from "react";
 import { FeedbackMarkdown } from "@/components/FeedbackMarkdown";
 import { HERO_CATALOG } from "@/domain/hots/constants";
 import { MAP_CATALOG } from "@/domain/hots/constants/maps";
+import type { Hero } from "@/domain/hots/models";
 import type { MatchFeedback, MatchHistoryGame, MatchHistoryItem } from "@/domain/hots/types/match-contract";
 import { Ban } from "../../components/Ban";
 import { GameCard } from "../../components/GameCard";
 import { formatGameLength, WINNER_BORDER_TOP } from "../../components/MatchCard";
 import { useMatchResult } from "../../hooks/useMatchResult";
 import { buildDraftPhases, type DraftPhase, type DraftStep } from "./draft-timeline";
+import { GameOverviewStrip } from "./GameOverviewStrip";
+import { GameTimelineChart } from "./GameTimelineChart";
 
 interface FeedbackViewProps {
   readonly match: MatchHistoryItem;
@@ -37,6 +40,17 @@ export function FeedbackView({ match, feedback }: FeedbackViewProps) {
   const gameFeedback = selectedGame ? feedback.games[selectedGame.id] : undefined;
   const draftPhases = selectedGame ? buildDraftPhases(selectedGame.teams) : null;
   const teamNames: Record<number, string> = { 1: team1Name, 2: team2Name };
+  const feedbackTeamNames: Readonly<Record<1 | 2, string>> = { 1: team1Name, 2: team2Name };
+  const matchHeroes = new Set<Hero>(
+    match.games.flatMap((game) =>
+      game.teams.flatMap((team) => [...team.members.map((m) => m.hero), ...team.bans.map((b) => b.hero)]),
+    ),
+  );
+  const selectedGameHeroes = selectedGame
+    ? new Set<Hero>(
+        selectedGame.teams.flatMap((team) => [...team.members.map((m) => m.hero), ...team.bans.map((b) => b.hero)]),
+      )
+    : matchHeroes;
 
   return (
     <div className="space-y-4">
@@ -103,7 +117,7 @@ export function FeedbackView({ match, feedback }: FeedbackViewProps) {
 
           {selectedTab === SUMMARY_TAB && feedback.summary !== null && (
             <Panel>
-              <FeedbackMarkdown markdown={feedback.summary} />
+              <FeedbackMarkdown markdown={feedback.summary} teamNames={feedbackTeamNames} activeHeroes={matchHeroes} />
             </Panel>
           )}
 
@@ -135,19 +149,38 @@ export function FeedbackView({ match, feedback }: FeedbackViewProps) {
               </div>
 
               {gameView === "game" ? (
-                <Panel>
-                  {gameFeedback?.feedback ? (
-                    <FeedbackMarkdown markdown={gameFeedback.feedback} />
-                  ) : (
-                    <p className="text-gray-500">경기 피드백 없음</p>
-                  )}
-                  <details className="mt-4 border-t border-white/10 pt-3">
-                    <summary className="cursor-pointer text-base font-bold text-gray-400">📊 경기 기록 보기</summary>
-                    <div className="mt-3">
-                      <GameCard game={selectedGame} team1Name={team1Name} team2Name={team2Name} />
-                    </div>
-                  </details>
-                </Panel>
+                <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+                  <div className="space-y-3 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto scrollbar-hide">
+                    <GameOverviewStrip game={selectedGame} team1Name={team1Name} team2Name={team2Name} />
+                  </div>
+                  <Panel>
+                    {selectedGame.timeline && (
+                      <GameTimelineChart
+                        timeline={selectedGame.timeline}
+                        gameLength={selectedGame.gameLength}
+                        team1Name={team1Name}
+                        team2Name={team2Name}
+                      />
+                    )}
+                    {gameFeedback?.feedback ? (
+                      <FeedbackMarkdown
+                        markdown={gameFeedback.feedback}
+                        teamNames={feedbackTeamNames}
+                        activeHeroes={selectedGameHeroes}
+                      />
+                    ) : (
+                      <p className="text-gray-500">경기 피드백 없음</p>
+                    )}
+                    <details className="mt-4 border-t border-white/10 pt-3">
+                      <summary className="cursor-pointer text-base font-bold text-gray-400">
+                        📊 선수별 상세 기록·특성 보기
+                      </summary>
+                      <div className="mt-3">
+                        <GameCard game={selectedGame} team1Name={team1Name} team2Name={team2Name} />
+                      </div>
+                    </details>
+                  </Panel>
+                </div>
               ) : (
                 // 넓은 화면에선 밴픽 진행을 왼쪽에 고정해 두고 오른쪽에서 밴픽 피드백을 읽는다.
                 <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
@@ -168,7 +201,11 @@ export function FeedbackView({ match, feedback }: FeedbackViewProps) {
                   </div>
                   <Panel>
                     {gameFeedback?.draftFeedback ? (
-                      <FeedbackMarkdown markdown={gameFeedback.draftFeedback} />
+                      <FeedbackMarkdown
+                        markdown={gameFeedback.draftFeedback}
+                        teamNames={feedbackTeamNames}
+                        activeHeroes={selectedGameHeroes}
+                      />
                     ) : (
                       <p className="text-gray-500">밴픽 피드백 없음</p>
                     )}

@@ -75,6 +75,57 @@ describe("decodeReplayRuntime", () => {
     expect(result.game.team1.bans).toEqual(["가로쉬"]);
     expect("banDraftOrders" in result.game.team1).toBe(false);
     expect(result.game.team1.players.some((player) => "draftOrder" in player)).toBe(false);
+    expect("timeline" in result.game).toBe(false);
+  });
+
+  it("extracts periodic XP samples and hero death events relative to GatesOpen", () => {
+    const fixed = (xp: number) => xp * 4096;
+    const xpEvent = (secondsAfterOpen: number, team: 1 | 2, level: number, minionXp: number, heroXp = 0) => ({
+      _eventid: 10,
+      m_eventName: "PeriodicXPBreakdown",
+      _gameloop: 610 + secondsAfterOpen * 16,
+      m_intData: [
+        { m_key: "Team", m_value: team },
+        { m_key: "TeamLevel", m_value: level },
+      ],
+      m_fixedData: [
+        { m_key: "MinionXP", m_value: fixed(minionXp) },
+        { m_key: "HeroXP", m_value: fixed(heroXp) },
+      ],
+    });
+    const deathEvent = (secondsAfterOpen: number, victimTrackerId: number) => ({
+      _eventid: 10,
+      m_eventName: "PlayerDeath",
+      _gameloop: 610 + secondsAfterOpen * 16,
+      m_intData: [{ m_key: "PlayerID", m_value: victimTrackerId }],
+    });
+
+    const result = normalizeDecodedReplay(
+      decodeReplayRuntime(
+        createRuntime({
+          extraTrackerEvents: [
+            xpEvent(60, 1, 2, 1200, 300),
+            xpEvent(60, 2, 2, 1100, 0),
+            xpEvent(120, 1, 4, 3000, 600),
+            xpEvent(120, 2, 3, 2500, 200),
+            deathEvent(90, 6), // 2팀(trackerId 6) 사망 → 1팀 킬
+            deathEvent(110, 1), // 1팀(trackerId 1) 사망 → 2팀 킬
+          ],
+        }),
+      ),
+    );
+
+    expect(result.game.timeline).toEqual({
+      samples: [
+        { seconds: 0, team1Level: 1, team2Level: 1, team1Xp: 0, team2Xp: 0 },
+        { seconds: 60, team1Level: 2, team2Level: 2, team1Xp: 1500, team2Xp: 1100 },
+        { seconds: 120, team1Level: 4, team2Level: 3, team1Xp: 3600, team2Xp: 2700 },
+      ],
+      kills: [
+        { seconds: 90, killerTeam: 1, victimHero: "Abathur" },
+        { seconds: 110, killerTeam: 2, victimHero: "Abathur" },
+      ],
+    });
   });
 });
 
@@ -82,6 +133,7 @@ function createRuntime(
   options: {
     readonly banAttributes?: Readonly<Record<number, string>>;
     readonly draftEvents?: ReadonlyArray<Record<string, unknown>>;
+    readonly extraTrackerEvents?: ReadonlyArray<Record<string, unknown>>;
   } = {},
 ): ParsedReplayRuntime {
   const handles = Array.from({ length: 10 }, (_, index) => `3-Hero-1-${index + 1}`);
@@ -146,6 +198,7 @@ function createRuntime(
       ...(options.draftEvents ?? []),
       ...playerInitEvents,
       { _eventid: 10, m_eventName: "GatesOpen", _gameloop: 610 },
+      ...(options.extraTrackerEvents ?? []),
       {
         _eventid: 11,
         m_instanceList: [

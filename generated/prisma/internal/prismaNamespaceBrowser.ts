@@ -173,6 +173,7 @@ export const GameScalarFieldEnum = {
   winnerTeamNumber: 'winnerTeamNumber',
   feedback: 'feedback',
   draftFeedback: 'draftFeedback',
+  timeline: 'timeline',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

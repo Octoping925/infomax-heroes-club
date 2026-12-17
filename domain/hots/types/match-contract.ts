@@ -1,4 +1,7 @@
 import type { GameMap, Hero, HeroRole, GameResult, MatchType, Talent } from "@/domain/hots/models";
+import type { GameTimeline } from "./game-timeline";
+
+export type { GameTimeline, GameTimelineKill, GameTimelineSample } from "./game-timeline";
 
 export type MatchHistoryPlayer = {
   readonly id: string;
@@ -60,6 +63,8 @@ export type MatchHistoryGame = {
   readonly winnerTeamNumber: number | null;
   /** 경기 또는 밴픽 피드백이 있는지. 본문은 /api/matches/[matchId]/feedback에서 가져온다. */
   readonly hasFeedback: boolean;
+  /** 리플레이에서 추출한 경기 시계열(레벨·경험치·킬). 과거 경기·수동 입력은 null */
+  readonly timeline?: GameTimeline | null;
   readonly teams: MatchHistoryGameTeam[];
 };
 

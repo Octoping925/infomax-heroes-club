@@ -3,6 +3,7 @@ import { HERO_CATALOG } from "@/domain/hots/constants/hero-catalog";
 import { MAP_CATALOG } from "@/domain/hots/constants/maps";
 import type { Hero } from "@/domain/hots/models/hero";
 import type { GameMap } from "@/domain/hots/models/map";
+import type { GameTimeline, GameTimelineKill, GameTimelineSample } from "@/domain/hots/types/game-timeline";
 import type { NormalizedReplay, ReplayImportPlayer, ReplayImportTeam } from "./contracts";
 import { getSuggestedPlayerNickname } from "./player-aliases";
 import { ReplayParseError } from "./replay-errors";
@@ -141,6 +142,7 @@ export function normalizeDecodedReplay(
   const team1 = normalizeTeam(teams[0], readTeamIds(teams[0]), normalizedPlayers, bans["0"], winner === 0);
   const team2 = normalizeTeam(teams[1], readTeamIds(teams[1]), normalizedPlayers, bans["1"], winner === 1);
   const build = readBuild(match);
+  const timeline = normalizeTimeline(match.timeline);
 
   return {
     build,
@@ -156,6 +158,7 @@ export function normalizeDecodedReplay(
       map: MAP_CATALOG[map].nameKo,
       team1,
       team2,
+      ...(timeline ? { timeline } : {}),
     },
     warnings: [],
   };
@@ -225,6 +228,68 @@ function normalizeTeam(
 // draft 토큰 직렬화(canonicalJson)가 undefined 값을 거부하므로 값이 없으면 키 자체를 뺀다.
 function draftOrderField(value: unknown): { draftOrder?: number } {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? { draftOrder: value } : {};
+}
+
+function tryReadHero(value: unknown): Hero | null {
+  if (typeof value !== "string" || value.trim().length === 0) {
+    return null;
+  }
+  try {
+    return readHero(value);
+  } catch {
+    return null;
+  }
+}
+
+function normalizeTimeline(raw: unknown): GameTimeline | undefined {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const rawSamples = Array.isArray(obj.samples) ? obj.samples : [];
+  const rawKills = Array.isArray(obj.kills) ? obj.kills : [];
+
+  const samples: GameTimelineSample[] = [];
+  for (const entry of rawSamples) {
+    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) continue;
+    const item = entry as Record<string, unknown>;
+    if (
+      typeof item.seconds !== "number" ||
+      typeof item.team1Level !== "number" ||
+      typeof item.team2Level !== "number" ||
+      typeof item.team1Xp !== "number" ||
+      typeof item.team2Xp !== "number"
+    ) {
+      continue;
+    }
+    samples.push({
+      seconds: toNonNegativeInt(item.seconds),
+      team1Level: toNonNegativeInt(item.team1Level),
+      team2Level: toNonNegativeInt(item.team2Level),
+      team1Xp: toNonNegativeInt(item.team1Xp),
+      team2Xp: toNonNegativeInt(item.team2Xp),
+    });
+  }
+
+  const kills: GameTimelineKill[] = [];
+  for (const entry of rawKills) {
+    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) continue;
+    const item = entry as Record<string, unknown>;
+    if (typeof item.seconds !== "number" || (item.killerTeam !== 1 && item.killerTeam !== 2)) {
+      continue;
+    }
+    const hero = tryReadHero(item.victimHero);
+    kills.push({
+      seconds: toNonNegativeInt(item.seconds),
+      killerTeam: item.killerTeam,
+      ...(hero ? { victimHero: hero } : {}),
+    });
+  }
+
+  if (samples.length === 0 && kills.length === 0) {
+    return undefined;
+  }
+  return { samples, kills };
 }
 
 function readTwoTeams(value: unknown): [Record<string, unknown>, Record<string, unknown>] {

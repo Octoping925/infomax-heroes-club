@@ -13,6 +13,8 @@ const TRACKER_HERO_BANNED_EVENT_ID = 13;
 const TRACKER_HERO_PICKED_EVENT_ID = 14;
 const WINDOWS_EPOCH_OFFSET_MS = 11_644_473_600_000;
 const GAME_LOOPS_PER_SECOND = 16;
+const FIXED_POINT_SCALE = 4096;
+const XP_BREAKDOWN_KEYS = new Set(["MinionXP", "CreepXP", "StructureXP", "HeroXP", "TrickleXP"]);
 const CORE_UNIT_TYPES = new Set(["KingsCore", "VanndarStormpike", "DrekThar"]);
 
 const TEAM_BAN_ATTRIBUTE_IDS = {
@@ -31,6 +33,37 @@ type MutablePlayer = {
 };
 
 type DecodedBan = { hero: string; draftOrder?: number };
+
+type RawXpEvent = {
+  readonly gameloop: number;
+  readonly team: 1 | 2;
+  readonly level: number;
+  readonly xp: number;
+};
+
+type RawDeathEvent = {
+  readonly gameloop: number;
+  readonly victimTrackerId: number;
+};
+
+type DecodedTimelineSample = {
+  readonly seconds: number;
+  readonly team1Level: number;
+  readonly team2Level: number;
+  readonly team1Xp: number;
+  readonly team2Xp: number;
+};
+
+type DecodedTimelineKill = {
+  readonly seconds: number;
+  readonly killerTeam: 1 | 2;
+  readonly victimHero?: string;
+};
+
+type DecodedTimeline = {
+  readonly samples: ReadonlyArray<DecodedTimelineSample>;
+  readonly kills: ReadonlyArray<DecodedTimelineKill>;
+};
 
 export function parseAndNormalizeReplay(
   source: Buffer,
@@ -89,6 +122,8 @@ export function decodeReplayRuntime(runtime: ParsedReplayRuntime): unknown {
   let gatesOpenLoop = 0;
   let finalGameLoop = readNonNegativeNumber(runtime.header.m_elapsedGameLoops);
   const draftEvents: Record<string, unknown>[] = [];
+  const rawXpEvents: RawXpEvent[] = [];
+  const rawDeathEvents: RawDeathEvent[] = [];
   for (const rawEvent of trackerEvents) {
     const event = readObject(rawEvent);
     if (event._eventid === TRACKER_HERO_BANNED_EVENT_ID || event._eventid === TRACKER_HERO_PICKED_EVENT_ID) {
@@ -123,6 +158,22 @@ export function decodeReplayRuntime(runtime: ParsedReplayRuntime): unknown {
       continue;
     }
 
+    if (event._eventid === TRACKER_STAT_EVENT_ID && eventName === "PeriodicXPBreakdown") {
+      const xpEvent = readPeriodicXpEvent(event);
+      if (xpEvent) {
+        rawXpEvents.push(xpEvent);
+      }
+      continue;
+    }
+
+    if (event._eventid === TRACKER_STAT_EVENT_ID && eventName === "PlayerDeath") {
+      const deathEvent = readPlayerDeathEvent(event);
+      if (deathEvent) {
+        rawDeathEvents.push(deathEvent);
+      }
+      continue;
+    }
+
     if (event._eventid === TRACKER_SCORE_EVENT_ID) {
       applyScoreEvent(event, trackerPlayerIds, players);
       continue;
@@ -151,6 +202,7 @@ export function decodeReplayRuntime(runtime: ParsedReplayRuntime): unknown {
   const winner = winningTeams.size === 1 ? Array.from(winningTeams)[0] : null;
   const bans = readBans(attributes);
   applyDraftOrder(draftEvents, bans, playerIdBySlot, players);
+  const timeline = buildDecodedTimeline(rawXpEvents, rawDeathEvents, gatesOpenLoop, trackerPlayerIds, players);
 
   return {
     status: 1,
@@ -163,9 +215,141 @@ export function decodeReplayRuntime(runtime: ParsedReplayRuntime): unknown {
       winner,
       teams,
       bans,
+      ...(timeline ? { timeline } : {}),
     },
     players,
   };
+}
+
+function readOptionalNonNegativeInt(value: unknown): number | null {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+function readStatNumberByKey(entries: unknown, key: string): number | null {
+  if (!Array.isArray(entries)) {
+    return null;
+  }
+  for (const rawEntry of entries) {
+    if (typeof rawEntry !== "object" || rawEntry === null || Array.isArray(rawEntry)) {
+      continue;
+    }
+    const entry = rawEntry as Record<string, unknown>;
+    if (readOptionalString(entry.m_key) === key && typeof entry.m_value === "number" && Number.isFinite(entry.m_value)) {
+      return entry.m_value;
+    }
+  }
+  return null;
+}
+
+function readPeriodicXpEvent(event: Record<string, unknown>): RawXpEvent | null {
+  const gameloop = readOptionalNonNegativeInt(event._gameloop);
+  const team = readStatNumberByKey(event.m_intData, "Team");
+  const level = readStatNumberByKey(event.m_intData, "TeamLevel");
+  if (gameloop === null || (team !== 1 && team !== 2) || level === null || level < 0) {
+    return null;
+  }
+
+  let fixedXpSum = 0;
+  if (Array.isArray(event.m_fixedData)) {
+    for (const rawEntry of event.m_fixedData) {
+      if (typeof rawEntry !== "object" || rawEntry === null || Array.isArray(rawEntry)) {
+        continue;
+      }
+      const entry = rawEntry as Record<string, unknown>;
+      const key = readOptionalString(entry.m_key);
+      if (key && XP_BREAKDOWN_KEYS.has(key) && typeof entry.m_value === "number" && Number.isFinite(entry.m_value)) {
+        fixedXpSum += Math.max(0, entry.m_value);
+      }
+    }
+  }
+
+  return {
+    gameloop,
+    team,
+    level: Math.round(level),
+    xp: Math.max(0, Math.round(fixedXpSum / FIXED_POINT_SCALE)),
+  };
+}
+
+function readPlayerDeathEvent(event: Record<string, unknown>): RawDeathEvent | null {
+  const gameloop = readOptionalNonNegativeInt(event._gameloop);
+  const victimTrackerId = readStatNumberByKey(event.m_intData, "PlayerID");
+  if (gameloop === null || victimTrackerId === null || !Number.isSafeInteger(victimTrackerId)) {
+    return null;
+  }
+  return { gameloop, victimTrackerId };
+}
+
+function loopToSeconds(gameloop: number, gatesOpenLoop: number): number {
+  return Math.max(0, Math.round((gameloop - gatesOpenLoop) / GAME_LOOPS_PER_SECOND));
+}
+
+function buildDecodedTimeline(
+  xpEvents: ReadonlyArray<RawXpEvent>,
+  deathEvents: ReadonlyArray<RawDeathEvent>,
+  gatesOpenLoop: number,
+  trackerPlayerIds: ReadonlyMap<number, string>,
+  players: Record<string, MutablePlayer>,
+): DecodedTimeline | undefined {
+  const bySecond = new Map<number, { team1Level?: number; team2Level?: number; team1Xp?: number; team2Xp?: number }>();
+  for (const event of xpEvents) {
+    const seconds = loopToSeconds(event.gameloop, gatesOpenLoop);
+    const bucket = bySecond.get(seconds) ?? {};
+    if (event.team === 1) {
+      bucket.team1Level = event.level;
+      bucket.team1Xp = event.xp;
+    } else {
+      bucket.team2Level = event.level;
+      bucket.team2Xp = event.xp;
+    }
+    bySecond.set(seconds, bucket);
+  }
+
+  const sortedSeconds = Array.from(bySecond.keys()).toSorted((a, b) => a - b);
+  const samples: DecodedTimelineSample[] = [];
+  let lastTeam1Level = 1;
+  let lastTeam2Level = 1;
+  let lastTeam1Xp = 0;
+  let lastTeam2Xp = 0;
+
+  if (sortedSeconds.length > 0 && sortedSeconds[0] > 0) {
+    samples.push({ seconds: 0, team1Level: 1, team2Level: 1, team1Xp: 0, team2Xp: 0 });
+  }
+
+  for (const seconds of sortedSeconds) {
+    const bucket = bySecond.get(seconds);
+    if (!bucket) continue;
+    if (bucket.team1Level !== undefined) lastTeam1Level = bucket.team1Level;
+    if (bucket.team2Level !== undefined) lastTeam2Level = bucket.team2Level;
+    if (bucket.team1Xp !== undefined) lastTeam1Xp = bucket.team1Xp;
+    if (bucket.team2Xp !== undefined) lastTeam2Xp = bucket.team2Xp;
+    samples.push({
+      seconds,
+      team1Level: lastTeam1Level,
+      team2Level: lastTeam2Level,
+      team1Xp: lastTeam1Xp,
+      team2Xp: lastTeam2Xp,
+    });
+  }
+
+  const kills: DecodedTimelineKill[] = [];
+  for (const event of deathEvents) {
+    const playerId = trackerPlayerIds.get(event.victimTrackerId);
+    const victim = playerId ? players[playerId] : undefined;
+    if (!victim) continue;
+    const killerTeam: 1 | 2 = victim.team === 0 ? 2 : 1;
+    kills.push({
+      seconds: loopToSeconds(event.gameloop, gatesOpenLoop),
+      killerTeam,
+      ...(victim.hero ? { victimHero: victim.hero } : {}),
+    });
+  }
+  kills.sort((a, b) => a.seconds - b.seconds);
+
+  if (samples.length === 0 && kills.length === 0) {
+    return undefined;
+  }
+  return { samples, kills };
 }
 
 function applyScoreEvent(
