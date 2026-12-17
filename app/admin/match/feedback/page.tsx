@@ -466,6 +466,7 @@ export default function MatchFeedbackPage() {
                       markdown={draft}
                       teamNames={previewTeamNames}
                       activeHeroes={previewActiveHeroes}
+                      showParseWarnings
                     />
                   ) : (
                     <p className="text-gray-500">내용 없음</p>

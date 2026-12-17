@@ -1,9 +1,15 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { HERO_CATALOG } from "@/domain/hots/constants/hero-catalog";
 import type { Hero } from "@/domain/hots/models";
+import { FeedbackBlockRenderer } from "./feedback/blocks/FeedbackBlockRenderer";
+import {
+  type CustomBlockLanguage,
+  isCustomFeedbackBlockLanguage,
+  parseCustomFeedbackBlock,
+} from "./feedback/blocks/parse-blocks";
 import { type InlineHighlightContext, type InlineToken, tokenizeFeedbackInline } from "./feedback/inline-highlight";
 import { splitMarkdownSections } from "./feedback/sections";
 
@@ -11,6 +17,8 @@ export interface FeedbackMarkdownProps {
   readonly markdown: string;
   readonly teamNames?: Readonly<Partial<Record<1 | 2, string>>>;
   readonly activeHeroes?: ReadonlySet<Hero>;
+  /** true이면 커스텀 JSON 블록 파싱 실패 시 폴백 코드 위에 경고 배지를 표시한다(관리자 미리보기용). */
+  readonly showParseWarnings?: boolean;
 }
 
 const TOC_MIN_SECTIONS = 3;
@@ -87,8 +95,39 @@ function highlightDirectStrings(children: ReactNode, context: InlineHighlightCon
   return children;
 }
 
+const LANGUAGE_CLASS_REGEX = /\blanguage-([a-zA-Z0-9_-]+)/;
+
+function flattenText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(flattenText).join("");
+  }
+  return "";
+}
+
+function extractCustomBlock(
+  children: ReactNode,
+): { readonly language: CustomBlockLanguage; readonly source: string } | null {
+  const child = Array.isArray(children) ? children[0] : children;
+  if (!isValidElement<{ className?: string; children?: ReactNode }>(child)) {
+    return null;
+  }
+  const className = child.props.className ?? "";
+  const match = LANGUAGE_CLASS_REGEX.exec(className);
+  if (!match) {
+    return null;
+  }
+  const rawLang = match[1].toLowerCase();
+  if (!isCustomFeedbackBlockLanguage(rawLang)) {
+    return null;
+  }
+  return { language: rawLang, source: flattenText(child.props.children) };
+}
+
 // raw HTML은 렌더하지 않는다(react-markdown 기본값). rehype-raw를 추가하지 말 것.
-function createComponents(context: InlineHighlightContext): Components {
+function createComponents(context: InlineHighlightContext, showParseWarnings: boolean): Components {
   const hl = (children: ReactNode) => highlightDirectStrings(children, context);
 
   return {
@@ -113,11 +152,32 @@ function createComponents(context: InlineHighlightContext): Components {
       </blockquote>
     ),
     code: ({ children }) => <code className="rounded bg-white/10 px-1 py-0.5 text-[0.9em]">{children}</code>,
-    pre: ({ children }) => (
-      <pre className="my-2 overflow-x-auto rounded-lg bg-black/40 p-3 text-sm [&_code]:bg-transparent [&_code]:p-0">
-        {children}
-      </pre>
-    ),
+    pre: ({ children }) => {
+      const custom = extractCustomBlock(children);
+      if (custom) {
+        const parsed = parseCustomFeedbackBlock(custom.language, custom.source, context.teamNames);
+        if (parsed.ok) {
+          return <FeedbackBlockRenderer block={parsed.block} teamNames={context.teamNames} />;
+        }
+        return (
+          <div className="my-2 space-y-1.5">
+            {showParseWarnings && (
+              <p className="rounded-lg border border-amber-400/35 bg-amber-400/10 px-3 py-1.5 text-xs text-amber-200">
+                ⚠️ <code>{custom.language}</code> 시각화 블록 파싱 실패 ({parsed.reason}) — 일반 코드로 표시합니다.
+              </p>
+            )}
+            <pre className="overflow-x-auto rounded-lg bg-black/40 p-3 text-sm [&_code]:bg-transparent [&_code]:p-0">
+              {children}
+            </pre>
+          </div>
+        );
+      }
+      return (
+        <pre className="my-2 overflow-x-auto rounded-lg bg-black/40 p-3 text-sm [&_code]:bg-transparent [&_code]:p-0">
+          {children}
+        </pre>
+      );
+    },
     table: ({ children }) => (
       <div className="my-3 overflow-x-auto rounded-lg border border-white/10">
         <table className="w-full border-collapse text-sm">{children}</table>
@@ -134,9 +194,14 @@ function createComponents(context: InlineHighlightContext): Components {
   };
 }
 
-export function FeedbackMarkdown({ markdown, teamNames, activeHeroes }: FeedbackMarkdownProps) {
+export function FeedbackMarkdown({
+  markdown,
+  teamNames,
+  activeHeroes,
+  showParseWarnings = false,
+}: FeedbackMarkdownProps) {
   const context: InlineHighlightContext = { teamNames, activeHeroes };
-  const components = createComponents(context);
+  const components = createComponents(context, showParseWarnings);
   const sections = splitMarkdownSections(markdown);
   const titledSections = sections.filter(
     (section): section is { readonly id: string; readonly title: string; readonly body: string } =>
