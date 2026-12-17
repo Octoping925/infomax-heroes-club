@@ -1,4 +1,4 @@
-import { GameMap, GameResult, Hero, HeroRole } from "@domain/hots/models";
+import { GameMap, GameResult, Hero, HeroRole, MatchType, Talent } from "@domain/hots/models";
 import { round } from "es-toolkit";
 
 /** 승률 통계 기본 타입 */
@@ -293,6 +293,217 @@ export interface TeamComposerResponse {
   readonly defaultCandidateIds: ReadonlyArray<string>;
   readonly players: ReadonlyArray<TeamingPlayerProfileResponse>;
   readonly pairs: ReadonlyArray<TeamingPairStatResponse>;
+}
+
+// ============================================
+// Personal Overview (개인 통계 통합)
+// ============================================
+
+export type PlayerStyleTagKey =
+  | "TARGET_BANNED"
+  | "SURVIVOR"
+  | "XP_SWEEPER"
+  | "ALL_ROUNDER"
+  | "ONE_TRICK"
+  | "ACE_COLLECTOR"
+  | "LEADER_BUFF"
+  | "LUNCH_SPECIALIST"
+  | "DINNER_SPECIALIST";
+
+export interface PlayerStyleTag {
+  readonly key: PlayerStyleTagKey;
+  readonly label: string;
+  readonly description: string;
+}
+
+export interface PlayerStandingInfo {
+  readonly score: number;
+  readonly rank: number | null;
+  readonly totalRankedPlayers: number;
+  readonly nextTierLabel: string | null;
+  readonly pointsToNextTier: number | null;
+}
+
+export interface PlayerPerformanceMetrics {
+  readonly totalGames: number;
+  readonly timedGames: number;
+  readonly averageKills: number;
+  readonly averageDeaths: number;
+  readonly averageTakedowns: number;
+  readonly kda: number;
+  readonly killParticipation: number | null;
+  readonly averageOpRank: number;
+  readonly mvpCount: number;
+  readonly aceCount: number;
+  readonly mvpRate: number;
+  readonly aceRate: number;
+  readonly deadTimeRatio: number | null;
+  readonly averageHeroDamage: number;
+  readonly averageSiegeDamage: number;
+  readonly averageHealingDone: number;
+  readonly averageDamageTaken: number;
+  readonly averageExperienceContribution: number;
+  readonly averageTimeCCd: number;
+  readonly averageMercCamps: number;
+  readonly averageRegenGlobes: number;
+  readonly heroDamagePerMin: number | null;
+  readonly siegeDamagePerMin: number | null;
+  readonly healingDonePerMin: number | null;
+  readonly damageTakenPerMin: number | null;
+  readonly experiencePerMin: number | null;
+  readonly ccPerMin: number | null;
+}
+
+export interface PlayerClubComparison {
+  readonly clubAverage: PlayerPerformanceMetrics;
+  readonly percentiles: {
+    readonly averageOpRank: number | null;
+    readonly killParticipation: number | null;
+    readonly deadTimeRatio: number | null;
+    readonly heroDamagePerMin: number | null;
+    readonly siegeDamagePerMin: number | null;
+    readonly healingDonePerMin: number | null;
+    readonly damageTakenPerMin: number | null;
+    readonly experiencePerMin: number | null;
+    readonly ccPerMin: number | null;
+  };
+}
+
+export interface PlayerRoleSummary extends WinRateStats {
+  readonly role: HeroRole;
+  readonly share: number;
+  readonly averageOpRank: number;
+  readonly kda: number;
+}
+
+export interface PlayerHeroMasteryItem extends WinRateStats {
+  readonly hero: Hero;
+  readonly conservativeWinRate: number;
+  readonly primaryRole: HeroRole;
+  readonly averageKills: number;
+  readonly averageDeaths: number;
+  readonly averageTakedowns: number;
+  readonly kda: number;
+  readonly averageOpRank: number;
+  readonly averageHeroDamage: number;
+  readonly averageHealingDone: number;
+  readonly averageDamageTaken: number;
+  readonly averageExperienceContribution: number;
+  readonly mvpCount: number;
+  readonly aceCount: number;
+}
+
+export interface PlayerHeroMasteryByMap {
+  readonly map: GameMap;
+  readonly heroStats: ReadonlyArray<PlayerHeroMasteryItem>;
+}
+
+export interface PlayerMapRecordItem extends WinRateStats {
+  readonly map: GameMap;
+  readonly conservativeWinRate: number;
+  readonly topHeroes: ReadonlyArray<{
+    readonly hero: Hero;
+    readonly totalGames: number;
+    readonly winRate: number;
+  }>;
+}
+
+export interface PlayerRecentGameItem {
+  readonly gameId: string;
+  readonly matchId: string;
+  readonly playedAt: string;
+  readonly matchType: MatchType;
+  readonly gameNumber: number;
+  readonly map: GameMap;
+  readonly hero: Hero;
+  readonly position: HeroRole;
+  readonly result: GameResult;
+  readonly kills: number;
+  readonly deaths: number;
+  readonly takedowns: number;
+  readonly heroDamage: number;
+  readonly healingDone: number;
+  readonly damageTaken: number;
+  readonly dpm: number;
+  readonly opRank: number;
+  readonly opRankScore: number;
+  readonly isMvp: boolean;
+  readonly isAce: boolean;
+  readonly hasFeedback: boolean;
+}
+
+export interface PlayerRelationSummaryItem {
+  readonly playerId: string;
+  readonly playerName: string;
+  readonly playerNickname: string;
+  readonly totalMatches: number;
+  readonly wins: number;
+  readonly losses: number;
+  readonly draws: number;
+  readonly winRate: number;
+}
+
+export interface PlayerTargetBanItem {
+  readonly hero: Hero;
+  readonly banCount: number;
+  readonly banRate: number;
+  readonly playerGames: number;
+  readonly playerWinRate: number;
+}
+
+export interface PlayerOverviewResponse {
+  readonly playerId: string;
+  readonly playerName: string;
+  readonly playerNickname: string;
+  readonly withdrawnAt: string | null;
+  readonly standing: PlayerStandingInfo;
+  readonly primaryRole: HeroRole | null;
+  readonly styleTags: ReadonlyArray<PlayerStyleTag>;
+  readonly matchStats: WinRateStats;
+  readonly gameStats: WinRateStats;
+  readonly matchStreak: { readonly result: GameResult | null; readonly count: number };
+  readonly situationStats: {
+    readonly lunch: WinRateStats;
+    readonly dinner: WinRateStats;
+    readonly leader: WinRateStats;
+    readonly member: WinRateStats;
+    readonly switchedTeam: WinRateStats;
+    readonly originalTeam: WinRateStats;
+  };
+  readonly roleStats: ReadonlyArray<PlayerRoleSummary>;
+  readonly performance: PlayerPerformanceMetrics;
+  readonly clubComparison: PlayerClubComparison;
+  readonly performanceByRole: Partial<Record<HeroRole, PlayerPerformanceMetrics>>;
+  readonly clubComparisonByRole: Partial<Record<HeroRole, PlayerClubComparison>>;
+  readonly heroStats: ReadonlyArray<PlayerHeroMasteryItem>;
+  readonly heroStatsByMap: ReadonlyArray<PlayerHeroMasteryByMap>;
+  readonly mapStats: ReadonlyArray<PlayerMapRecordItem>;
+  readonly recentGames: ReadonlyArray<PlayerRecentGameItem>;
+  readonly insights: {
+    readonly bestTeammates: ReadonlyArray<PlayerRelationSummaryItem>;
+    readonly toughOpponents: ReadonlyArray<PlayerRelationSummaryItem>;
+    readonly targetBans: ReadonlyArray<PlayerTargetBanItem>;
+    readonly draftOrder: {
+      readonly early: WinRateStats;
+      readonly late: WinRateStats;
+    } | null;
+  };
+}
+
+export interface PlayerHeroTalentBuildItem extends WinRateStats {
+  readonly signature: string;
+  readonly talents: ReadonlyArray<Talent>;
+  readonly matchesGlobalMeta: boolean;
+  readonly lastPlayedAt: string;
+}
+
+export interface PlayerHeroTalentsResponse {
+  readonly playerId: string;
+  readonly playerNickname: string;
+  readonly hero: Hero;
+  readonly totalTalentGames: number;
+  readonly builds: ReadonlyArray<PlayerHeroTalentBuildItem>;
+  readonly globalMetaPatch: string | null;
 }
 
 /**

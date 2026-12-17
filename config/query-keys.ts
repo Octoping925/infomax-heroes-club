@@ -31,6 +31,15 @@ export const statsQueryKeys = {
       fantasyDuo: (params: HeroDuoParams) => ["stats", "heroes", "fantasy-duo", params],
     },
     players: {
+      overview: (nickname: string, year?: number) => ["stats", "players", "overview", nickname, year],
+      heroTalents: (nickname: string, hero: string, year?: number) => [
+        "stats",
+        "players",
+        "hero-talents",
+        nickname,
+        hero,
+        year,
+      ],
       winRate: (nickname: string) => ["stats", "players", "win-rate", nickname],
       heroStats: (nickname: string, year?: number) => ["stats", "players", "hero-stats", nickname, year],
       formTrend: (nickname: string, take: number, year?: number) => [

@@ -1,57 +1,98 @@
 "use client";
 
-import { Suspense, useContext, useRef, useState } from "react";
-import { SelectedPlayerContext } from "../StatsPage";
-import { OverallStats } from "./OverallStats";
-import { HeroStats } from "./HeroStats";
 import { Loading } from "@/components/Loading";
-import { PersonalMapWinRateChart } from "./PersonalMapWinRateChart";
+import type { GameMap } from "@/domain/hots/models";
+import { Suspense, useContext, useRef, useState } from "react";
+import { usePlayerOverview } from "../../hooks/usePlayerOverview";
+import { SelectedPlayerContext, type TabType } from "../StatsPage";
+import { HeroMasterySection, type HeroMapFilter } from "./HeroMasterySection";
+import { MapRecordSection } from "./MapRecordSection";
+import { PerformanceAndFormSection } from "./PerformanceAndFormSection";
+import { ProfileHeroHeader } from "./ProfileHeroHeader";
+import { RelationshipAndDraftSection } from "./RelationshipAndDraftSection";
 import { StatCardGenerator } from "./StatCardGenerator";
-import { PlayerFormTrendChart } from "./PlayerFormTrendChart";
+import { SummaryAndRoleSection } from "./SummaryAndRoleSection";
+
+interface Props {
+  readonly onNavigateTab?: (tab: TabType) => void;
+  readonly onSelectPlayer?: (playerId: string) => void;
+}
 
 /**
- * 플레이어 승률 차트
+ * 개인 통계 대시보드 탭
  */
-export function PersonalStatTab() {
+export function PersonalStatTab({ onNavigateTab, onSelectPlayer }: Props) {
   const selectedPlayer = useContext(SelectedPlayerContext);
-  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
 
   if (!selectedPlayer) {
     return (
       <div className="flex justify-center py-12">
-        <p className="text-red-400">플레이어 정보를 찾을 수 없습니다.</p>
+        <p className="text-rose-200">플레이어 정보를 찾을 수 없습니다.</p>
       </div>
     );
   }
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg text-white font-semibold">
-          {selectedPlayer.name} ({selectedPlayer.nickname}) 상세
-        </h2>
-        <button
-          type="button"
-          onClick={() => {
-            setIsCardModalOpen(true);
-            dialogRef.current?.showModal();
-          }}
-          className="px-4 py-2 rounded-lg bg-cyan-500 text-black text-sm font-semibold hover:bg-cyan-400 transition"
-        >
-          전적 카드 생성
-        </button>
+    <Suspense fallback={<Loading />}>
+      <PersonalStatContent
+        key={selectedPlayer.id}
+        nickname={selectedPlayer.nickname}
+        onNavigateTab={onNavigateTab}
+        onSelectPlayer={onSelectPlayer}
+      />
+    </Suspense>
+  );
+}
+
+function PersonalStatContent({
+  nickname,
+  onNavigateTab,
+  onSelectPlayer,
+}: {
+  readonly nickname: string;
+  readonly onNavigateTab?: (tab: TabType) => void;
+  readonly onSelectPlayer?: (playerId: string) => void;
+}) {
+  const { data: overview, error } = usePlayerOverview(nickname);
+  const [selectedMap, setSelectedMap] = useState<HeroMapFilter>("ALL");
+  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  if (error) {
+    return (
+      <div className="flex justify-center py-12">
+        <p className="text-rose-200">❌ {error.message}</p>
       </div>
+    );
+  }
+
+  const hasRecords = overview.matchStats.totalGames > 0 || overview.gameStats.totalGames > 0;
+
+  function handleSelectMapFromBoard(map: GameMap) {
+    setSelectedMap((prev) => (prev === map ? "ALL" : map));
+    const heroSection = document.getElementById("personal-hero-mastery");
+    heroSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  return (
+    <section className="space-y-6">
+      <ProfileHeroHeader
+        overview={overview}
+        onOpenStatCard={() => {
+          setIsCardModalOpen(true);
+          dialogRef.current?.showModal();
+        }}
+      />
+
       {/* 네이티브 dialog: 포커스 가두기, Esc 닫기, 닫힌 뒤 포커스 복귀를 브라우저가 처리한다. */}
       <dialog
         ref={dialogRef}
         aria-labelledby="stat-card-dialog-title"
         onClose={() => setIsCardModalOpen(false)}
         onClick={(event) => {
-          // 바깥(backdrop) 클릭 시 닫기
           if (event.target === event.currentTarget) dialogRef.current?.close();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-4xl rounded-2xl border border-white/10 bg-[#0b0f1c] p-0 text-white shadow-xl backdrop:bg-black/70"
+        className="m-auto w-[calc(100%-2rem)] max-w-4xl rounded-[14px] border border-white/10 bg-[#0a0a12] p-0 text-white backdrop:bg-black/75"
       >
         <div className="p-6">
           <div className="flex items-center justify-between">
@@ -61,38 +102,32 @@ export function PersonalStatTab() {
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="rounded-lg border border-white/10 px-3 py-1 text-sm text-gray-300 hover:bg-white/10"
+              className="min-h-11 rounded-lg border border-white/10 px-3 py-1 text-sm text-gray-300 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
             >
               닫기
             </button>
           </div>
           {isCardModalOpen && (
             <div className="mt-4">
-              <Suspense fallback={<Loading />}>
-                <StatCardGenerator
-                  playerId={selectedPlayer.id}
-                  playerName={selectedPlayer.name}
-                  playerNickname={selectedPlayer.nickname}
-                />
-              </Suspense>
+              <StatCardGenerator overview={overview} />
             </div>
           )}
         </div>
       </dialog>
-      <div className="w-full flex flex-col gap-12">
-        <Suspense fallback={<Loading />}>
-          <OverallStats playerId={selectedPlayer.id} />
-        </Suspense>
-        <Suspense fallback={<Loading />}>
-          <PlayerFormTrendChart nickname={selectedPlayer.nickname} />
-        </Suspense>
-        <Suspense fallback={<Loading />}>
-          <HeroStats key={selectedPlayer.id} nickname={selectedPlayer.nickname} />
-        </Suspense>
-        <Suspense fallback={<Loading />}>
-          <PersonalMapWinRateChart nickname={selectedPlayer.nickname} />
-        </Suspense>
-      </div>
+
+      {hasRecords && (
+        <>
+          <SummaryAndRoleSection overview={overview} />
+          <PerformanceAndFormSection overview={overview} />
+          <HeroMasterySection overview={overview} selectedMap={selectedMap} onSelectMap={setSelectedMap} />
+          <MapRecordSection overview={overview} selectedMap={selectedMap} onSelectMap={handleSelectMapFromBoard} />
+          <RelationshipAndDraftSection
+            overview={overview}
+            onNavigateTab={onNavigateTab}
+            onSelectPlayer={onSelectPlayer}
+          />
+        </>
+      )}
     </section>
   );
 }
