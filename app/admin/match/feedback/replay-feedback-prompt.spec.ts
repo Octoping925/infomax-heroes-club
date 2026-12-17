@@ -102,6 +102,13 @@ describe("buildReplayFeedbackPrompt (경기, 판 하나)", () => {
     expect(prompt).not.toContain("선수별 영웅 전적");
   });
 
+  it("가독성 포맷 규칙(인용구·볼드 선두·표)을 포함하고 단순 명단 나열을 피하도록 안내한다", () => {
+    expect(prompt).toContain("인용구(`>`)");
+    expect(prompt).toContain("2문장 이내");
+    expect(prompt).toContain("마크다운 표");
+    expect(prompt).toContain("단순 명단 나열은 생략");
+  });
+
   it("무승부는 무승부로 표기한다", () => {
     const draw = {
       ...game,
@@ -198,6 +205,13 @@ describe("buildDraftFeedbackPrompt (밴픽, 판 하나)", () => {
 
   it("저격밴 구분을 요청한다", () => {
     expect(prompt).toContain("저격밴");
+  });
+
+  it("가독성 규칙과 중복 밴픽 순서 나열 금지 지침을 포함한다", () => {
+    expect(prompt).toContain("인용구(`>`)");
+    expect(prompt).toContain("마크다운 표");
+    expect(prompt).toContain("핵심 포인트 3줄");
+    expect(prompt).toContain("순서 전체를 줄글로 다시 나열하지 마");
   });
 });
 
