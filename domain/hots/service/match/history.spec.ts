@@ -75,6 +75,13 @@ describe("getMatchHistory", () => {
             gameLength: 1000,
             map: "BattlefieldOfEternity",
             winnerTeamNumber: 1,
+            timeline: {
+              samples: [
+                { seconds: 0, team1Level: 1, team2Level: 1, team1Xp: 0, team2Xp: 0 },
+                { seconds: 60, team1Level: 2, team2Level: 2, team1Xp: 1500, team2Xp: 1200 },
+              ],
+              kills: [{ seconds: 45, killerTeam: 1, victimHero: "Jaina" }],
+            },
             teams: [
               {
                 id: "gt1",
@@ -154,6 +161,13 @@ describe("getMatchHistory", () => {
     expect(result[0]?.teams[0]?.leader.nickname).toBe("길동");
     expect(result[0]?.games[0]?.teams[0]?.members[0]?.player.nickname).toBe("길동");
     expect(result[0]?.games[0]?.teams[0]?.members[0]?.rank).toBeGreaterThan(0);
+    expect(result[0]?.games[0]?.timeline).toEqual({
+      samples: [
+        { seconds: 0, team1Level: 1, team2Level: 1, team1Xp: 0, team2Xp: 0 },
+        { seconds: 60, team1Level: 2, team2Level: 2, team1Xp: 1500, team2Xp: 1200 },
+      ],
+      kills: [{ seconds: 45, killerTeam: 1, victimHero: "Jaina" }],
+    });
   });
 
   it("matchId를 주면 해당 내전만 조회한다", async () => {

@@ -16,6 +16,7 @@ import { formatGameLength, WINNER_BORDER_TOP } from "../../components/MatchCard"
 import { useMatchResult } from "../../hooks/useMatchResult";
 import { buildDraftPhases, type DraftPhase, type DraftStep } from "./draft-timeline";
 import { GameOverviewStrip } from "./GameOverviewStrip";
+import { GameTimelineChart } from "./GameTimelineChart";
 
 interface FeedbackViewProps {
   readonly match: MatchHistoryItem;
@@ -153,6 +154,14 @@ export function FeedbackView({ match, feedback }: FeedbackViewProps) {
                     <GameOverviewStrip game={selectedGame} team1Name={team1Name} team2Name={team2Name} />
                   </div>
                   <Panel>
+                    {selectedGame.timeline && (
+                      <GameTimelineChart
+                        timeline={selectedGame.timeline}
+                        gameLength={selectedGame.gameLength}
+                        team1Name={team1Name}
+                        team2Name={team2Name}
+                      />
+                    )}
                     {gameFeedback?.feedback ? (
                       <FeedbackMarkdown
                         markdown={gameFeedback.feedback}

@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { GameMap, Hero, MatchType } from "@domain/hots/models";
+import type { GameTimeline } from "@/domain/hots/types/game-timeline";
 import type { NormalizedPlayer } from "@/domain/hots/types/replay-import-contract";
 import { calculateGameResult } from "./common";
 import { MatchServiceError } from "./errors";
@@ -24,6 +25,7 @@ export type PersistGame = {
   readonly map: GameMap;
   readonly winnerTeamNumber: number | null;
   readonly sourceReplayHash: string | null;
+  readonly timeline?: GameTimeline | null;
   readonly teams: readonly [PersistTeam, PersistTeam];
 };
 
@@ -82,6 +84,7 @@ export async function persistNormalizedMatch(
         map: game.map,
         winnerTeamNumber: game.winnerTeamNumber,
         sourceReplayHash: game.sourceReplayHash,
+        ...(game.timeline ? { timeline: game.timeline as unknown as Prisma.InputJsonValue } : {}),
       },
     });
 

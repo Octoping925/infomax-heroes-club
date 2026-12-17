@@ -1,5 +1,6 @@
 import { prisma } from "@/config/prisma";
 import { fetchPlayerMap } from "@/app/api/stats/utils/player";
+import { parseStoredGameTimeline } from "@/domain/hots/types/game-timeline";
 import type { MatchHistoryItem } from "@/domain/hots/types/match-contract";
 import { resolveTalentPicks } from "@/domain/hots/service/talent-resolver";
 import { Prisma } from "@/generated/prisma/client";
@@ -58,6 +59,7 @@ export async function getMatchHistory(
           gameLength: true,
           map: true,
           winnerTeamNumber: true,
+          timeline: true,
           teams: {
             orderBy: {
               teamNumber: "asc",
@@ -178,6 +180,7 @@ export async function getMatchHistory(
         map: game.map,
         winnerTeamNumber: game.winnerTeamNumber,
         hasFeedback: gameIdsWithFeedback.has(game.id),
+        timeline: parseStoredGameTimeline(game.timeline),
         teams: game.teams.map((team) => ({
           id: team.id,
           teamNumber: team.teamNumber,

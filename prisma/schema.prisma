@@ -270,6 +270,7 @@ model Game {
   winnerTeamNumber Int? // 승리 팀 번호 (1 or 2), null이면 무승부
   feedback         String? // 판별 피드백 마크다운
   draftFeedback    String? // 판별 밴픽 피드백 마크다운
+  timeline         Json? // 경기 시계열 요약 (분 단위 레벨·경험치, 킬 이벤트). 기록이 없으면 null
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

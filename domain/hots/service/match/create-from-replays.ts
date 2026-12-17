@@ -260,6 +260,7 @@ function toPersistGame(draft: VerifiedDraft, mappings: Readonly<Record<string, s
     map: normalized.map,
     winnerTeamNumber: normalized.winnerTeamNumber,
     sourceReplayHash: draft.sourceReplayHash,
+    timeline: draft.replay.game.timeline ?? null,
     teams: [toPersistTeam(normalized, 1, sourceNumbers[0]), toPersistTeam(normalized, 2, sourceNumbers[1])],
   };
 }

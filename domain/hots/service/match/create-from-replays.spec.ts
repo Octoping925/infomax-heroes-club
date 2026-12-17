@@ -277,6 +277,32 @@ describe("createMatchFromReplays", () => {
     });
   });
 
+  it("stores the replay timeline JSON on game creation when present", async () => {
+    const tx = transactionMock();
+    const timeline = {
+      samples: [
+        { seconds: 0, team1Level: 1, team2Level: 1, team1Xp: 0, team2Xp: 0 },
+        { seconds: 60, team1Level: 3, team2Level: 2, team1Xp: 2000, team2Xp: 1500 },
+      ],
+      kills: [{ seconds: 45, killerTeam: 1 as const, victimHero: "Jaina" as const }],
+    };
+    const base = replay();
+    const withTimeline: NormalizedReplay = {
+      ...base,
+      game: { ...base.game, timeline },
+    };
+    const input = request();
+    input.drafts[0].token = issueReplayDraft({ normalizedReplay: withTimeline, sourceReplayHash: HASH_1 });
+
+    await createMatchFromReplays(input);
+
+    expect(tx.game.create).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ data: expect.objectContaining({ timeline }) }),
+    );
+    expect(tx.game.create.mock.calls[1][0].data).not.toHaveProperty("timeline");
+  });
+
   it("returns an exact retry without creating rows", async () => {
     const tx = existingTransaction();
     await expect(createMatchFromReplays(request())).resolves.toEqual({
