@@ -22,9 +22,17 @@ type PairWindowCounter = {
   sameTeamCounts: ResultCounts;
 };
 
+type PairHeadToHeadCounter = {
+  matches: number;
+  playerAWins: number;
+  playerBWins: number;
+  draws: number;
+};
+
 type PairCounter = {
   allTime: PairWindowCounter;
   recent6: PairWindowCounter;
+  headToHead: PairHeadToHeadCounter;
 };
 
 type PairTeam = {
@@ -57,6 +65,7 @@ export async function GET(request: Request): Promise<NextResponse<TeamComposerRe
       orderBy: [{ playedAt: "desc" }, { createdAt: "desc" }],
       select: {
         id: true,
+        type: true,
         winnerTeamNumber: true,
         teams: {
           orderBy: {
@@ -96,10 +105,14 @@ export async function GET(request: Request): Promise<NextResponse<TeamComposerRe
   const totalMatchCountByPlayer = new Map<string, number>();
   const allTimeResultByPlayer = new Map<string, MatchResultCounter>();
   const recentResultByPlayer = new Map<string, MatchResultCounter>();
+  const lunchResultByPlayer = new Map<string, MatchResultCounter>();
+  const dinnerResultByPlayer = new Map<string, MatchResultCounter>();
   const recentUsedCountByPlayer = new Map<string, number>();
 
   for (const match of matches) {
-    accumulatePairStats(toPairTeams(match), "allTime", pairStats);
+    const pairTeams = toPairTeams(match);
+    accumulatePairStats(pairTeams, "allTime", pairStats);
+    accumulateHeadToHeadStats(pairTeams, pairStats);
 
     const uniquePlayerIds = new Set(match.teams.flatMap((team) => team.members.map((member) => member.playerId)));
     for (const playerId of uniquePlayerIds) {
@@ -110,6 +123,11 @@ export async function GET(request: Request): Promise<NextResponse<TeamComposerRe
       const result = calculateGameResult(team.teamNumber, match.winnerTeamNumber);
       for (const member of team.members) {
         updateMatchResultCounter(allTimeResultByPlayer, member.playerId, result);
+        if (match.type === "LUNCH") {
+          updateMatchResultCounter(lunchResultByPlayer, member.playerId, result);
+        } else if (match.type === "DINNER") {
+          updateMatchResultCounter(dinnerResultByPlayer, member.playerId, result);
+        }
 
         const used = recentUsedCountByPlayer.get(member.playerId) ?? 0;
         if (used < RECENT_MATCH_COUNT) {
@@ -155,6 +173,10 @@ export async function GET(request: Request): Promise<NextResponse<TeamComposerRe
         allTimeWinRate: calculateWinRate(allTimeResultByPlayer.get(player.id)),
         recentWinRate: calculateWinRate(recentResultByPlayer.get(player.id)),
         recentGames: recentResultByPlayer.get(player.id)?.total ?? 0,
+        lunchWinRate: calculateWinRate(lunchResultByPlayer.get(player.id)),
+        lunchMatches: lunchResultByPlayer.get(player.id)?.total ?? 0,
+        dinnerWinRate: calculateWinRate(dinnerResultByPlayer.get(player.id)),
+        dinnerMatches: dinnerResultByPlayer.get(player.id)?.total ?? 0,
         primaryRole: primaryRole.games > 0 ? primaryRole.role : null,
         flexibility,
         roleStats,
@@ -171,6 +193,12 @@ export async function GET(request: Request): Promise<NextResponse<TeamComposerRe
       playerBId,
       allTime,
       recent6,
+      headToHead: {
+        matches: value.headToHead.matches,
+        playerAWins: value.headToHead.playerAWins,
+        playerBWins: value.headToHead.playerBWins,
+        draws: value.headToHead.draws,
+      },
     } satisfies TeamingPairStatResponse;
   }).toSorted((a, b) => {
     if (a.playerAId !== b.playerAId) return a.playerAId.localeCompare(b.playerAId);
@@ -240,6 +268,38 @@ function accumulatePairStats(
   }
 }
 
+function accumulateHeadToHeadStats(teams: ReadonlyArray<PairTeam>, pairStats: Map<string, PairCounter>) {
+  if (teams.length < 2) return;
+
+  for (let t1 = 0; t1 < teams.length; t1 += 1) {
+    for (let t2 = t1 + 1; t2 < teams.length; t2 += 1) {
+      const team1 = teams[t1];
+      const team2 = teams[t2];
+      const unique1 = Array.from(new Set(team1.playerIds));
+      const unique2 = Array.from(new Set(team2.playerIds));
+
+      for (const id1 of unique1) {
+        for (const id2 of unique2) {
+          if (id1 === id2) continue;
+          const isId1First = id1 < id2;
+          const key = isId1First ? `${id1}|${id2}` : `${id2}|${id1}`;
+          const counter = ensurePairCounter(pairStats, key);
+          counter.headToHead.matches += 1;
+
+          const firstResult = isId1First ? team1.result : team2.result;
+          if (firstResult === GameResult.WIN) {
+            counter.headToHead.playerAWins += 1;
+          } else if (firstResult === GameResult.LOSE) {
+            counter.headToHead.playerBWins += 1;
+          } else {
+            counter.headToHead.draws += 1;
+          }
+        }
+      }
+    }
+  }
+}
+
 function toPairKey(playerAId: string, playerBId: string): string {
   return playerAId < playerBId ? `${playerAId}|${playerBId}` : `${playerBId}|${playerAId}`;
 }
@@ -253,6 +313,7 @@ function ensurePairCounter(pairStats: Map<string, PairCounter>, key: string): Pa
   const created: PairCounter = {
     allTime: { encounterMatches: 0, sameTeamMatches: 0, sameTeamCounts: createResultCounts() },
     recent6: { encounterMatches: 0, sameTeamMatches: 0, sameTeamCounts: createResultCounts() },
+    headToHead: { matches: 0, playerAWins: 0, playerBWins: 0, draws: 0 },
   };
   pairStats.set(key, created);
   return created;

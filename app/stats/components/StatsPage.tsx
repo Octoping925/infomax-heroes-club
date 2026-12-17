@@ -63,11 +63,11 @@ const TABS: { id: TabType; group: GroupType; label: string; icon: string }[] = [
   { id: "scrimStats", group: "scrim", label: "내전 통계", icon: "🥇" },
   { id: "mapStats", group: "scrim", label: "맵 통계", icon: "🗺️" },
   { id: "teamSwitch", group: "scrim", label: "팀 변경 효과", icon: "🔄" },
-  { id: "avgKillsDeathsRanking", group: "ranking", label: "평균 킬/데스", icon: "💥" },
+  { id: "avgKillsDeathsRanking", group: "ranking", label: "퍼포먼스 랭킹", icon: "💥" },
   { id: "fantasyDuo", group: "ranking", label: "환상의 듀오", icon: "🤝" },
   { id: "heroDuo", group: "ranking", label: "영웅 듀오", icon: "🧩" },
   { id: "rivalry", group: "ranking", label: "라이벌리", icon: "🔥" },
-  { id: "counterPicks", group: "tools", label: "카운터픽", icon: "⚔️" },
+  { id: "counterPicks", group: "tools", label: "드래프트 · 카운터", icon: "⚔️" },
   { id: "teamComposer", group: "tools", label: "팀 편성 도우미", icon: "🧠" },
 ];
 
@@ -316,15 +316,57 @@ export function StatsPageLayout({ players, availableYears }: Props) {
                       }}
                     />
                   )}
-                  {activeTab === "rivalry" && <RivalryTab />}
+                  {activeTab === "rivalry" && (
+                    <RivalryTab
+                      onSelectPlayer={(playerId) => {
+                        handleSelectPlayer(playerId, statsYear.selectedYear);
+                        handleTabSelect("personalStats");
+                      }}
+                    />
+                  )}
                   {activeTab === "mapStats" && <MapStatTab />}
                   {activeTab === "teamSwitch" && <TeamSwitchChart />}
-                  {activeTab === "avgKillsDeathsRanking" && <AvgStatsRankingChart />}
-                  {activeTab === "fantasyDuo" && <FantasyDuoRankingChart />}
+                  {activeTab === "avgKillsDeathsRanking" && (
+                    <AvgStatsRankingChart
+                      onSelectPlayer={(playerId) => {
+                        handleSelectPlayer(playerId, statsYear.selectedYear);
+                        handleTabSelect("personalStats");
+                      }}
+                    />
+                  )}
+                  {activeTab === "fantasyDuo" && (
+                    <FantasyDuoRankingChart
+                      onSelectPlayer={(playerId) => {
+                        handleSelectPlayer(playerId, statsYear.selectedYear);
+                        handleTabSelect("personalStats");
+                      }}
+                    />
+                  )}
                   {activeTab === "teammateFrequency" && <TeammateFrequencyTab />}
-                  {activeTab === "heroDuo" && <HeroDuoRankingChart />}
-                  {activeTab === "counterPicks" && <CounterPickTab />}
-                  {activeTab === "teamComposer" && <TeamComposerTab />}
+                  {activeTab === "heroDuo" && (
+                    <HeroDuoRankingChart
+                      onSelectPlayer={(playerId) => {
+                        handleSelectPlayer(playerId, statsYear.selectedYear);
+                        handleTabSelect("personalStats");
+                      }}
+                    />
+                  )}
+                  {activeTab === "counterPicks" && (
+                    <CounterPickTab
+                      onSelectPlayer={(playerId) => {
+                        handleSelectPlayer(playerId, statsYear.selectedYear);
+                        handleTabSelect("personalStats");
+                      }}
+                    />
+                  )}
+                  {activeTab === "teamComposer" && (
+                    <TeamComposerTab
+                      onSelectPlayer={(playerId) => {
+                        handleSelectPlayer(playerId, statsYear.selectedYear);
+                        handleTabSelect("personalStats");
+                      }}
+                    />
+                  )}
                 </Suspense>
               </StatsErrorBoundary>
             </SelectedPlayerContext.Provider>

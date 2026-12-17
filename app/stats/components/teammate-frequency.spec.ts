@@ -18,6 +18,12 @@ describe("buildTeammateRows", () => {
       sameTeamDraws: 0,
       sameTeamWinRate: 0,
     };
+    const emptyHeadToHead = {
+      matches: 0,
+      playerAWins: 0,
+      playerBWins: 0,
+      draws: 0,
+    };
     const pairs = [
       {
         playerAId: "p1",
@@ -32,6 +38,7 @@ describe("buildTeammateRows", () => {
           sameTeamWinRate: 66.67,
         },
         recent6: emptyRecentStats,
+        headToHead: emptyHeadToHead,
       },
       {
         playerAId: "p3",
@@ -46,6 +53,7 @@ describe("buildTeammateRows", () => {
           sameTeamWinRate: 50,
         },
         recent6: emptyRecentStats,
+        headToHead: emptyHeadToHead,
       },
       {
         playerAId: "p2",
@@ -60,6 +68,7 @@ describe("buildTeammateRows", () => {
           sameTeamWinRate: 100,
         },
         recent6: emptyRecentStats,
+        headToHead: emptyHeadToHead,
       },
     ];
 
