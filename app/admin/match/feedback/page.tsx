@@ -5,8 +5,10 @@ import dayjs from "dayjs";
 import { TopBar } from "@/components/TopBar";
 import { FeedbackMarkdown } from "@/components/FeedbackMarkdown";
 import { MAP_CATALOG } from "@/domain/hots/constants/maps";
+import type { Hero } from "@/domain/hots/models";
 import type { PlayerHeroWinRateResponse } from "@/app/api/stats/types";
 import type { FeedbackTarget, MatchFeedback, MatchHistoryItem } from "@/domain/hots/types/match-contract";
+import { teamNameOf } from "@/domain/hots/utils/team-name";
 import { resolveDeepLinkedMatch } from "../deep-link";
 import { applySavedText, savedTextOf } from "./feedback-state";
 import {
@@ -98,6 +100,24 @@ export default function MatchFeedbackPage() {
   );
 
   const selectedGame = selectedMatch?.games.find((game) => game.id === selectedGameId) ?? null;
+  const previewTeamNames = useMemo<Readonly<Partial<Record<1 | 2, string>>> | undefined>(() => {
+    if (!selectedMatch) return undefined;
+    const t1 = selectedMatch.teams.find((t) => t.teamNumber === 1)?.leader;
+    const t2 = selectedMatch.teams.find((t) => t.teamNumber === 2)?.leader;
+    return {
+      1: t1 ? teamNameOf(t1.name) : "1팀",
+      2: t2 ? teamNameOf(t2.name) : "2팀",
+    };
+  }, [selectedMatch]);
+  const previewActiveHeroes = useMemo<ReadonlySet<Hero> | undefined>(() => {
+    const games = target === "summary" ? (selectedMatch?.games ?? []) : selectedGame ? [selectedGame] : [];
+    if (games.length === 0) return undefined;
+    return new Set<Hero>(
+      games.flatMap((game) =>
+        game.teams.flatMap((team) => [...team.members.map((m) => m.hero), ...team.bans.map((b) => b.hero)]),
+      ),
+    );
+  }, [selectedMatch, selectedGame, target]);
   const [promptScope, setPromptScope] = useState<"game" | "match">("game");
   const aiPrompt = useMemo(() => {
     if (!selectedMatch) return "";
@@ -441,7 +461,15 @@ export default function MatchFeedbackPage() {
 
               {isPreview ? (
                 <div className="min-h-80 rounded-xl border border-white/10 bg-black/20 p-4">
-                  {draft.trim() ? <FeedbackMarkdown markdown={draft} /> : <p className="text-gray-500">내용 없음</p>}
+                  {draft.trim() ? (
+                    <FeedbackMarkdown
+                      markdown={draft}
+                      teamNames={previewTeamNames}
+                      activeHeroes={previewActiveHeroes}
+                    />
+                  ) : (
+                    <p className="text-gray-500">내용 없음</p>
+                  )}
                 </div>
               ) : (
                 <textarea
