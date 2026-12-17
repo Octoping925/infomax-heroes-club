@@ -8,11 +8,16 @@ export interface FantasyDuoParams extends StatsYearParams {
   readonly unit: LunchDinnerUnit;
   readonly minCount: number;
   readonly limit: number;
+  readonly sort?: "conservative" | "winRate" | "synergy" | "games";
+  readonly order?: "best" | "worst";
 }
 
 export interface HeroDuoParams extends StatsYearParams {
   readonly minCount: number;
   readonly limit: number;
+  readonly map?: string;
+  readonly sort?: "conservative" | "winRate" | "synergy" | "games";
+  readonly order?: "best" | "worst";
 }
 
 export interface RivalryParams extends StatsYearParams {
@@ -58,7 +63,7 @@ export const statsQueryKeys = {
     teamSwitch: (year?: number) => ["stats", "team-switch", year],
     teamComposer: (year?: number) => ["stats", "team-composer", year],
     rankings: {
-      avgStats: (year?: number) => ["stats", "rankings", "avg-stats", year],
+      avgStats: (year?: number, role?: string) => ["stats", "rankings", "avg-stats", year, role],
     },
     rivalries: (params: RivalryParams) => ["stats", "rivalries", params],
   },

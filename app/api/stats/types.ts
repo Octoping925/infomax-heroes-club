@@ -10,17 +10,20 @@ export interface WinRateStats {
   readonly winRate: number; // 0 ~ 100
 }
 
-/** 플레이어 평균 스탯 통계 응답(게임 단위) */
-export interface PlayerAverageStatsResponse {
+/** 퍼포먼스 리더보드 개별 선수 항목 */
+export interface PlayerPerformanceRankingItem extends PlayerPerformanceMetrics {
   readonly playerId: string;
   readonly playerName: string;
   readonly playerNickname: string;
-  readonly totalGames: number;
-  readonly averageKills: number;
-  readonly averageDeaths: number;
-  readonly averageTakedowns: number;
-  readonly averageHeroDamage: number;
-  readonly averageDamageTaken: number;
+  readonly winRate: number;
+  readonly primaryRole: HeroRole | null;
+  readonly signatureHero: Hero | null;
+}
+
+/** 퍼포먼스 리더보드 응답 */
+export interface PerformanceLeaderboardResponse {
+  readonly players: ReadonlyArray<PlayerPerformanceRankingItem>;
+  readonly clubAverage: PlayerPerformanceMetrics;
 }
 
 /** 플레이어 승률 응답 */
@@ -35,10 +38,26 @@ export interface HeroWinRateResponse extends WinRateStats {
   readonly hero: Hero;
 }
 
+export interface HeroDuoSignaturePair {
+  readonly playerAId: string;
+  readonly playerANickname: string;
+  readonly playerBId: string;
+  readonly playerBNickname: string;
+  readonly wins: number;
+  readonly losses: number;
+  readonly totalGames: number;
+}
+
 /** 영웅 듀오(같은 팀) 승률 응답 (게임 단위) */
 export interface HeroDuoWinRateResponse extends WinRateStats {
   readonly heroA: Hero;
   readonly heroB: Hero;
+  readonly heroABaseWinRate: number;
+  readonly heroBBaseWinRate: number;
+  readonly expectedWinRate: number;
+  readonly synergyLift: number;
+  readonly conservativeScore: number;
+  readonly signaturePair: HeroDuoSignaturePair | null;
 }
 
 /** 플레이어의 맵별 영웅 승률 응답 */
@@ -124,14 +143,69 @@ export interface HeroCounterPickItemResponse {
   readonly losses: number;
   readonly draws: number;
   readonly winRate: number;
+  /** baseWinRate - winRate (양수면 상대에게 약함) */
   readonly dropPercentPoint: number;
+}
+
+export interface DraftHeroMaster {
+  readonly playerId: string;
+  readonly playerNickname: string;
+  readonly games: number;
+  readonly wins: number;
+  readonly losses: number;
+  readonly winRate: number;
 }
 
 export interface HeroCounterPickResponse {
   readonly hero: Hero;
   readonly totalGames: number;
+  readonly wins: number;
+  readonly losses: number;
+  readonly draws: number;
   readonly baseWinRate: number;
+  readonly banCount: number;
+  readonly masters: ReadonlyArray<DraftHeroMaster>;
+  /** 이 영웅이 약한 상대 (카운터 당하는 픽) */
   readonly counters: ReadonlyArray<HeroCounterPickItemResponse>;
+  /** 이 영웅이 강한 상대 (잘 잡는 먹잇감) */
+  readonly strongAgainst: ReadonlyArray<HeroCounterPickItemResponse>;
+}
+
+export interface DraftMatchupEdge {
+  readonly hero: Hero;
+  readonly opponentHero: Hero;
+  readonly games: number;
+  readonly wins: number;
+  readonly losses: number;
+  readonly winRate: number;
+  /** winRate - heroBaseWinRate (양수면 hero가 opponentHero 상대로 강함) */
+  readonly deltaPercentPoint: number;
+}
+
+export interface DraftSynergyEdge {
+  readonly heroA: Hero;
+  readonly heroB: Hero;
+  readonly games: number;
+  readonly wins: number;
+  readonly losses: number;
+  readonly winRate: number;
+  readonly synergyLift: number;
+}
+
+export interface DraftMapHeroStat {
+  readonly map: GameMap;
+  readonly hero: Hero;
+  readonly games: number;
+  readonly wins: number;
+  readonly losses: number;
+  readonly winRate: number;
+}
+
+export interface DraftHelperResponse {
+  readonly heroes: ReadonlyArray<HeroCounterPickResponse>;
+  readonly matchups: ReadonlyArray<DraftMatchupEdge>;
+  readonly synergies: ReadonlyArray<DraftSynergyEdge>;
+  readonly mapStats: ReadonlyArray<DraftMapHeroStat>;
 }
 
 /** 맵별 플레이어 승률 응답 */
@@ -146,18 +220,30 @@ export interface MapHeroWinRateResponse {
   readonly heroStats: HeroWinRateResponse[];
 }
 
-/** 2인 조합(듀오) 승률 응답 (매치 단위) */
+export type DuoSortMode = "conservative" | "winRate" | "synergy" | "games";
+export type DuoOrderMode = "best" | "worst";
+export type RecentResultChar = "W" | "L" | "D";
+
+/** 2인 조합(듀오) 승률 응답 (매치/게임 단위) */
 export interface FantasyDuoWinRateResponse extends WinRateStats {
   readonly playerA: {
     readonly playerId: string;
     readonly playerName: string;
     readonly playerNickname: string;
+    readonly primaryRole: HeroRole | null;
+    readonly individualWinRate: number;
   };
   readonly playerB: {
     readonly playerId: string;
     readonly playerName: string;
     readonly playerNickname: string;
+    readonly primaryRole: HeroRole | null;
+    readonly individualWinRate: number;
   };
+  readonly expectedWinRate: number;
+  readonly synergyLift: number;
+  readonly conservativeScore: number;
+  readonly recent5: ReadonlyArray<RecentResultChar>;
 }
 
 // ============================================
@@ -208,6 +294,21 @@ export interface RivalryScoreBreakdown {
   readonly rawScore: number;
 }
 
+export interface RivalryHeadToHeadPerf {
+  readonly playerAKda: number | null;
+  readonly playerBKda: number | null;
+  readonly playerADmgShare: number | null;
+  readonly playerBDmgShare: number | null;
+}
+
+export interface RivalryTopMap {
+  readonly map: GameMap;
+  readonly games: number;
+  readonly winsA: number;
+  readonly winsB: number;
+  readonly draws: number;
+}
+
 export interface RivalryCardResponse {
   /** pair의 안정적인 키 (playerId 기반, A|B는 정렬된 순서) */
   readonly id: string;
@@ -225,6 +326,8 @@ export interface RivalryCardResponse {
     readonly playerA: ReadonlyArray<RivalryHeroPick>;
     readonly playerB: ReadonlyArray<RivalryHeroPick>;
   };
+  readonly headToHeadPerf: RivalryHeadToHeadPerf;
+  readonly topMap: RivalryTopMap | null;
   /** 자동 생성된 한국어 멘트 */
   readonly comment: string;
   readonly breakdown: RivalryScoreBreakdown;
@@ -257,11 +360,19 @@ export interface TeamingWindowStats {
   readonly sameTeamWinRate: number;
 }
 
+export interface TeamingHeadToHeadStats {
+  readonly matches: number;
+  readonly playerAWins: number;
+  readonly playerBWins: number;
+  readonly draws: number;
+}
+
 export interface TeamingPairStatResponse {
   readonly playerAId: string;
   readonly playerBId: string;
   readonly allTime: TeamingWindowStats;
   readonly recent6: TeamingWindowStats;
+  readonly headToHead: TeamingHeadToHeadStats;
 }
 
 export interface PlayerRoleStatResponse {
@@ -282,6 +393,12 @@ export interface TeamingPlayerProfileResponse {
   /** 0 ~ 100, 최근 recentMatchCount 내 개인 참여 경기 기준 */
   readonly recentWinRate: number;
   readonly recentGames: number;
+  /** 0 ~ 100 */
+  readonly lunchWinRate: number;
+  readonly lunchMatches: number;
+  /** 0 ~ 100 */
+  readonly dinnerWinRate: number;
+  readonly dinnerMatches: number;
   readonly primaryRole: HeroRole | null;
   readonly flexibility: number;
   readonly roleStats: ReadonlyArray<PlayerRoleStatResponse>;

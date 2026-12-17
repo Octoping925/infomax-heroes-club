@@ -3,6 +3,7 @@ import { buildWinRateStatsFromCounts, createResultCounts, updateCountsByResult }
 import type { WinRateStats } from "@/app/api/stats/types";
 import { HERO_CATALOG } from "@/domain/hots/constants";
 import { GameResult, Hero, HeroRole } from "@/domain/hots/models";
+import { calculateMatchupWinProbability, type WinProbabilityResult } from "@/domain/hots/utils/win-probability";
 import type { MatchType, PrismaClient } from "@/generated/prisma/client";
 import { groupBy, meanBy, round, uniq } from "es-toolkit";
 
@@ -95,14 +96,7 @@ export interface MatchupStoryline {
   readonly detail: string;
 }
 
-export interface MatchupWinProbability {
-  readonly teamA: number;
-  readonly teamB: number;
-  readonly factors: ReadonlyArray<{
-    readonly label: string;
-    readonly teamAEdge: number;
-  }>;
-}
+export type MatchupWinProbability = WinProbabilityResult;
 
 export interface MatchupPreviewResponse {
   readonly generatedAt: string;
@@ -794,40 +788,12 @@ function calculateWinProbability(input: {
   headToHeadEdge: number;
   matchType: MatchType;
 }): MatchupWinProbability {
-  const recentFormEdge = round(input.teamA.averageRecentWinRate - input.teamB.averageRecentWinRate, 1);
-  const overallEdge = round(input.teamA.averageOverallWinRate - input.teamB.averageOverallWinRate, 1);
-  const matchTypeEdge = round(input.teamA.averageMatchTypeWinRate - input.teamB.averageMatchTypeWinRate, 1);
-  const synergyEdge =
-    input.teamA.averageSynergyWinRate !== null && input.teamB.averageSynergyWinRate !== null
-      ? round(input.teamA.averageSynergyWinRate - input.teamB.averageSynergyWinRate, 1)
-      : 0;
-
-  // Weighted composite edge in percentage points (-50 ~ +50), scaled smoothly to 20% ~ 80%
-  const compositeEdge =
-    recentFormEdge * 0.35 + overallEdge * 0.25 + synergyEdge * 0.15 + input.headToHeadEdge * 0.15 + matchTypeEdge * 0.1;
-
-  const rawTeamA = 50 + compositeEdge * 0.55;
-  const teamA = round(Math.max(20, Math.min(80, rawTeamA)), 1);
-  const teamB = round(100 - teamA, 1);
-
-  const typeLabel = input.matchType === "LUNCH" ? "점심 내전" : "저녁 내전";
-
-  const factors: Array<{ label: string; teamAEdge: number }> = [
-    { label: "최근 폼", teamAEdge: recentFormEdge },
-    { label: "통산 승률", teamAEdge: overallEdge },
-    { label: "맞대결 상성", teamAEdge: input.headToHeadEdge },
-    { label: typeLabel, teamAEdge: matchTypeEdge },
-  ];
-
-  if (input.teamA.averageSynergyWinRate !== null && input.teamB.averageSynergyWinRate !== null) {
-    factors.push({ label: "팀 시너지", teamAEdge: synergyEdge });
-  }
-
-  return {
-    teamA,
-    teamB,
-    factors,
-  };
+  return calculateMatchupWinProbability({
+    teamA: input.teamA,
+    teamB: input.teamB,
+    headToHeadEdge: input.headToHeadEdge,
+    matchType: input.matchType,
+  });
 }
 
 function buildStorylines(input: {

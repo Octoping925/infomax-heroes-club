@@ -1,74 +1,120 @@
-import { RivalryParams } from "@/config/query-keys";
-import { Dispatch, SetStateAction } from "react";
+import type { RivalryParams } from "@/config/query-keys";
+import type { Dispatch, SetStateAction } from "react";
+
+export type RivalryLabelFilter = "ALL" | "DESTINED_RIVAL" | "NEMESIS";
+
+interface PlayerOption {
+  readonly id: string;
+  readonly nickname: string;
+}
 
 interface RivalryControlsProps {
   readonly params: RivalryParams;
   readonly setParams: Dispatch<SetStateAction<RivalryParams>>;
+  readonly labelFilter: RivalryLabelFilter;
+  readonly setLabelFilter: (value: RivalryLabelFilter) => void;
+  readonly selectedPlayerId: string;
+  readonly setSelectedPlayerId: (value: string) => void;
+  readonly playerOptions: ReadonlyArray<PlayerOption>;
 }
 
-export function RivalryControls({ params, setParams }: RivalryControlsProps) {
+const MIN_MATCH_PRESETS = [3, 5, 10] as const;
+
+const LABEL_FILTERS: ReadonlyArray<{ value: RivalryLabelFilter; label: string }> = [
+  { value: "ALL", label: "전체 구도" },
+  { value: "DESTINED_RIVAL", label: "숙명의 라이벌" },
+  { value: "NEMESIS", label: "천적 관계" },
+];
+
+export function RivalryControls({
+  params,
+  setParams,
+  labelFilter,
+  setLabelFilter,
+  selectedPlayerId,
+  setSelectedPlayerId,
+  playerOptions,
+}: RivalryControlsProps) {
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <label className="flex flex-col gap-1">
-        <span className="text-xs text-gray-400">최소 맞대결(내전) 수</span>
-        <input
-          type="number"
-          min={1}
-          max={50}
-          value={params.minMatches}
-          onChange={(e) =>
-            setParams((prev) => ({
-              ...prev,
-              minMatches: Number(e.target.value),
-            }))
-          }
-          className="w-40 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-cyan-500/60"
-        />
-      </label>
+    <section className="rounded-[14px] border border-white/10 bg-white/3 p-4 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-xl border border-white/10 bg-black/30 p-1" role="group" aria-label="라이벌 유형">
+          {LABEL_FILTERS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={labelFilter === opt.value}
+              onClick={() => setLabelFilter(opt.value)}
+              className={`min-h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+                labelFilter === opt.value ? "bg-cyan-500 text-black" : "text-gray-300 hover:text-white"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
 
-      <label className="flex flex-col gap-1">
-        <span className="text-xs text-gray-400">표시 개수</span>
-        <input
-          type="number"
-          min={1}
-          max={200}
-          value={params.limit}
-          onChange={(e) => setParams((prev) => ({ ...prev, limit: Number(e.target.value) }))}
-          className="w-32 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-cyan-500/60"
-        />
-      </label>
+        <select
+          aria-label="특정 선수 라이벌 필터"
+          value={selectedPlayerId}
+          onChange={(event) => setSelectedPlayerId(event.target.value)}
+          className="min-h-10 max-w-48 rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+        >
+          <option value="">전체 선수 ({playerOptions.length}명)</option>
+          {playerOptions.map((player) => (
+            <option key={player.id} value={player.id}>
+              {player.nickname}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      <label className="flex flex-col gap-1">
-        <span className="text-xs text-gray-400">분석 대상 최신 내전 수</span>
-        <input
-          type="number"
-          min={50}
-          max={2000}
-          value={params.takeMatches}
-          onChange={(e) =>
-            setParams((prev) => ({
-              ...prev,
-              takeMatches: Number(e.target.value),
-            }))
-          }
-          className="w-44 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-cyan-500/60"
-        />
-      </label>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-xs font-medium text-gray-400">최소 맞대결</span>
+          {MIN_MATCH_PRESETS.map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              aria-pressed={!params.includeInsufficientSample && params.minMatches === preset}
+              onClick={() =>
+                setParams((prev) => ({
+                  ...prev,
+                  minMatches: preset,
+                  includeInsufficientSample: false,
+                }))
+              }
+              className={`min-h-9 rounded-lg border px-2.5 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+                !params.includeInsufficientSample && params.minMatches === preset
+                  ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
+                  : "border-white/10 bg-white/4 text-gray-300 hover:bg-white/10"
+              }`}
+            >
+              {preset}회+
+            </button>
+          ))}
+        </div>
 
-      <label className="flex items-center gap-2 select-none">
-        <input
-          type="checkbox"
-          checked={params.includeInsufficientSample}
-          onChange={(e) =>
-            setParams((prev) => ({
-              ...prev,
-              includeInsufficientSample: e.target.checked,
-            }))
-          }
-          className="accent-cyan-500"
-        />
-        <span className="text-sm text-gray-300">표본 부족도 포함</span>
-      </label>
-    </div>
+        <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 select-none text-xs text-gray-300">
+          <input
+            type="checkbox"
+            checked={params.includeInsufficientSample}
+            onChange={(event) =>
+              setParams((prev) => ({
+                ...prev,
+                includeInsufficientSample: event.target.checked,
+              }))
+            }
+            className="h-4 w-4 accent-cyan-500"
+          />
+          <span>표본 부족(1~2회)도 포함</span>
+        </label>
+      </div>
+
+      <p className="text-xs text-gray-400">
+        <span className="text-gray-200">내전 1건</span>을 1회 맞대결로 보고 맞대결 횟수 · 승률 균형(50:50) · 최근성 ·
+        퍼포먼스 근접도로 라이벌 점수를 산출합니다.
+      </p>
+    </section>
   );
 }

@@ -10,7 +10,7 @@ import { fetchPlayerMap } from "@/app/api/stats/utils/player";
 import { buildPlayedAtYearFilter } from "@/app/api/stats/utils/query";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { clamp, round, sum, sumBy } from "es-toolkit";
-import { GameResult, Hero } from "@domain/hots/models";
+import { GameMap, GameResult, Hero } from "@domain/hots/models";
 
 type PlayerInfo = {
   readonly playerId: string;
@@ -34,6 +34,17 @@ type PairAccumulator = {
   draws: number;
   heroCountsA: Map<Hero, number>;
   heroCountsB: Map<Hero, number>;
+  mapCounts: Map<GameMap, { games: number; winsA: number; winsB: number; draws: number }>;
+  h2hPerf: {
+    kdaSumA: number;
+    kdaCountA: number;
+    kdaSumB: number;
+    kdaCountB: number;
+    dmgShareSumA: number;
+    dmgShareCountA: number;
+    dmgShareSumB: number;
+    dmgShareCountB: number;
+  };
   perfSamples: {
     kdaGapSumNorm: number;
     kdaSamples: number;
@@ -108,6 +119,8 @@ export async function fetchRivalries(prisma: PrismaClient, params: FetchRivalrie
         },
         games: {
           select: {
+            map: true,
+            winnerTeamNumber: true,
             teams: {
               select: {
                 teamNumber: true,
@@ -205,6 +218,17 @@ function createPairAccumulator(id: string, a: PlayerInfo, b: PlayerInfo): PairAc
     draws: 0,
     heroCountsA: new Map(),
     heroCountsB: new Map(),
+    mapCounts: new Map(),
+    h2hPerf: {
+      kdaSumA: 0,
+      kdaCountA: 0,
+      kdaSumB: 0,
+      kdaCountB: 0,
+      dmgShareSumA: 0,
+      dmgShareCountA: 0,
+      dmgShareSumB: 0,
+      dmgShareCountB: 0,
+    },
     perfSamples: {
       kdaGapSumNorm: 0,
       kdaSamples: 0,
@@ -229,6 +253,8 @@ function updateWinLossCounts(acc: PairAccumulator, resultForA: "WIN" | "LOSE" | 
 function updateHeroCountsAndPerformance(
   acc: PairAccumulator,
   matchGames: {
+    map: GameMap;
+    winnerTeamNumber: number | null;
     teams: {
       teamNumber: number;
       members: {
@@ -251,6 +277,9 @@ function updateHeroCountsAndPerformance(
   const dmgShareB: number[] = [];
 
   for (const game of matchGames) {
+    let teamNumA: number | null = null;
+    let teamNumB: number | null = null;
+
     for (const team of game.teams) {
       const teamTotalHeroDamage = sumBy(team.members, (m) => m.heroDamage);
 
@@ -259,29 +288,51 @@ function updateHeroCountsAndPerformance(
           continue;
         }
 
-        // hero 카운트 (대표 영웅)
         if (member.playerId === aId) {
+          teamNumA = team.teamNumber;
           acc.heroCountsA.set(member.hero, (acc.heroCountsA.get(member.hero) ?? 0) + 1);
         } else {
+          teamNumB = team.teamNumber;
           acc.heroCountsB.set(member.hero, (acc.heroCountsB.get(member.hero) ?? 0) + 1);
         }
 
         const kda = member.takedowns / Math.max(1, member.deaths);
         if (member.playerId === aId) {
           kdaA.push(kda);
+          acc.h2hPerf.kdaSumA += kda;
+          acc.h2hPerf.kdaCountA += 1;
         } else {
           kdaB.push(kda);
+          acc.h2hPerf.kdaSumB += kda;
+          acc.h2hPerf.kdaCountB += 1;
         }
 
         if (teamTotalHeroDamage > 0) {
           const share = member.heroDamage / teamTotalHeroDamage; // 0~1
           if (member.playerId === aId) {
             dmgShareA.push(share);
+            acc.h2hPerf.dmgShareSumA += share;
+            acc.h2hPerf.dmgShareCountA += 1;
           } else {
             dmgShareB.push(share);
+            acc.h2hPerf.dmgShareSumB += share;
+            acc.h2hPerf.dmgShareCountB += 1;
           }
         }
       }
+    }
+
+    if (teamNumA !== null && teamNumB !== null && teamNumA !== teamNumB) {
+      const mapEntry = acc.mapCounts.get(game.map) ?? { games: 0, winsA: 0, winsB: 0, draws: 0 };
+      mapEntry.games += 1;
+      if (game.winnerTeamNumber === null) {
+        mapEntry.draws += 1;
+      } else if (game.winnerTeamNumber === teamNumA) {
+        mapEntry.winsA += 1;
+      } else {
+        mapEntry.winsB += 1;
+      }
+      acc.mapCounts.set(game.map, mapEntry);
     }
   }
 
@@ -400,6 +451,15 @@ function buildRivalryCard(
       playerA: topHeroes(acc.heroCountsA, 2),
       playerB: topHeroes(acc.heroCountsB, 2),
     },
+    headToHeadPerf: {
+      playerAKda: acc.h2hPerf.kdaCountA > 0 ? round(acc.h2hPerf.kdaSumA / acc.h2hPerf.kdaCountA, 2) : null,
+      playerBKda: acc.h2hPerf.kdaCountB > 0 ? round(acc.h2hPerf.kdaSumB / acc.h2hPerf.kdaCountB, 2) : null,
+      playerADmgShare:
+        acc.h2hPerf.dmgShareCountA > 0 ? round((acc.h2hPerf.dmgShareSumA / acc.h2hPerf.dmgShareCountA) * 100, 1) : null,
+      playerBDmgShare:
+        acc.h2hPerf.dmgShareCountB > 0 ? round((acc.h2hPerf.dmgShareSumB / acc.h2hPerf.dmgShareCountB) * 100, 1) : null,
+    },
+    topMap: resolveTopMap(acc.mapCounts),
     comment,
     breakdown,
     lastPlayedAt: lastPlayedAt.toISOString(),
@@ -608,6 +668,18 @@ async function fetchOverallMatchWinRateByPlayerId(
     });
   }
   return out;
+}
+
+function resolveTopMap(
+  mapCounts: Map<GameMap, { games: number; winsA: number; winsB: number; draws: number }>,
+): { map: GameMap; games: number; winsA: number; winsB: number; draws: number } | null {
+  let best: { map: GameMap; games: number; winsA: number; winsB: number; draws: number } | null = null;
+  for (const [map, entry] of mapCounts.entries()) {
+    if (!best || entry.games > best.games) {
+      best = { map, ...entry };
+    }
+  }
+  return best;
 }
 
 function clamp01(v: number) {

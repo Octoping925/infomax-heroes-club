@@ -1,8 +1,4 @@
-import { calculateGameResult } from "@/domain/hots/service/match/common";
-import { NextResponse } from "next/server";
-import { prisma } from "@/config/prisma";
-import { FantasyDuoWinRateResponse } from "@/app/api/stats/types";
-import { fetchPlayerMap } from "../../utils/player";
+import type { DuoOrderMode, DuoSortMode, FantasyDuoWinRateResponse, RecentResultChar } from "@/app/api/stats/types";
 import {
   buildPlayedAtYearFilter,
   parseClampedIntegerParam,
@@ -10,7 +6,20 @@ import {
   parseYearParam,
   STATS_CACHE_HEADERS,
 } from "@/app/api/stats/utils/query";
-import { buildWinRateStatsFromCounts, calculateTotalGames, updateCountsByResult } from "@/app/api/stats/utils/stats";
+import {
+  buildWinRateStatsFromCounts,
+  calculateTotalGames,
+  createResultCounts,
+  type ResultCounts,
+  updateCountsByResult,
+} from "@/app/api/stats/utils/stats";
+import { calculateConservativeWinRateScore } from "@/app/stats/utils/conservative-win-rate";
+import { prisma } from "@/config/prisma";
+import { GameResult, type HeroRole } from "@/domain/hots/models";
+import { calculateGameResult } from "@/domain/hots/service/match/common";
+import { round } from "es-toolkit";
+import { NextResponse } from "next/server";
+import { fetchPlayerMap } from "../../utils/player";
 
 type DuoAccumulator = {
   readonly playerA: {
@@ -26,44 +35,78 @@ type DuoAccumulator = {
   wins: number;
   losses: number;
   draws: number;
+  recent5: RecentResultChar[];
 };
 
-const DEFAULT_LIMIT = 50;
+const DEFAULT_LIMIT = 200;
 const DEFAULT_MIN_MATCHES = 3;
 const DEFAULT_MIN_GAMES = 5;
-const MAX_LIMIT = 200;
+const MAX_LIMIT = 500;
 
 /**
- * '환상의 듀오' - 같은 팀이 되었을 때 승률이 좋은 두 플레이어 쌍 랭킹 조회 (매치 단위)
- * GET /api/stats/players/fantasy-duo?unit=match|game&minCount=3&limit=50
- *
- * 주의:
- * - unit=match: match.winnerTeamNumber 기준으로 승/패/무를 계산합니다.
- * - unit=game: gameTeam.result 기준으로 승/패/무를 계산합니다.
+ * '환상의 듀오 / 지옥의 듀오' - 같은 팀 2인 조합 승률 · 시너지 리프트 랭킹 조회
+ * GET /api/stats/players/fantasy-duo?unit=match|game&minCount=5&limit=200&sort=conservative&order=best
  */
 export async function GET(req: Request): Promise<NextResponse<FantasyDuoWinRateResponse[]>> {
-  const { limit, minCount, unit, year } = parseQueryParams(req.url);
+  const { limit, minCount, unit, year, sort, order } = parseQueryParams(req.url);
 
-  const duoMap = unit === "game" ? await calculateDuoStatsByGame(year) : await calculateDuoStatsByMatch(year);
+  const [{ duoMap, individualMap }, primaryRoleMap] = await Promise.all([
+    unit === "game" ? calculateDuoStatsByGame(year) : calculateDuoStatsByMatch(year),
+    fetchPrimaryRoleByPlayer(year),
+  ]);
 
-  const response: FantasyDuoWinRateResponse[] = Array.from(duoMap.values())
+  const items = Array.from(duoMap.values())
     .map((acc) => {
       const stats = buildWinRateStatsFromCounts(acc);
+      const totalGames = calculateTotalGames(acc);
+      const playerAWinRate = getIndividualWinRate(individualMap.get(acc.playerA.playerId));
+      const playerBWinRate = getIndividualWinRate(individualMap.get(acc.playerB.playerId));
+      const expectedWinRate = round((playerAWinRate + playerBWinRate) / 2, 1);
+      const synergyLift = round(stats.winRate - expectedWinRate, 1);
+
+      const conservativeScore = round(
+        order === "worst"
+          ? calculateConservativeWinRateScore(
+              {
+                totalGames,
+                wins: stats.losses,
+                losses: stats.wins,
+                draws: stats.draws,
+                winRate: 100 - stats.winRate,
+              },
+              { priorGamesK: unit === "match" ? 6 : 12 },
+            )
+          : calculateConservativeWinRateScore(stats, { priorGamesK: unit === "match" ? 6 : 12 }),
+        1,
+      );
+
       return {
-        playerA: acc.playerA,
-        playerB: acc.playerB,
-        totalGames: calculateTotalGames(acc),
+        playerA: {
+          ...acc.playerA,
+          primaryRole: primaryRoleMap.get(acc.playerA.playerId) ?? null,
+          individualWinRate: playerAWinRate,
+        },
+        playerB: {
+          ...acc.playerB,
+          primaryRole: primaryRoleMap.get(acc.playerB.playerId) ?? null,
+          individualWinRate: playerBWinRate,
+        },
+        totalGames,
         wins: stats.wins,
         losses: stats.losses,
         draws: stats.draws,
         winRate: stats.winRate,
-      };
+        expectedWinRate,
+        synergyLift,
+        conservativeScore,
+        recent5: acc.recent5,
+      } satisfies FantasyDuoWinRateResponse;
     })
     .filter((item) => item.totalGames >= minCount)
-    .sort((a, b) => b.winRate - a.winRate || b.totalGames - a.totalGames)
+    .toSorted((a, b) => compareDuoItems(a, b, sort, order))
     .slice(0, limit);
 
-  return NextResponse.json(response, { headers: STATS_CACHE_HEADERS });
+  return NextResponse.json(items, { headers: STATS_CACHE_HEADERS });
 }
 
 type UnitType = "match" | "game";
@@ -73,9 +116,13 @@ function parseQueryParams(url: string): {
   readonly minCount: number;
   readonly unit: UnitType;
   readonly year?: number;
+  readonly sort: DuoSortMode;
+  readonly order: DuoOrderMode;
 } {
   const { searchParams } = new URL(url);
   const unit = parseEnumParam(searchParams, "unit", ["match", "game"], "match");
+  const sort = parseEnumParam(searchParams, "sort", ["conservative", "winRate", "synergy", "games"], "conservative");
+  const order = parseEnumParam(searchParams, "order", ["best", "worst"], "best");
   const year = parseYearParam(searchParams.get("year"));
   const limit = parseClampedIntegerParam(searchParams, {
     keys: ["limit"],
@@ -91,7 +138,39 @@ function parseQueryParams(url: string): {
     fallback: defaultMinCount,
   });
 
-  return { limit, minCount, unit, year };
+  return { limit, minCount, unit, year, sort, order };
+}
+
+function compareDuoItems(
+  a: FantasyDuoWinRateResponse,
+  b: FantasyDuoWinRateResponse,
+  sort: DuoSortMode,
+  order: DuoOrderMode,
+): number {
+  const dir = order === "worst" ? -1 : 1;
+
+  if (sort === "games") {
+    return b.totalGames - a.totalGames || (b.winRate - a.winRate) * dir;
+  }
+  if (sort === "synergy") {
+    return (b.synergyLift - a.synergyLift) * dir || b.totalGames - a.totalGames;
+  }
+  if (sort === "winRate") {
+    return (b.winRate - a.winRate) * dir || b.totalGames - a.totalGames;
+  }
+  // conservative: already oriented for best vs worst
+  return b.conservativeScore - a.conservativeScore || (b.winRate - a.winRate) * dir || b.totalGames - a.totalGames;
+}
+
+function toRecentChar(result: GameResult): RecentResultChar {
+  if (result === GameResult.WIN) return "W";
+  if (result === GameResult.LOSE) return "L";
+  return "D";
+}
+
+function getIndividualWinRate(counts: ResultCounts | undefined): number {
+  if (!counts) return 50;
+  return buildWinRateStatsFromCounts(counts).winRate;
 }
 
 function buildDuoKey(playerIdA: string, playerIdB: string): string {
@@ -108,10 +187,46 @@ function createAccumulator(input: {
     wins: 0,
     losses: 0,
     draws: 0,
+    recent5: [],
   };
 }
 
-async function calculateDuoStatsByMatch(year?: number): Promise<Map<string, DuoAccumulator>> {
+async function fetchPrimaryRoleByPlayer(year?: number): Promise<Map<string, HeroRole>> {
+  const playedAt = buildPlayedAtYearFilter(year);
+  const rows = await prisma.gameTeamMember.groupBy({
+    where: playedAt
+      ? {
+          gameTeam: {
+            game: {
+              match: {
+                playedAt,
+              },
+            },
+          },
+        }
+      : undefined,
+    by: ["playerId", "position"],
+    _count: {
+      _all: true,
+    },
+  });
+
+  const bestByPlayer = new Map<string, { role: HeroRole; count: number }>();
+  for (const row of rows) {
+    const count = row._count._all;
+    const prev = bestByPlayer.get(row.playerId);
+    if (!prev || count > prev.count) {
+      bestByPlayer.set(row.playerId, { role: row.position as HeroRole, count });
+    }
+  }
+
+  return new Map(Array.from(bestByPlayer.entries(), ([playerId, info]) => [playerId, info.role]));
+}
+
+async function calculateDuoStatsByMatch(year?: number): Promise<{
+  duoMap: Map<string, DuoAccumulator>;
+  individualMap: Map<string, ResultCounts>;
+}> {
   const playedAt = buildPlayedAtYearFilter(year);
   const [playerMap, matchTeams] = await Promise.all([
     fetchPlayerMap(),
@@ -123,6 +238,7 @@ async function calculateDuoStatsByMatch(year?: number): Promise<Map<string, DuoA
             },
           }
         : undefined,
+      orderBy: [{ match: { playedAt: "desc" } }, { match: { createdAt: "desc" } }],
       select: {
         teamNumber: true,
         match: {
@@ -140,6 +256,7 @@ async function calculateDuoStatsByMatch(year?: number): Promise<Map<string, DuoA
   ]);
 
   const duoMap = new Map<string, DuoAccumulator>();
+  const individualMap = new Map<string, ResultCounts>();
 
   for (const matchTeam of matchTeams) {
     const players = matchTeam.members
@@ -147,19 +264,24 @@ async function calculateDuoStatsByMatch(year?: number): Promise<Map<string, DuoA
       .filter((player): player is NonNullable<typeof player> => Boolean(player))
       .sort((a, b) => a.id.localeCompare(b.id));
 
+    const result = calculateGameResult(matchTeam.teamNumber, matchTeam.match.winnerTeamNumber);
+
+    for (const player of players) {
+      const counts = individualMap.get(player.id) ?? createResultCounts();
+      updateCountsByResult(counts, result);
+      individualMap.set(player.id, counts);
+    }
+
     if (players.length < 2) {
       continue;
     }
-
-    const result = calculateGameResult(matchTeam.teamNumber, matchTeam.match.winnerTeamNumber);
 
     for (let i = 0; i < players.length - 1; i++) {
       for (let j = i + 1; j < players.length; j++) {
         const playerA = players[i];
         const playerB = players[j];
-        if (!playerA || !playerB) {
-          continue;
-        }
+        if (!playerA || !playerB) continue;
+
         const duoKey = buildDuoKey(playerA.id, playerB.id);
         const current =
           duoMap.get(duoKey) ??
@@ -177,15 +299,21 @@ async function calculateDuoStatsByMatch(year?: number): Promise<Map<string, DuoA
           });
 
         updateCountsByResult(current, result);
+        if (current.recent5.length < 5) {
+          current.recent5.push(toRecentChar(result));
+        }
         duoMap.set(duoKey, current);
       }
     }
   }
 
-  return duoMap;
+  return { duoMap, individualMap };
 }
 
-async function calculateDuoStatsByGame(year?: number): Promise<Map<string, DuoAccumulator>> {
+async function calculateDuoStatsByGame(year?: number): Promise<{
+  duoMap: Map<string, DuoAccumulator>;
+  individualMap: Map<string, ResultCounts>;
+}> {
   const playedAt = buildPlayedAtYearFilter(year);
   const [playerMap, gameTeams] = await Promise.all([
     fetchPlayerMap(),
@@ -199,6 +327,7 @@ async function calculateDuoStatsByGame(year?: number): Promise<Map<string, DuoAc
             },
           }
         : undefined,
+      orderBy: [{ game: { match: { playedAt: "desc" } } }, { game: { gameNumber: "desc" } }],
       select: {
         result: true,
         members: {
@@ -211,6 +340,7 @@ async function calculateDuoStatsByGame(year?: number): Promise<Map<string, DuoAc
   ]);
 
   const duoMap = new Map<string, DuoAccumulator>();
+  const individualMap = new Map<string, ResultCounts>();
 
   for (const gameTeam of gameTeams) {
     const players = gameTeam.members
@@ -218,19 +348,23 @@ async function calculateDuoStatsByGame(year?: number): Promise<Map<string, DuoAc
       .filter((player): player is NonNullable<typeof player> => Boolean(player))
       .sort((a, b) => a.id.localeCompare(b.id));
 
+    const result = gameTeam.result;
+
+    for (const player of players) {
+      const counts = individualMap.get(player.id) ?? createResultCounts();
+      updateCountsByResult(counts, result);
+      individualMap.set(player.id, counts);
+    }
+
     if (players.length < 2) {
       continue;
     }
-
-    const result = gameTeam.result;
 
     for (let i = 0; i < players.length - 1; i++) {
       for (let j = i + 1; j < players.length; j++) {
         const playerA = players[i];
         const playerB = players[j];
-        if (!playerA || !playerB) {
-          continue;
-        }
+        if (!playerA || !playerB) continue;
 
         const duoKey = buildDuoKey(playerA.id, playerB.id);
         const current =
@@ -249,10 +383,13 @@ async function calculateDuoStatsByGame(year?: number): Promise<Map<string, DuoAc
           });
 
         updateCountsByResult(current, result);
+        if (current.recent5.length < 5) {
+          current.recent5.push(toRecentChar(result));
+        }
         duoMap.set(duoKey, current);
       }
     }
   }
 
-  return duoMap;
+  return { duoMap, individualMap };
 }
