@@ -14,7 +14,10 @@ export function generateStaticParams(): Array<{ matchId: string }> {
 
 export default async function MatchFeedbackPage({ params }: { params: Promise<{ matchId: string }> }) {
   const { matchId } = await params;
-  const [[match], feedback] = await Promise.all([getMatchHistory(1, { matchId }), getMatchFeedback(matchId)]);
+  const [[match], feedback] = await Promise.all([
+    getMatchHistory(1, { matchId, includeTimeline: true }),
+    getMatchFeedback(matchId),
+  ]);
   if (!match || !feedback) {
     notFound();
   }

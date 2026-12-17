@@ -75,13 +75,6 @@ describe("getMatchHistory", () => {
             gameLength: 1000,
             map: "BattlefieldOfEternity",
             winnerTeamNumber: 1,
-            timeline: {
-              samples: [
-                { seconds: 0, team1Level: 1, team2Level: 1, team1Xp: 0, team2Xp: 0 },
-                { seconds: 60, team1Level: 2, team2Level: 2, team1Xp: 1500, team2Xp: 1200 },
-              ],
-              kills: [{ seconds: 45, killerTeam: 1, victimHero: "Jaina" }],
-            },
             teams: [
               {
                 id: "gt1",
@@ -161,13 +154,36 @@ describe("getMatchHistory", () => {
     expect(result[0]?.teams[0]?.leader.nickname).toBe("길동");
     expect(result[0]?.games[0]?.teams[0]?.members[0]?.player.nickname).toBe("길동");
     expect(result[0]?.games[0]?.teams[0]?.members[0]?.rank).toBeGreaterThan(0);
-    expect(result[0]?.games[0]?.timeline).toEqual({
+    expect(result[0]?.games[0]?.timeline).toBeUndefined();
+  });
+
+  it("includeTimeline이 true일 때만 시계열을 조회해 파싱한다", async () => {
+    mockFetchPlayerMap.mockResolvedValue(new Map());
+    mockPrisma.match.findMany.mockResolvedValue([
+      {
+        id: "m1",
+        playedAt: new Date("2026-12-16T00:00:00.000Z"),
+        type: "DINNER",
+        winnerTeamNumber: 1,
+        youtubeUrl: null,
+        highlights: [],
+        teams: [],
+        games: [{ id: "g1", gameNumber: 1, gameLength: 600, map: "SkyTemple", winnerTeamNumber: 1, teams: [] }],
+      },
+    ]);
+    const timeline = {
       samples: [
         { seconds: 0, team1Level: 1, team2Level: 1, team1Xp: 0, team2Xp: 0 },
         { seconds: 60, team1Level: 2, team2Level: 2, team1Xp: 1500, team2Xp: 1200 },
       ],
       kills: [{ seconds: 45, killerTeam: 1, victimHero: "Jaina" }],
-    });
+    };
+    mockPrisma.game.findMany
+      .mockResolvedValueOnce([{ id: "g1", matchId: "m1" }])
+      .mockResolvedValueOnce([{ id: "g1", timeline }]);
+
+    const result = await getMatchHistory(1, { matchId: "m1", includeTimeline: true });
+    expect(result[0]?.games[0]?.timeline).toEqual(timeline);
   });
 
   it("matchId를 주면 해당 내전만 조회한다", async () => {
