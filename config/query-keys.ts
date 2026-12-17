@@ -57,6 +57,14 @@ export const statsQueryKeys = {
       ],
       fantasyDuo: (params: FantasyDuoParams) => ["stats", "players", "fantasy-duo", params],
       overallWinRate: (year?: number) => ["stats", "players", "overall-win-rate", year],
+      compare: (playerAId: string, playerBId: string, year?: number) => [
+        "stats",
+        "players",
+        "compare",
+        playerAId,
+        playerBId,
+        year,
+      ],
     },
     maps: (year?: number) => ["stats", "maps", year],
     mapsHero: (year?: number) => ["stats", "maps", "hero", year],
@@ -64,6 +72,7 @@ export const statsQueryKeys = {
     teamComposer: (year?: number) => ["stats", "team-composer", year],
     rankings: {
       avgStats: (year?: number, role?: string) => ["stats", "rankings", "avg-stats", year, role],
+      records: (year?: number) => ["stats", "rankings", "records", year],
     },
     rivalries: (params: RivalryParams) => ["stats", "rivalries", params],
   },

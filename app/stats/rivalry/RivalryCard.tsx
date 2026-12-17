@@ -9,9 +9,10 @@ interface RivalryCardProps {
   readonly card: RivalryCardResponse;
   readonly variant: "hottest" | "normal";
   readonly onSelectPlayer?: (playerId: string) => void;
+  readonly onComparePlayers?: (playerAId: string, playerBId: string) => void;
 }
 
-export function RivalryCard({ card, variant, onSelectPlayer }: RivalryCardProps) {
+export function RivalryCard({ card, variant, onSelectPlayer, onComparePlayers }: RivalryCardProps) {
   const a = card.playerA;
   const b = card.playerB;
   const total = card.breakdown.matchesCount;
@@ -32,11 +33,11 @@ export function RivalryCard({ card, variant, onSelectPlayer }: RivalryCardProps)
         className={`w-1.5 shrink-0 ${variant === "hottest" ? "bg-cyan-400" : "bg-white/15"}`}
         aria-hidden="true"
       />
-      <div className="min-w-0 flex-1 p-4 sm:p-5 space-y-4">
+      <div className="min-w-0 flex-1 p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
         {/* 상단 헤더 */}
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <h3 className="text-base font-bold text-white sm:text-lg">
                 <RivalryPlayerButton
                   playerId={a.playerId}
@@ -69,27 +70,33 @@ export function RivalryCard({ card, variant, onSelectPlayer }: RivalryCardProps)
                 </Chip>
               ))}
             </div>
-            <p className="text-sm text-gray-300">{card.comment}</p>
+            <p className="text-xs leading-relaxed text-gray-300 sm:text-sm">{card.comment}</p>
           </div>
 
-          <div className="shrink-0 text-right tabular-nums">
-            <p className="text-[11px] text-gray-400">최근 맞대결</p>
-            <p className="text-xs font-medium text-gray-200">{dayjs(card.lastPlayedAt).format("YYYY-MM-DD")}</p>
+          <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end sm:text-right">
+            <span className="text-[11px] tabular-nums text-gray-400">
+              최근 {dayjs(card.lastPlayedAt).format("YY.MM.DD")}
+            </span>
+            {onComparePlayers && (
+              <button
+                type="button"
+                onClick={() => onComparePlayers(a.playerId, b.playerId)}
+                className="rounded-lg border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+              >
+                1:1 비교 →
+              </button>
+            )}
           </div>
         </div>
 
-        {/* 줄다리기 승률 바 */}
-        <div className="rounded-xl border border-white/10 bg-black/25 p-3.5 space-y-2">
+        {/* 줄다리기 승률 바 (모바일 충돌 방지 3줄 구성) */}
+        <div className="rounded-xl border border-white/10 bg-black/25 p-3 space-y-2">
           <div className="flex items-baseline justify-between gap-2 text-xs tabular-nums">
-            <span className="font-bold text-cyan-300">
-              {a.playerNickname} {a.winRate}% ({a.wins}승)
+            <span className="truncate font-bold text-cyan-300">
+              {a.playerNickname} {a.winRate}% <span className="font-normal text-cyan-200/80">({a.wins}승)</span>
             </span>
-            <span className="font-semibold text-gray-300">
-              {total}전{a.draws > 0 ? ` · ${a.draws}무` : ""} ·{" "}
-              {lead === "tie" ? "호각" : `${lead === "A" ? a.playerNickname : b.playerNickname} 우세`}
-            </span>
-            <span className="font-bold text-purple-300">
-              ({b.wins}승) {b.winRate}% {b.playerNickname}
+            <span className="truncate text-right font-bold text-purple-300">
+              <span className="font-normal text-purple-200/80">({b.wins}승)</span> {b.winRate}% {b.playerNickname}
             </span>
           </div>
           <div className="relative flex h-2.5 w-full overflow-hidden rounded-full bg-white/10">
@@ -97,11 +104,15 @@ export function RivalryCard({ card, variant, onSelectPlayer }: RivalryCardProps)
             <div className="h-full bg-purple-400 transition-all" style={{ width: `${barWidthB}%` }} />
             <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-white/60" aria-hidden="true" />
           </div>
+          <p className="text-center text-[11px] font-medium tabular-nums text-gray-300">
+            총 {total}전{a.draws > 0 ? ` · ${a.draws}무` : ""} ·{" "}
+            {lead === "tie" ? "호각" : `${lead === "A" ? a.playerNickname : b.playerNickname} 우세`}
+          </p>
         </div>
 
         {/* 최근 5경기 흐름 & 맞대결 지표 */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <section className="rounded-xl border border-white/10 bg-black/20 p-3.5 space-y-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+          <section className="rounded-xl border border-white/10 bg-black/20 p-3 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="text-gray-400">최근 5경기 흐름</span>
               <span className="font-semibold tabular-nums text-gray-200">
@@ -122,7 +133,7 @@ export function RivalryCard({ card, variant, onSelectPlayer }: RivalryCardProps)
               ))}
             </div>
             {card.topMap && (
-              <p className="pt-1 text-xs tabular-nums text-gray-400">
+              <p className="pt-0.5 text-xs tabular-nums text-gray-400">
                 최다 격전지{" "}
                 <span className="font-medium text-gray-200">{MAP_CATALOG[card.topMap.map].nameKo}</span>{" "}
                 ({card.topMap.winsA}:{card.topMap.winsB}
@@ -131,7 +142,7 @@ export function RivalryCard({ card, variant, onSelectPlayer }: RivalryCardProps)
             )}
           </section>
 
-          <section className="rounded-xl border border-white/10 bg-black/20 p-3.5 space-y-2">
+          <section className="rounded-xl border border-white/10 bg-black/20 p-3 space-y-2">
             <p className="text-xs text-gray-400">맞대결 평균 퍼포먼스</p>
             <div className="space-y-1.5 text-xs tabular-nums">
               <div className="flex items-center justify-between">
@@ -159,10 +170,10 @@ export function RivalryCard({ card, variant, onSelectPlayer }: RivalryCardProps)
         </div>
 
         {/* 대표 영웅 */}
-        <section className="rounded-xl border border-white/10 bg-black/20 p-3.5 space-y-2">
+        <section className="rounded-xl border border-white/10 bg-black/20 p-3 space-y-2">
           <p className="text-xs text-gray-400">상대전 대표 영웅 Top 2</p>
           <div className="grid gap-2 sm:grid-cols-2 text-xs">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-semibold text-cyan-300">{a.playerNickname}</span>
               {card.topHeroes.playerA.length > 0 ? (
                 card.topHeroes.playerA.map((heroPick) => {
@@ -172,9 +183,9 @@ export function RivalryCard({ card, variant, onSelectPlayer }: RivalryCardProps)
                       <Image
                         src={entry.image}
                         alt={entry.nameKo}
-                        width={20}
-                        height={20}
-                        className="h-5 w-5 rounded-full object-cover"
+                        width={18}
+                        height={18}
+                        className="h-4.5 w-4.5 rounded-full object-cover"
                       />
                       <span className="text-gray-200">{entry.nameKo}</span>
                       <span className="tabular-nums text-gray-400">{heroPick.count}판</span>
@@ -185,7 +196,7 @@ export function RivalryCard({ card, variant, onSelectPlayer }: RivalryCardProps)
                 <span className="text-gray-500">-</span>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-semibold text-purple-300">{b.playerNickname}</span>
               {card.topHeroes.playerB.length > 0 ? (
                 card.topHeroes.playerB.map((heroPick) => {
@@ -195,9 +206,9 @@ export function RivalryCard({ card, variant, onSelectPlayer }: RivalryCardProps)
                       <Image
                         src={entry.image}
                         alt={entry.nameKo}
-                        width={20}
-                        height={20}
-                        className="h-5 w-5 rounded-full object-cover"
+                        width={18}
+                        height={18}
+                        className="h-4.5 w-4.5 rounded-full object-cover"
                       />
                       <span className="text-gray-200">{entry.nameKo}</span>
                       <span className="tabular-nums text-gray-400">{heroPick.count}판</span>

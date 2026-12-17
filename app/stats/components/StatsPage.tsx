@@ -33,6 +33,12 @@ const TeamComposerTab = lazy(() =>
 const TeammateFrequencyTab = lazy(() =>
   import("./teammate-frequency-tab").then((module) => ({ default: module.TeammateFrequencyTab })),
 );
+const RecordsRankingTab = lazy(() =>
+  import("./records-ranking-tab").then((module) => ({ default: module.RecordsRankingTab })),
+);
+const PlayerCompareTab = lazy(() =>
+  import("./player-compare/player-compare-tab").then((module) => ({ default: module.PlayerCompareTab })),
+);
 
 export type TabType =
   | "personalStats"
@@ -44,8 +50,10 @@ export type TabType =
   | "fantasyDuo"
   | "teammateFrequency"
   | "heroDuo"
+  | "records"
   | "counterPicks"
-  | "teamComposer";
+  | "teamComposer"
+  | "playerCompare";
 
 const GROUPS = [
   { id: "player", label: "플레이어" },
@@ -67,8 +75,10 @@ const TABS: { id: TabType; group: GroupType; label: string; icon: string }[] = [
   { id: "fantasyDuo", group: "ranking", label: "환상의 듀오", icon: "🤝" },
   { id: "heroDuo", group: "ranking", label: "영웅 듀오", icon: "🧩" },
   { id: "rivalry", group: "ranking", label: "라이벌리", icon: "🔥" },
+  { id: "records", group: "ranking", label: "명예의 전당", icon: "🏆" },
   { id: "counterPicks", group: "tools", label: "드래프트 · 카운터", icon: "⚔️" },
   { id: "teamComposer", group: "tools", label: "팀 편성 도우미", icon: "🧠" },
+  { id: "playerCompare", group: "tools", label: "1:1 선수 비교", icon: "⚖️" },
 ];
 
 const SHOW_PLAYER_SELECT_TABS: Set<TabType> = new Set(["personalStats", "teammateFrequency"]);
@@ -116,6 +126,7 @@ export function StatsPageLayout({ players, availableYears }: Props) {
     readonly playerId: string;
     readonly pinnedYear: number | null;
   } | null>(null);
+  const [comparePair, setComparePair] = useState<readonly [string, string] | null>(null);
   const [hasSyncedUrlPlayer, setHasSyncedUrlPlayer] = useState(false);
 
   const syncPlayerFromUrl = useEffectEvent(() => {
@@ -192,18 +203,20 @@ export function StatsPageLayout({ players, availableYears }: Props) {
   return (
     <StatsYearContext.Provider value={statsYear}>
       <div className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 py-7 sm:py-10">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 py-5 sm:py-10">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">내전 기록실</h1>
-            <p className="mt-2 text-sm leading-6 text-gray-400">우리의 경기를 숫자로 돌아보세요.</p>
+            <h1 className="text-xl font-bold tracking-tight text-white sm:text-3xl">내전 기록실</h1>
+            <p className="mt-1 text-xs leading-5 text-gray-400 sm:mt-2 sm:text-sm sm:leading-6">
+              우리의 경기를 숫자로 돌아보세요.
+            </p>
           </div>
           {statsYear.selectedYear && (
-            <p className="text-sm text-gray-400">
-              현재 기록 <span className="ml-2 font-semibold tabular-nums text-white">{statsYear.selectedYear}년</span>
+            <p className="text-xs text-gray-400 sm:text-sm">
+              현재 기록 <span className="ml-1.5 font-semibold tabular-nums text-white">{statsYear.selectedYear}년</span>
             </p>
           )}
         </div>
-        <div className="grid gap-8 pt-6 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-10 lg:pt-8">
+        <div className="grid gap-5 pt-4 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-10 lg:pt-8">
           <nav aria-label="통계 탐색" className="min-w-0">
             <div className="flex gap-1 overflow-x-auto border-b border-white/10 lg:flex-col lg:overflow-visible lg:border-b-0">
               {GROUPS.map((group) => (
@@ -224,7 +237,7 @@ export function StatsPageLayout({ players, availableYears }: Props) {
             </div>
           </nav>
           <main className="min-w-0">
-            <div className="flex gap-6 overflow-x-auto border-b border-white/10">
+            <div className="flex gap-4 overflow-x-auto border-b border-white/10 sm:gap-6">
               {TABS.filter((tab) => tab.group === selectedTab.group).map((tab) => (
                 <button
                   key={tab.id}
@@ -241,10 +254,10 @@ export function StatsPageLayout({ players, availableYears }: Props) {
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap items-end justify-between gap-4 pb-5 pt-7">
+            <div className="flex flex-wrap items-end justify-between gap-3 pb-4 pt-5 sm:pb-5 sm:pt-7">
               <div>
-                <h2 className="text-xl font-bold text-white sm:text-2xl">{selectedTab.label}</h2>
-                <p className="mt-1.5 text-sm text-gray-400">
+                <h2 className="text-lg font-bold text-white sm:text-2xl">{selectedTab.label}</h2>
+                <p className="mt-1 text-xs text-gray-400 sm:mt-1.5 sm:text-sm">
                   {selectedTab.group === "player"
                     ? "선수를 선택해 기록을 살펴보세요."
                     : selectedTab.group === "scrim"
@@ -276,7 +289,7 @@ export function StatsPageLayout({ players, availableYears }: Props) {
             </div>
 
             {availableYears.length > 0 && (
-              <div className="mb-7 border-y border-white/10 py-3">
+              <div className="mb-5 border-y border-white/10 py-2.5 sm:mb-7 sm:py-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="mr-2 text-xs font-semibold text-gray-400">기준 연도</span>
                   {statsYear.availableYears.map((year) => (
@@ -322,6 +335,18 @@ export function StatsPageLayout({ players, availableYears }: Props) {
                         handleSelectPlayer(playerId, statsYear.selectedYear);
                         handleTabSelect("personalStats");
                       }}
+                      onComparePlayers={(playerAId, playerBId) => {
+                        setComparePair([playerAId, playerBId]);
+                        handleTabSelect("playerCompare");
+                      }}
+                    />
+                  )}
+                  {activeTab === "records" && (
+                    <RecordsRankingTab
+                      onSelectPlayer={(playerId) => {
+                        handleSelectPlayer(playerId, statsYear.selectedYear);
+                        handleTabSelect("personalStats");
+                      }}
                     />
                   )}
                   {activeTab === "mapStats" && <MapStatTab />}
@@ -361,6 +386,17 @@ export function StatsPageLayout({ players, availableYears }: Props) {
                   )}
                   {activeTab === "teamComposer" && (
                     <TeamComposerTab
+                      onSelectPlayer={(playerId) => {
+                        handleSelectPlayer(playerId, statsYear.selectedYear);
+                        handleTabSelect("personalStats");
+                      }}
+                    />
+                  )}
+                  {activeTab === "playerCompare" && (
+                    <PlayerCompareTab
+                      key={comparePair ? `${comparePair[0]}-${comparePair[1]}` : "default"}
+                      players={visiblePlayers}
+                      initialPair={comparePair}
                       onSelectPlayer={(playerId) => {
                         handleSelectPlayer(playerId, statsYear.selectedYear);
                         handleTabSelect("personalStats");

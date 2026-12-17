@@ -41,6 +41,20 @@ export interface TeamSplitInsights {
   readonly rivalryCount: number;
 }
 
+export interface TeamComposerConstraints {
+  readonly pinnedA: ReadonlyArray<string>;
+  readonly pinnedB: ReadonlyArray<string>;
+  readonly togetherPairs: ReadonlyArray<readonly [string, string]>;
+  readonly apartPairs: ReadonlyArray<readonly [string, string]>;
+}
+
+export const EMPTY_TEAM_CONSTRAINTS: TeamComposerConstraints = {
+  pinnedA: [],
+  pinnedB: [],
+  togetherPairs: [],
+  apartPairs: [],
+};
+
 export interface TeamRecommendation {
   readonly id: string;
   readonly strategyLabel: string;
@@ -191,18 +205,94 @@ export function calculateTeamSplitInsights(
   };
 }
 
+export function sanitizeTeamConstraints(
+  candidateIds: ReadonlyArray<string>,
+  constraints: TeamComposerConstraints,
+): TeamComposerConstraints {
+  const valid = new Set(candidateIds);
+  const pinnedA = uniq(constraints.pinnedA.filter((id) => valid.has(id)));
+  const pinnedASet = new Set(pinnedA);
+  const pinnedB = uniq(constraints.pinnedB.filter((id) => valid.has(id) && !pinnedASet.has(id)));
+  const togetherPairs = constraints.togetherPairs.filter(([a, b]) => valid.has(a) && valid.has(b) && a !== b);
+  const apartPairs = constraints.apartPairs.filter(([a, b]) => valid.has(a) && valid.has(b) && a !== b);
+  return { pinnedA, pinnedB, togetherPairs, apartPairs };
+}
+
+export function validateTeamConstraints(
+  candidateIds: ReadonlyArray<string>,
+  constraints: TeamComposerConstraints,
+): string | null {
+  const teamSize = Math.floor(candidateIds.length / 2);
+  if (constraints.pinnedA.length > teamSize) {
+    return `A팀 고정 인원이 팀 정원(${teamSize}명)을 초과했어요.`;
+  }
+  if (constraints.pinnedB.length > teamSize) {
+    return `B팀 고정 인원이 팀 정원(${teamSize}명)을 초과했어요.`;
+  }
+  const pinnedASet = new Set(constraints.pinnedA);
+  const pinnedBSet = new Set(constraints.pinnedB);
+  for (const [a, b] of constraints.togetherPairs) {
+    if ((pinnedASet.has(a) && pinnedBSet.has(b)) || (pinnedBSet.has(a) && pinnedASet.has(b))) {
+      return "같은 팀 묶기 조건과 A/B팀 고정 조건이 서로 충돌합니다.";
+    }
+  }
+  for (const [a, b] of constraints.apartPairs) {
+    if ((pinnedASet.has(a) && pinnedASet.has(b)) || (pinnedBSet.has(a) && pinnedBSet.has(b))) {
+      return "다른 팀 분리 조건과 같은 팀 고정 조건이 서로 충돌합니다.";
+    }
+  }
+  return null;
+}
+
+export function satisfiesTeamConstraints(
+  teamA: ReadonlyArray<string>,
+  teamB: ReadonlyArray<string>,
+  constraints: TeamComposerConstraints,
+): boolean {
+  const setA = new Set(teamA);
+  const setB = new Set(teamB);
+
+  for (const id of constraints.pinnedA) {
+    if (!setA.has(id)) return false;
+  }
+  for (const id of constraints.pinnedB) {
+    if (!setB.has(id)) return false;
+  }
+  for (const [a, b] of constraints.togetherPairs) {
+    const bothA = setA.has(a) && setA.has(b);
+    const bothB = setB.has(a) && setB.has(b);
+    if (!bothA && !bothB) return false;
+  }
+  for (const [a, b] of constraints.apartPairs) {
+    const bothA = setA.has(a) && setA.has(b);
+    const bothB = setB.has(a) && setB.has(b);
+    if (bothA || bothB) return false;
+  }
+  return true;
+}
+
 export function buildTeamRecommendations(
   candidateIds: ReadonlyArray<string>,
   matchType: MatchType,
   playerById: ReadonlyMap<string, TeamingPlayerProfileResponse>,
   pairByKey: ReadonlyMap<string, TeamingPairStatResponse>,
+  rawConstraints: TeamComposerConstraints = EMPTY_TEAM_CONSTRAINTS,
 ): TeamRecommendation[] {
   const knownCandidates = candidateIds.filter((playerId) => playerById.has(playerId));
   if (knownCandidates.length < 4 || knownCandidates.length % 2 !== 0) {
     return [];
   }
 
-  const evaluated: SplitEvaluation[] = buildTeamSplits(knownCandidates).map((split) => {
+  const constraints = sanitizeTeamConstraints(knownCandidates, rawConstraints);
+  const hasSidePin = constraints.pinnedA.length > 0 || constraints.pinnedB.length > 0;
+  const candidateSplits = buildTeamSplits(knownCandidates, hasSidePin).filter((split) =>
+    satisfiesTeamConstraints(split.teamA, split.teamB, constraints),
+  );
+  if (candidateSplits.length === 0) {
+    return [];
+  }
+
+  const evaluated: SplitEvaluation[] = candidateSplits.map((split) => {
     const insights = calculateTeamSplitInsights(split.teamA, split.teamB, matchType, playerById, pairByKey);
     const pairPenalty = getTeamPairPenalty(split.teamA, pairByKey) + getTeamPairPenalty(split.teamB, pairByKey);
     const rolePenalty =
@@ -546,18 +636,23 @@ function countPrimaryRoles(
   return counts;
 }
 
-function buildTeamSplits(playerIds: ReadonlyArray<string>): Array<{ teamA: string[]; teamB: string[] }> {
+function buildTeamSplits(
+  playerIds: ReadonlyArray<string>,
+  includeMirrors = false,
+): Array<{ teamA: string[]; teamB: string[] }> {
   const teamSize = playerIds.length / 2;
   const [fixed, ...rest] = playerIds;
 
   if (playerIds.length <= 14) {
     const combinations = chooseCombinations(rest, teamSize - 1);
-    return combinations.map((combination) => {
+    const baseSplits = combinations.map((combination) => {
       const teamA = [fixed, ...combination];
       const teamASet = new Set(teamA);
       const teamB = playerIds.filter((playerId) => !teamASet.has(playerId));
       return { teamA, teamB };
     });
+    if (!includeMirrors) return baseSplits;
+    return baseSplits.flatMap((split) => [split, { teamA: split.teamB, teamB: split.teamA }]);
   }
 
   const splits: Array<{ teamA: string[]; teamB: string[] }> = [];
@@ -574,6 +669,9 @@ function buildTeamSplits(playerIds: ReadonlyArray<string>): Array<{ teamA: strin
     const teamASet = new Set(teamA);
     const teamB = playerIds.filter((playerId) => !teamASet.has(playerId));
     splits.push({ teamA, teamB });
+    if (includeMirrors) {
+      splits.push({ teamA: teamB, teamB: teamA });
+    }
   }
 
   return splits;

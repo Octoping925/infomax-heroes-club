@@ -8,6 +8,7 @@ import { RivalryControls, type RivalryLabelFilter } from "./RivalryControl";
 
 interface RivalryTabProps {
   readonly onSelectPlayer?: (playerId: string) => void;
+  readonly onComparePlayers?: (playerAId: string, playerBId: string) => void;
 }
 
 const DEFAULT_PARAMS: RivalryParams = {
@@ -19,7 +20,7 @@ const DEFAULT_PARAMS: RivalryParams = {
 
 const DISPLAY_LIMIT = 20;
 
-export function RivalryTab({ onSelectPlayer }: RivalryTabProps) {
+export function RivalryTab({ onSelectPlayer, onComparePlayers }: RivalryTabProps) {
   const [params, setParams] = useState<RivalryParams>(DEFAULT_PARAMS);
   const [labelFilter, setLabelFilter] = useState<RivalryLabelFilter>("ALL");
   const [selectedPlayerId, setSelectedPlayerId] = useState<string>("");
@@ -88,7 +89,12 @@ export function RivalryTab({ onSelectPlayer }: RivalryTabProps) {
               <h3 className="text-base font-bold text-white">가장 뜨거운 라이벌</h3>
               <span className="text-xs tabular-nums text-gray-400">총 {filteredItems.length}개 구도</span>
             </div>
-            <RivalryCard card={hottest} variant="hottest" onSelectPlayer={onSelectPlayer} />
+            <RivalryCard
+              card={hottest}
+              variant="hottest"
+              onSelectPlayer={onSelectPlayer}
+              onComparePlayers={onComparePlayers}
+            />
           </section>
 
           {restItems.length > 0 && (
@@ -96,7 +102,13 @@ export function RivalryTab({ onSelectPlayer }: RivalryTabProps) {
               <h3 className="text-base font-bold text-white">주요 라이벌 구도</h3>
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                 {restItems.map((card) => (
-                  <RivalryCard key={card.id} card={card} variant="normal" onSelectPlayer={onSelectPlayer} />
+                  <RivalryCard
+                    key={card.id}
+                    card={card}
+                    variant="normal"
+                    onSelectPlayer={onSelectPlayer}
+                    onComparePlayers={onComparePlayers}
+                  />
                 ))}
               </div>
             </section>

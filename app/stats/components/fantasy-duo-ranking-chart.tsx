@@ -99,6 +99,7 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
   }, [data, effectiveSelectedPlayerId]);
 
   const topThree = filteredRows.slice(0, 3);
+  const visibleRows = filteredRows.slice(0, 100);
 
   if (error) {
     return (
@@ -109,17 +110,21 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* 컨트롤 바 */}
-      <section className="rounded-[14px] border border-white/10 bg-white/3 p-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-4 space-y-3.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           {/* 환상 / 지옥 토글 */}
-          <div className="inline-flex rounded-xl border border-white/10 bg-black/30 p-1" role="group" aria-label="듀오 유형">
+          <div
+            className="grid w-full grid-cols-2 rounded-xl border border-white/10 bg-black/30 p-1 sm:inline-flex sm:w-auto"
+            role="group"
+            aria-label="듀오 유형"
+          >
             <button
               type="button"
               aria-pressed={order === "best"}
               onClick={() => setOrder("best")}
-              className={`min-h-10 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+              className={`min-h-10 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-4 ${
                 order === "best" ? "bg-cyan-500 text-black" : "text-gray-300 hover:text-white"
               }`}
             >
@@ -129,7 +134,7 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
               type="button"
               aria-pressed={order === "worst"}
               onClick={() => setOrder("worst")}
-              className={`min-h-10 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+              className={`min-h-10 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-4 ${
                 order === "worst" ? "bg-rose-500 text-white" : "text-gray-300 hover:text-white"
               }`}
             >
@@ -138,7 +143,11 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
           </div>
 
           {/* 경기 / 내전 단위 */}
-          <div className="inline-flex rounded-lg border border-white/10 bg-black/30 p-0.5" role="group" aria-label="집계 단위">
+          <div
+            className="grid w-full grid-cols-2 rounded-lg border border-white/10 bg-black/30 p-0.5 sm:inline-flex sm:w-auto"
+            role="group"
+            aria-label="집계 단위"
+          >
             {(
               [
                 { value: "game", label: "경기 기준" },
@@ -160,37 +169,41 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-3">
+        <div className="flex flex-col gap-3 border-t border-white/10 pt-3 sm:flex-row sm:flex-wrap sm:items-center">
           {/* 최소 표본 프리셋 */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-medium text-gray-400">최소 {unit === "match" ? "내전" : "경기"}</span>
-            {MIN_COUNT_PRESETS[unit].map((preset) => {
-              const active = minCount === preset;
-              return (
-                <button
-                  key={preset}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setMinCountByUnit((prev) => ({ ...prev, [unit]: preset }))}
-                  className={`min-h-9 rounded-lg border px-2.5 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                    active
-                      ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
-                      : "border-white/10 bg-white/4 text-gray-300 hover:bg-white/10"
-                  }`}
-                >
-                  {preset}
-                  {unit === "match" ? "회+" : "판+"}
-                </button>
-              );
-            })}
+          <div className="space-y-1.5 sm:flex sm:items-center sm:gap-1.5 sm:space-y-0">
+            <span className="block text-xs font-medium text-gray-400 sm:mr-1">
+              최소 {unit === "match" ? "내전" : "경기"}
+            </span>
+            <div className="grid grid-cols-4 gap-1.5 sm:flex">
+              {MIN_COUNT_PRESETS[unit].map((preset) => {
+                const active = minCount === preset;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setMinCountByUnit((prev) => ({ ...prev, [unit]: preset }))}
+                    className={`min-h-9 rounded-lg border px-2 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-2.5 ${
+                      active
+                        ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
+                        : "border-white/10 bg-white/4 text-gray-300 hover:bg-white/10"
+                    }`}
+                  >
+                    {preset}
+                    {unit === "match" ? "회+" : "판+"}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <div className="grid grid-cols-2 gap-2 sm:ml-auto sm:flex sm:items-center">
             <select
               aria-label="정렬 기준"
               value={sort}
               onChange={(event) => setSort(event.target.value as DuoSortMode)}
-              className="min-h-10 rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+              className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-2.5 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:w-auto sm:px-3"
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -203,9 +216,9 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
               aria-label="특정 선수 듀오 필터"
               value={effectiveSelectedPlayerId}
               onChange={(event) => setSelectedPlayerId(event.target.value)}
-              className="min-h-10 max-w-44 rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+              className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-2.5 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:w-auto sm:max-w-44 sm:px-3"
             >
-              <option value="">전체 선수 ({playerOptions.length}명)</option>
+              <option value="">전체 선수 ({playerOptions.length})</option>
               {playerOptions.map((player) => (
                 <option key={player.id} value={player.id}>
                   {player.nickname}
@@ -215,9 +228,9 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
           </div>
         </div>
 
-        <p className="text-xs text-gray-400">
-          <span className="text-gray-200">시너지 리프트</span>는 두 선수의 개별 평균 승률 대비 같은 팀일 때 승률 변화폭(
-          <span className="tabular-nums">+%p</span>)입니다. 신뢰도 보정순은 적은 표본의 100%/0% 왜곡을 줄여줍니다.
+        <p className="text-xs leading-relaxed text-gray-400">
+          <span className="text-gray-200">시너지 리프트</span>는 두 선수 개별 평균 승률 대비 같은 팀일 때 승률 변화폭(
+          <span className="tabular-nums">+%p</span>)입니다.
         </p>
       </section>
 
@@ -249,8 +262,8 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
                   className="flex overflow-hidden rounded-[14px] border border-white/10 bg-white/3"
                 >
                   <div className={`w-1.5 shrink-0 ${railColor}`} aria-hidden="true" />
-                  <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
-                    <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3.5 sm:p-4">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-gray-400">#{idx + 1}</span>
                       <SynergyLiftBadge value={item.synergyLift} />
                     </div>
@@ -288,7 +301,7 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
                       <WinRateBar winRate={item.winRate} />
                     </div>
 
-                    <div className="mt-auto flex items-center justify-between border-t border-white/8 pt-2.5 text-[11px] text-gray-400">
+                    <div className="mt-auto flex items-center justify-between border-t border-white/8 pt-2 text-[11px] text-gray-400">
                       <span className="tabular-nums">기대 승률 {item.expectedWinRate}%</span>
                       <RecentDots sequence={item.recent5} />
                     </div>
@@ -298,9 +311,64 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
             })}
           </section>
 
-          {/* 전체 순위표 */}
-          <section className="overflow-x-auto rounded-[14px] border border-white/10 bg-white/3">
-            <table className="min-w-[680px] w-full text-sm">
+          {/* 모바일 전용 카드 리스트 (가로 스크롤 제거) */}
+          <section className="overflow-hidden rounded-[14px] border border-white/10 bg-white/3 md:hidden" aria-label="전체 듀오 순위">
+            <div className="border-b border-white/10 bg-white/4 px-3.5 py-2.5 text-xs font-semibold text-gray-300">
+              전체 순위 ({visibleRows.length}쌍)
+            </div>
+            <ul className="divide-y divide-white/8">
+              {visibleRows.map((item, index) => (
+                <li key={`${item.playerA.playerId}:${item.playerB.playerId}`} className="space-y-2 px-3.5 py-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-baseline gap-2">
+                      <span className="w-6 shrink-0 text-xs font-semibold tabular-nums text-gray-400">
+                        #{index + 1}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1 text-sm font-semibold text-white">
+                        <PlayerLinkButton
+                          playerId={item.playerA.playerId}
+                          nickname={item.playerA.playerNickname}
+                          role={item.playerA.primaryRole}
+                          onSelectPlayer={onSelectPlayer}
+                        />
+                        <span className="text-gray-500">×</span>
+                        <PlayerLinkButton
+                          playerId={item.playerB.playerId}
+                          nickname={item.playerB.playerNickname}
+                          role={item.playerB.primaryRole}
+                          onSelectPlayer={onSelectPlayer}
+                        />
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 text-base font-bold tabular-nums ${
+                        item.winRate >= 50 ? "text-emerald-300" : "text-rose-300"
+                      }`}
+                    >
+                      {item.winRate}%
+                    </span>
+                  </div>
+
+                  <WinRateBar winRate={item.winRate} />
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-gray-300">
+                    <span>
+                      {item.wins}승 {item.losses}패{item.draws > 0 ? ` ${item.draws}무` : ""}{" "}
+                      <span className="text-gray-400">({item.totalGames})</span>
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <SynergyLiftBadge value={item.synergyLift} />
+                      <RecentDots sequence={item.recent5} />
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* 데스크톱 순위표 */}
+          <section className="hidden overflow-x-auto rounded-[14px] border border-white/10 bg-white/3 md:block">
+            <table className="w-full text-sm">
               <thead className="border-b border-white/10 bg-white/4 text-xs text-gray-400">
                 <tr>
                   <th className="w-12 px-3 py-3 text-right font-medium">#</th>
@@ -312,7 +380,7 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/8 tabular-nums">
-                {filteredRows.slice(0, 100).map((item, index) => (
+                {visibleRows.map((item, index) => (
                   <tr
                     key={`${item.playerA.playerId}:${item.playerB.playerId}`}
                     className="transition-colors hover:bg-white/5"

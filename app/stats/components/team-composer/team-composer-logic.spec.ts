@@ -7,6 +7,7 @@ import {
   formatTeamCompositionShareText,
   swapPlayersBetweenTeams,
   toPairKey,
+  validateTeamConstraints,
 } from "./team-composer-logic";
 
 function createPlayer(
@@ -126,5 +127,46 @@ describe("team-composer-logic", () => {
     });
     expect(shareText).toContain("[점심 내전 팀 편성]");
     expect(shareText).toContain("alpha(탱)");
+  });
+
+  it("enforces pin, together, and apart constraints across recommendations", () => {
+    const players = [
+      createPlayer("p1", "alpha", { primaryRole: "TANKER" }),
+      createPlayer("p2", "beta", { primaryRole: "HEALER" }),
+      createPlayer("p3", "gamma", { primaryRole: "TANKER" }),
+      createPlayer("p4", "delta", { primaryRole: "HEALER" }),
+      createPlayer("p5", "eps", { primaryRole: "MAIN_DEALER" }),
+      createPlayer("p6", "zeta", { primaryRole: "OFFLANER" }),
+    ];
+    const playerById = new Map(players.map((p) => [p.playerId, p]));
+    const recs = buildTeamRecommendations(
+      players.map((p) => p.playerId),
+      "LUNCH",
+      playerById,
+      new Map(),
+      {
+        pinnedA: ["p3"],
+        pinnedB: ["p1"],
+        togetherPairs: [["p1", "p2"]],
+        apartPairs: [["p3", "p4"]],
+      },
+    );
+
+    expect(recs.length).toBeGreaterThan(0);
+    for (const rec of recs) {
+      expect(rec.teamA).toContain("p3");
+      expect(rec.teamB).toContain("p1");
+      expect(rec.teamB).toContain("p2");
+      expect(rec.teamB).toContain("p4");
+    }
+
+    expect(
+      validateTeamConstraints(["p1", "p2", "p3", "p4"], {
+        pinnedA: ["p1", "p2", "p3"],
+        pinnedB: [],
+        togetherPairs: [],
+        apartPairs: [],
+      }),
+    ).toContain("초과");
   });
 });

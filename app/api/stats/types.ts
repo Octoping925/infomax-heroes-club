@@ -623,6 +623,99 @@ export interface PlayerHeroTalentsResponse {
   readonly globalMetaPatch: string | null;
 }
 
+// ============================================
+// Hall of Fame / Records (명예의 전당)
+// ============================================
+
+export interface SingleGameRecordEntry {
+  readonly playerId: string;
+  readonly playerNickname: string;
+  readonly hero: Hero;
+  readonly value: number;
+  readonly map: GameMap;
+  readonly playedAt: string;
+  readonly matchId: string;
+  readonly gameNumber: number;
+  readonly result: GameResult;
+  readonly hasFeedback: boolean;
+  readonly subText?: string;
+}
+
+export interface SingleGameRecordCategory {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly format: "number" | "integer" | "seconds";
+  readonly unit: string;
+  readonly entries: ReadonlyArray<SingleGameRecordEntry>;
+}
+
+export interface GameDurationRecordEntry {
+  readonly gameLength: number;
+  readonly map: GameMap;
+  readonly playedAt: string;
+  readonly matchId: string;
+  readonly gameNumber: number;
+  readonly hasFeedback: boolean;
+  readonly winnerNicknames: ReadonlyArray<string>;
+}
+
+export interface PlayerStreakRecordEntry {
+  readonly playerId: string;
+  readonly playerNickname: string;
+  readonly count: number;
+  readonly startedAt: string;
+  readonly endedAt: string;
+  readonly isOngoing: boolean;
+}
+
+export interface PlayerMvpRecordEntry {
+  readonly playerId: string;
+  readonly playerNickname: string;
+  readonly mvpCount: number;
+  readonly aceCount: number;
+  readonly totalGames: number;
+  readonly mvpRate: number;
+}
+
+export interface ClubRecordsResponse {
+  readonly singleGameRecords: ReadonlyArray<SingleGameRecordCategory>;
+  readonly longestGames: ReadonlyArray<GameDurationRecordEntry>;
+  readonly shortestGames: ReadonlyArray<GameDurationRecordEntry>;
+  readonly matchWinStreaks: ReadonlyArray<PlayerStreakRecordEntry>;
+  readonly gameWinStreaks: ReadonlyArray<PlayerStreakRecordEntry>;
+  readonly mvpLeaders: ReadonlyArray<PlayerMvpRecordEntry>;
+}
+
+// ============================================
+// Player 1:1 Compare (1:1 선수 비교)
+// ============================================
+
+export interface PlayerCompareRelationResponse {
+  readonly playerAId: string;
+  readonly playerBId: string;
+  readonly headToHead: {
+    readonly matches: number;
+    readonly winsA: number;
+    readonly winsB: number;
+    readonly draws: number;
+    readonly winRateA: number;
+    readonly winRateB: number;
+    readonly recent5: ReadonlyArray<RivalryRecentResult>;
+  };
+  readonly sameTeam: {
+    readonly matches: number;
+    readonly wins: number;
+    readonly losses: number;
+    readonly draws: number;
+    readonly winRate: number;
+    readonly expectedWinRate: number;
+    readonly synergyLift: number;
+    readonly recent5: ReadonlyArray<RecentResultChar>;
+  };
+  readonly topOpponentMap: RivalryTopMap | null;
+}
+
 /**
  * 평균을 계산하는 유틸리티 함수
  */
