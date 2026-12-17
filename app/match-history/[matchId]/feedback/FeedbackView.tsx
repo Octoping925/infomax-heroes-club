@@ -15,6 +15,7 @@ import { GameCard } from "../../components/GameCard";
 import { formatGameLength, WINNER_BORDER_TOP } from "../../components/MatchCard";
 import { useMatchResult } from "../../hooks/useMatchResult";
 import { buildDraftPhases, type DraftPhase, type DraftStep } from "./draft-timeline";
+import { GameOverviewStrip } from "./GameOverviewStrip";
 
 interface FeedbackViewProps {
   readonly match: MatchHistoryItem;
@@ -147,23 +148,30 @@ export function FeedbackView({ match, feedback }: FeedbackViewProps) {
               </div>
 
               {gameView === "game" ? (
-                <Panel>
-                  {gameFeedback?.feedback ? (
-                    <FeedbackMarkdown
-                      markdown={gameFeedback.feedback}
-                      teamNames={feedbackTeamNames}
-                      activeHeroes={selectedGameHeroes}
-                    />
-                  ) : (
-                    <p className="text-gray-500">경기 피드백 없음</p>
-                  )}
-                  <details className="mt-4 border-t border-white/10 pt-3">
-                    <summary className="cursor-pointer text-base font-bold text-gray-400">📊 경기 기록 보기</summary>
-                    <div className="mt-3">
-                      <GameCard game={selectedGame} team1Name={team1Name} team2Name={team2Name} />
-                    </div>
-                  </details>
-                </Panel>
+                <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+                  <div className="space-y-3 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto scrollbar-hide">
+                    <GameOverviewStrip game={selectedGame} team1Name={team1Name} team2Name={team2Name} />
+                  </div>
+                  <Panel>
+                    {gameFeedback?.feedback ? (
+                      <FeedbackMarkdown
+                        markdown={gameFeedback.feedback}
+                        teamNames={feedbackTeamNames}
+                        activeHeroes={selectedGameHeroes}
+                      />
+                    ) : (
+                      <p className="text-gray-500">경기 피드백 없음</p>
+                    )}
+                    <details className="mt-4 border-t border-white/10 pt-3">
+                      <summary className="cursor-pointer text-base font-bold text-gray-400">
+                        📊 선수별 상세 기록·특성 보기
+                      </summary>
+                      <div className="mt-3">
+                        <GameCard game={selectedGame} team1Name={team1Name} team2Name={team2Name} />
+                      </div>
+                    </details>
+                  </Panel>
+                </div>
               ) : (
                 // 넓은 화면에선 밴픽 진행을 왼쪽에 고정해 두고 오른쪽에서 밴픽 피드백을 읽는다.
                 <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
