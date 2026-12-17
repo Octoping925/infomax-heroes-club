@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, lazy, Suspense, useState } from "react";
+import { createContext, lazy, Suspense, useCallback, useEffect, useEffectEvent, useState } from "react";
 import type { PlayerListItem } from "../../api/players/route";
 import { useHashSyncedTab } from "../hooks/use-tab-hash";
 import { PersonalStatTab } from "./personal-stat/personal-stat-tab";
@@ -34,7 +34,7 @@ const TeammateFrequencyTab = lazy(() =>
   import("./teammate-frequency-tab").then((module) => ({ default: module.TeammateFrequencyTab })),
 );
 
-type TabType =
+export type TabType =
   | "personalStats"
   | "scrimStats"
   | "rivalry"
@@ -80,6 +80,21 @@ interface Props {
   readonly availableYears: ReadonlyArray<number>;
 }
 
+function replacePlayerInCurrentUrl(nickname: string | null) {
+  if (globalThis.window === undefined) {
+    return;
+  }
+
+  const url = new URL(globalThis.window.location.href);
+  if (nickname) {
+    url.searchParams.set("player", nickname);
+  } else {
+    url.searchParams.delete("player");
+  }
+
+  globalThis.window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
 /**
  * 통계 대시보드 페이지
  */
@@ -101,6 +116,35 @@ export function StatsPageLayout({ players, availableYears }: Props) {
     readonly playerId: string;
     readonly pinnedYear: number | null;
   } | null>(null);
+  const [hasSyncedUrlPlayer, setHasSyncedUrlPlayer] = useState(false);
+
+  const syncPlayerFromUrl = useEffectEvent(() => {
+    if (globalThis.window === undefined) {
+      return;
+    }
+
+    const url = new URL(globalThis.window.location.href);
+    const requestedNickname = url.searchParams.get("player");
+    if (requestedNickname) {
+      const match = players.find((p) => p.nickname === requestedNickname);
+      if (match) {
+        setSelectedPlayerState({ playerId: match.id, pinnedYear: statsYear.selectedYear });
+      }
+    }
+    setHasSyncedUrlPlayer(true);
+  });
+
+  useEffect(() => {
+    if (globalThis.window === undefined) {
+      return;
+    }
+
+    syncPlayerFromUrl();
+    globalThis.window.addEventListener("popstate", syncPlayerFromUrl);
+    return () => {
+      globalThis.window.removeEventListener("popstate", syncPlayerFromUrl);
+    };
+  }, []);
 
   const selectedPlayer = (() => {
     if (selectedPlayerState) {
@@ -123,11 +167,27 @@ export function StatsPageLayout({ players, availableYears }: Props) {
   const isSelectedPlayerHiddenFromDropdown =
     selectedPlayer !== null && !visiblePlayers.some((player) => player.id === selectedPlayer.id);
 
-  const handleSelectPlayer = (playerId: string, pinnedYear: number | null = null) => {
-    if (players.some((p) => p.id === playerId)) {
-      setSelectedPlayerState({ playerId, pinnedYear });
+  const handleSelectPlayer = useCallback(
+    (playerId: string, pinnedYear: number | null = null) => {
+      const target = players.find((p) => p.id === playerId);
+      if (target) {
+        setSelectedPlayerState({ playerId: target.id, pinnedYear });
+        replacePlayerInCurrentUrl(target.nickname);
+      }
+    },
+    [players],
+  );
+
+  useEffect(() => {
+    if (!hasSyncedUrlPlayer || !SHOW_PLAYER_SELECT_TABS.has(activeTab) || !selectedPlayer) {
+      return;
     }
-  };
+
+    const url = new URL(globalThis.window.location.href);
+    if (url.searchParams.get("player") !== selectedPlayer.nickname) {
+      replacePlayerInCurrentUrl(selectedPlayer.nickname);
+    }
+  }, [hasSyncedUrlPlayer, activeTab, selectedPlayer]);
 
   return (
     <StatsYearContext.Provider value={statsYear}>
@@ -242,7 +302,12 @@ export function StatsPageLayout({ players, availableYears }: Props) {
               <StatsErrorBoundary key={`${activeTab}-${statsYear.selectedYear}`}>
                 <Suspense fallback={<Loading />}>
                   {/* 각 탭별 차트 */}
-                  {activeTab === "personalStats" && <PersonalStatTab />}
+                  {activeTab === "personalStats" && (
+                    <PersonalStatTab
+                      onNavigateTab={handleTabSelect}
+                      onSelectPlayer={(playerId) => handleSelectPlayer(playerId, statsYear.selectedYear)}
+                    />
+                  )}
                   {activeTab === "scrimStats" && (
                     <ScrimStatTab
                       onPlayerRowClick={(playerId) => {
