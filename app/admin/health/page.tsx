@@ -3,6 +3,8 @@ import { TopBar } from "@/components/TopBar";
 import { prisma } from "@/config/prisma";
 import { loadMatchHealth, MATCH_ISSUE_META, type MatchIssueKind } from "@/domain/hots/service/match-health";
 import { MatchHealthList } from "../_components/MatchHealthList";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { buttonVariants } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -94,7 +96,7 @@ export default async function AdminHealthPage({ searchParams }: { searchParams: 
             <Link
               href="/admin/health"
               aria-current={selectedKind === null ? "page" : undefined}
-              className={`min-h-10 rounded-lg px-3 py-2 text-xs font-semibold ${selectedKind === null ? "bg-cyan-500 text-black" : "bg-white/5 text-gray-300 hover:bg-white/10"}`}
+              className={buttonVariants({ variant: selectedKind === null ? "default" : "outline" })}
             >
               전체 {matches.filter((m) => m.issues.length > 0).length}
             </Link>
@@ -103,7 +105,7 @@ export default async function AdminHealthPage({ searchParams }: { searchParams: 
                 key={k}
                 href={`/admin/health?kind=${k}`}
                 aria-current={selectedKind === k ? "page" : undefined}
-                className={`min-h-10 rounded-lg px-3 py-2 text-xs font-semibold ${selectedKind === k ? "bg-cyan-500 text-black" : "bg-white/5 text-gray-300 hover:bg-white/10"}`}
+                className={buttonVariants({ variant: selectedKind === k ? "default" : "outline" })}
               >
                 {MATCH_ISSUE_META[k].label} {affectedByKind.get(k)}
               </Link>
@@ -123,56 +125,56 @@ export default async function AdminHealthPage({ searchParams }: { searchParams: 
             </p>
           </div>
           <div className="overflow-x-auto rounded-xl border border-white/10">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-white/10 text-left text-xs text-gray-400">
-                  <th scope="col" className="px-3 py-2.5">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-white/10 text-left text-xs text-gray-400">
+                  <TableHead scope="col" className="px-3 py-2.5">
                     항목
-                  </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  </TableHead>
+                  <TableHead scope="col" className="px-3 py-2.5">
                     패치
-                  </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  </TableHead>
+                  <TableHead scope="col" className="px-3 py-2.5">
                     마지막 수집
-                  </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  </TableHead>
+                  <TableHead scope="col" className="px-3 py-2.5">
                     다음 확인
-                  </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  </TableHead>
+                  <TableHead scope="col" className="px-3 py-2.5">
                     오류
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.06] tabular-nums">
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-white/[0.06]">
                 {syncRows.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-3 py-6 text-center text-gray-400">
+                  <TableRow>
+                    <TableCell colSpan={5} className="px-3 py-6 text-center text-gray-400">
                       수집 기록이 없습니다.
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ) : (
                   syncRows.map((row) => {
                     const warn = isStale(row, now) || row.lastError !== null;
                     return (
-                      <tr key={row.label} className={warn ? "bg-amber-500/10" : undefined}>
-                        <td className="px-3 py-2.5 font-medium">{row.label}</td>
-                        <td className="px-3 py-2.5 text-gray-300">{row.patch ?? "-"}</td>
-                        <td className={`px-3 py-2.5 ${isStale(row, now) ? "text-amber-300" : "text-gray-300"}`}>
+                      <TableRow key={row.label} className={warn ? "bg-amber-500/10" : undefined}>
+                        <TableCell className="px-3 py-2.5 font-medium">{row.label}</TableCell>
+                        <TableCell className="px-3 py-2.5 text-gray-300">{row.patch ?? "-"}</TableCell>
+                        <TableCell className={`px-3 py-2.5 ${isStale(row, now) ? "text-amber-300" : "text-gray-300"}`}>
                           {formatTime(row.fetchedAt)}
-                        </td>
-                        <td className="px-3 py-2.5 text-gray-400">{formatTime(row.nextPollAt)}</td>
-                        <td
+                        </TableCell>
+                        <TableCell className="px-3 py-2.5 text-gray-400">{formatTime(row.nextPollAt)}</TableCell>
+                        <TableCell
                           className="max-w-xs truncate px-3 py-2.5 text-xs text-amber-300"
                           title={row.lastError ?? ""}
                         >
                           {row.lastError ?? ""}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </section>
       </main>

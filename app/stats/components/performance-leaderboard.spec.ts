@@ -2,10 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PlayerPerformanceRankingItem } from "@/app/api/stats/types";
 import { buildRankedEntries, getMetricSpec } from "./performance-leaderboard";
 
-function createItem(
-  id: string,
-  overrides: Partial<PlayerPerformanceRankingItem> = {},
-): PlayerPerformanceRankingItem {
+function createItem(id: string, overrides: Partial<PlayerPerformanceRankingItem> = {}): PlayerPerformanceRankingItem {
   return {
     playerId: id,
     playerName: id,

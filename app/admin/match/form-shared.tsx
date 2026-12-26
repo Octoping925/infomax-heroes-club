@@ -1,4 +1,5 @@
 import type { PlayerListItem } from "@/app/api/players/route";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 export function SelectField({
   id,
@@ -18,20 +19,20 @@ export function SelectField({
   return (
     <label className="space-y-2 text-sm font-medium text-gray-300">
       <span>{label}</span>
-      <select
+      <NativeSelect
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
-        className="w-full rounded-xl border border-white/10 bg-[#141421] px-4 py-3 text-white outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 disabled:opacity-50"
+        className="w-full"
       >
-        <option value="">선택</option>
+        <NativeSelectOption value="">선택</NativeSelectOption>
         {options.map((option) => (
-          <option key={option.id} value={option.id}>
+          <NativeSelectOption key={option.id} value={option.id}>
             {option.label}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
+      </NativeSelect>
     </label>
   );
 }

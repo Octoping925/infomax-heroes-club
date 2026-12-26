@@ -26,6 +26,10 @@ import {
   YAxis,
 } from "recharts";
 import { formatStatsYear, useStatsYear } from "../../hooks/useStatsYearFilter";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Toggle } from "@/components/ui/toggle";
 
 interface Props {
   readonly overview: PlayerOverviewResponse;
@@ -155,7 +159,7 @@ export function PerformanceAndFormSection({ overview }: Props) {
   return (
     <div className="space-y-6">
       {/* 1) 인게임 퍼포먼스 패널 */}
-      <section className="rounded-[14px] border border-white/10 bg-white/3 px-4 py-4 sm:px-5">
+      <Card render={<section />} className="px-4 py-4 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-white lg:text-lg">인게임 퍼포먼스</h3>
@@ -218,24 +222,24 @@ export function PerformanceAndFormSection({ overview }: Props) {
 
         {/* 역할별 분당 지표 + 동호회 평균 대비 백분위 테이블 */}
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-xs text-gray-400">
-              <tr>
-                <th scope="col" className="pb-2 text-left font-medium">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col" className="pb-2">
                   지표
-                </th>
-                <th scope="col" className="pb-2 text-right font-medium">
+                </TableHead>
+                <TableHead scope="col" className="pb-2 text-right">
                   내 기록
-                </th>
-                <th scope="col" className="pb-2 text-right font-medium">
+                </TableHead>
+                <TableHead scope="col" className="pb-2 text-right">
                   동호회 평균
-                </th>
-                <th scope="col" className="pb-2 pl-4 text-right font-medium max-sm:hidden">
+                </TableHead>
+                <TableHead scope="col" className="pb-2 pl-4 text-right max-sm:hidden">
                   동호회 내 위치
-                </th>
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {metricKeys.map((key) => {
                 const meta = METRIC_META[key];
                 const usePerMin = perf[key] !== null && comparison.clubAverage[key] !== null;
@@ -247,23 +251,25 @@ export function PerformanceAndFormSection({ overview }: Props) {
                 const isAboveAvg = clubVal > 0 ? myVal >= clubVal : false;
 
                 return (
-                  <tr key={key} className="border-t border-white/6">
-                    <td className="py-2.5 text-left text-gray-300">
+                  <TableRow key={key} className="border-t border-white/6">
+                    <TableCell className="py-2.5 text-left text-gray-300">
                       {usePerMin ? meta.label : meta.label.replace("분당 ", "경기당 평균 ")}
-                    </td>
-                    <td className={`py-2.5 text-right font-semibold ${isAboveAvg ? "text-gray-100" : "text-gray-300"}`}>
+                    </TableCell>
+                    <TableCell
+                      className={`py-2.5 text-right font-semibold ${isAboveAvg ? "text-gray-100" : "text-gray-300"}`}
+                    >
                       {formatMetricValue(myVal, meta.isDecimal)}
                       <span className="ml-0.5 text-xs font-normal text-gray-400">
                         {usePerMin ? meta.unit : meta.isDecimal ? "초" : ""}
                       </span>
-                    </td>
-                    <td className="py-2.5 text-right text-gray-400">
+                    </TableCell>
+                    <TableCell className="py-2.5 text-right text-gray-400">
                       {formatMetricValue(clubVal, meta.isDecimal)}
                       <span className="ml-0.5 text-xs text-gray-500">
                         {usePerMin ? meta.unit : meta.isDecimal ? "초" : ""}
                       </span>
-                    </td>
-                    <td className="w-48 py-2.5 pl-4 max-sm:hidden">
+                    </TableCell>
+                    <TableCell className="w-48 py-2.5 pl-4 max-sm:hidden">
                       {percentile !== null ? (
                         <div className="flex items-center justify-end gap-2">
                           <div className="h-1.5 w-24 overflow-hidden rounded-full bg-white/8">
@@ -279,12 +285,12 @@ export function PerformanceAndFormSection({ overview }: Props) {
                       ) : (
                         <span className="block text-right text-xs text-gray-500">표본 부족</span>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
 
         <p className="mt-3 border-t border-white/6 pt-2.5 text-xs text-gray-400 tabular-nums">
@@ -294,10 +300,10 @@ export function PerformanceAndFormSection({ overview }: Props) {
             <span className="ml-2">(분당 지표 및 데스 시간 비율은 경기 시간이 기록된 {perf.timedGames}경기 기준)</span>
           )}
         </p>
-      </section>
+      </Card>
 
       {/* 2) 최근 폼 & 경기 기록 패널 */}
-      <section className="rounded-[14px] border border-white/10 bg-white/3 px-4 py-4 sm:px-5">
+      <Card render={<section />} className="px-4 py-4 sm:px-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-white lg:text-lg">
@@ -347,41 +353,42 @@ export function PerformanceAndFormSection({ overview }: Props) {
             <div className="mb-2 flex items-center justify-between">
               <h4 className="text-sm font-bold text-gray-200">최근 경기 기록</h4>
               {overview.recentGames.length > 5 && (
-                <button
-                  type="button"
+                <Button
                   onClick={() => setShowAllRecent((prev) => !prev)}
-                  className="min-h-11 rounded-md px-2 text-xs font-semibold text-cyan-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                  variant="link"
+                  size="lg"
+                  className="px-2 text-xs"
                 >
                   {showAllRecent ? "최근 5경기만 보기" : `최근 ${Math.min(15, overview.recentGames.length)}경기 보기`}
-                </button>
+                </Button>
               )}
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="text-xs text-gray-400">
-                  <tr>
-                    <th scope="col" className="pb-2 text-left font-medium">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead scope="col" className="pb-2">
                       영웅
-                    </th>
-                    <th scope="col" className="pb-2 text-left font-medium max-sm:hidden">
+                    </TableHead>
+                    <TableHead scope="col" className="pb-2 max-sm:hidden">
                       맵 · 날짜
-                    </th>
-                    <th scope="col" className="pb-2 text-center font-medium">
+                    </TableHead>
+                    <TableHead scope="col" className="pb-2 text-center">
                       결과
-                    </th>
-                    <th scope="col" className="pb-2 text-right font-medium">
+                    </TableHead>
+                    <TableHead scope="col" className="pb-2 text-right">
                       K/D/T
-                    </th>
-                    <th scope="col" className="pb-2 text-right font-medium">
+                    </TableHead>
+                    <TableHead scope="col" className="pb-2 text-right">
                       OP 순위
-                    </th>
-                    <th scope="col" className="pb-2 text-right font-medium max-sm:hidden">
+                    </TableHead>
+                    <TableHead scope="col" className="pb-2 text-right max-sm:hidden">
                       피드백
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="tabular-nums">
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {visibleRecentGames.map((game) => {
                     const heroInfo = HERO_CATALOG[game.hero];
                     const mapName = MAP_CATALOG[game.map].nameKo;
@@ -394,8 +401,8 @@ export function PerformanceAndFormSection({ overview }: Props) {
                           : "text-gray-400";
 
                     return (
-                      <tr key={game.gameId} className="border-t border-white/6 hover:bg-white/5">
-                        <td className="py-2 pr-2">
+                      <TableRow key={game.gameId} className="border-t border-white/6 hover:bg-white/5">
+                        <TableCell className="py-2 pr-2">
                           <div className="flex items-center gap-2.5">
                             <Image
                               src={heroInfo.image}
@@ -412,19 +419,19 @@ export function PerformanceAndFormSection({ overview }: Props) {
                               </div>
                             </div>
                           </div>
-                        </td>
-                        <td className="py-2 pr-2 text-left max-sm:hidden">
+                        </TableCell>
+                        <TableCell className="py-2 pr-2 text-left max-sm:hidden">
                           <div className="text-gray-200">{mapName}</div>
                           <div className="text-xs text-gray-400">
                             {dayjs(game.playedAt).format("MM/DD")} · {game.matchType === "LUNCH" ? "점심" : "저녁"}{" "}
                             {game.gameNumber}경기
                           </div>
-                        </td>
-                        <td className={`py-2 text-center font-semibold ${resultClass}`}>{resultLabel}</td>
-                        <td className="py-2 text-right text-gray-200">
+                        </TableCell>
+                        <TableCell className={`py-2 text-center font-semibold ${resultClass}`}>{resultLabel}</TableCell>
+                        <TableCell className="py-2 text-right text-gray-200">
                           {game.kills}/{game.deaths}/{game.takedowns}
-                        </td>
-                        <td className="py-2 text-right">
+                        </TableCell>
+                        <TableCell className="py-2 text-right">
                           {game.isMvp ? (
                             <span className="inline-flex rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
                               MVP
@@ -436,8 +443,8 @@ export function PerformanceAndFormSection({ overview }: Props) {
                           ) : (
                             <span className="text-gray-300">{game.opRank}위</span>
                           )}
-                        </td>
-                        <td className="py-2 pl-2 text-right max-sm:hidden">
+                        </TableCell>
+                        <TableCell className="py-2 pl-2 text-right max-sm:hidden">
                           {game.hasFeedback ? (
                             <Link
                               href={`/match-history/${game.matchId}/feedback`}
@@ -448,16 +455,16 @@ export function PerformanceAndFormSection({ overview }: Props) {
                           ) : (
                             <span className="text-xs text-gray-600">-</span>
                           )}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         )}
-      </section>
+      </Card>
     </div>
   );
 }
@@ -472,18 +479,9 @@ function FilterChip({
   readonly children: React.ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`min-h-9 shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-        active
-          ? "border-cyan-300/80 bg-cyan-300/15 text-cyan-100"
-          : "border-white/15 text-gray-300 hover:bg-white/10 hover:text-white"
-      }`}
-    >
+    <Toggle onPressedChange={onClick} pressed={active} variant="chip" size="sm">
       {children}
-    </button>
+    </Toggle>
   );
 }
 

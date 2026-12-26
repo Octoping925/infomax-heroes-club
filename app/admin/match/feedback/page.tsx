@@ -18,6 +18,13 @@ import {
   buildReplayFeedbackPrompt,
   type PlayerHeroRecords,
 } from "./replay-feedback-prompt";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 type SaveResult =
   | { readonly status: "idle" }
@@ -64,9 +71,6 @@ type ApiErrorResponse = {
   readonly error: string;
 };
 
-const INPUT_CLASS =
-  "w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all";
-
 function getMatchLabel(match: MatchHistoryItem): string {
   const playedAt = dayjs(match.playedAt).format("YYYY-MM-DD");
   const typeLabel = match.type === "LUNCH" ? "점심" : "저녁";
@@ -87,6 +91,7 @@ export default function MatchFeedbackPage() {
   const [selectedGameId, setSelectedGameId] = useState<string>("");
   const [draft, setDraft] = useState<string>("");
   const [isPreview, setIsPreview] = useState<boolean>(false);
+  const confirm = useConfirm();
   const [saveResult, setSaveResult] = useState<SaveResult>({ status: "idle" });
 
   const filteredMatches = useMemo(() => {
@@ -220,21 +225,23 @@ export default function MatchFeedbackPage() {
     };
   }, [selectedMatch]);
 
-  const confirmDiscard = (): boolean => !isDirty || window.confirm("저장하지 않은 변경이 있습니다. 버릴까요?");
+  const confirmDiscard = async (): Promise<boolean> =>
+    !isDirty ||
+    (await confirm({ title: "저장하지 않은 변경이 있습니다. 버릴까요?", confirmLabel: "버리기", destructive: true }));
 
-  const handleSelectMatch = (matchId: string) => {
-    if (confirmDiscard()) setSelectedMatchId(matchId);
+  const handleSelectMatch = async (matchId: string) => {
+    if (await confirmDiscard()) setSelectedMatchId(matchId);
   };
 
-  const handleSelectGame = (gameId: string) => {
-    if (gameId === selectedGameId || !confirmDiscard()) return;
+  const handleSelectGame = async (gameId: string) => {
+    if (gameId === selectedGameId || !(await confirmDiscard())) return;
     setSelectedGameId(gameId);
     setDraft(savedTextOf(feedback, target, gameId));
     setSaveResult({ status: "idle" });
   };
 
-  const handleSelectTarget = (next: FeedbackTarget) => {
-    if (next === target || !confirmDiscard()) return;
+  const handleSelectTarget = async (next: FeedbackTarget) => {
+    if (next === target || !(await confirmDiscard())) return;
     setTarget(next);
     setDraft(savedTextOf(feedback, next, selectedGameId));
     setSaveResult({ status: "idle" });
@@ -278,84 +285,74 @@ export default function MatchFeedbackPage() {
 
       <main className="w-full px-6 py-8">
         <div className="max-w-5xl mx-auto space-y-6">
-          <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10">
+          <Card className="p-6">
             <div className="flex flex-col md:flex-row gap-4 md:items-end">
               <div className="space-y-2 w-full">
                 <label htmlFor="feedback-match-select" className="text-sm font-medium text-gray-400">
                   내전 선택
                 </label>
-                <select
+                <NativeSelect
                   id="feedback-match-select"
                   value={selectedMatchId}
-                  onChange={(event) => handleSelectMatch(event.target.value)}
-                  className={INPUT_CLASS}
+                  onChange={(event) => void handleSelectMatch(event.target.value)}
+                  className="w-full"
                   disabled={isLoadingMatches || saveResult.status === "saving"}
                 >
-                  <option value="" className="bg-[#1a1a2e]">
+                  <NativeSelectOption value="">
                     {isLoadingMatches ? "불러오는 중..." : "내전을 선택하세요"}
-                  </option>
+                  </NativeSelectOption>
                   {filteredMatches.map((match) => (
-                    <option key={match.id} value={match.id} className="bg-[#1a1a2e]">
+                    <NativeSelectOption key={match.id} value={match.id}>
                       {getMatchLabel(match)}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <div className="space-y-2 w-full md:max-w-sm">
                 <label htmlFor="feedback-match-search" className="text-sm font-medium text-gray-400">
                   검색(라벨)
                 </label>
-                <input
+                <Input
                   id="feedback-match-search"
                   value={matchSearchText}
                   onChange={(event) => setMatchSearchText(event.target.value)}
                   placeholder="예) 2026-12-15 / 저녁"
-                  className={INPUT_CLASS}
                 />
               </div>
             </div>
-          </div>
+          </Card>
 
           {selectedMatch && (
-            <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-4">
-              <div role="radiogroup" aria-label="피드백 종류" className="flex flex-wrap gap-1.5">
+            <Card className="p-6 space-y-4">
+              <div role="group" aria-label="피드백 종류" className="flex flex-wrap gap-1.5">
                 {TARGET_OPTIONS.map(([option, label]) => (
-                  <button
-                    type="button"
-                    role="radio"
+                  <Toggle
                     key={option}
-                    aria-checked={target === option}
-                    onClick={() => handleSelectTarget(option)}
+                    pressed={target === option}
+                    onPressedChange={() => void handleSelectTarget(option)}
                     disabled={isLocked}
-                    className={`px-3 py-1.5 rounded-lg border text-sm font-bold ${
-                      target === option
-                        ? "border-cyan-400/50 bg-white/10 text-white"
-                        : "border-white/10 text-gray-400 hover:bg-white/5"
-                    }`}
+                    variant="outline"
+                    size="sm"
+                    className="text-sm"
                   >
                     {label}
-                  </button>
+                  </Toggle>
                 ))}
               </div>
 
-              <div role="tablist" className="flex flex-wrap gap-2">
+              <div role="group" aria-label="경기 선택" className="flex flex-wrap gap-2">
                 {selectedMatch.games.map((game) => (
-                  <button
-                    type="button"
-                    role="tab"
+                  <Toggle
                     key={game.id}
-                    aria-selected={game.id === selectedGameId}
-                    onClick={() => handleSelectGame(game.id)}
+                    variant="outline"
+                    pressed={game.id === selectedGameId}
+                    onPressedChange={() => void handleSelectGame(game.id)}
                     disabled={isLocked || target === "summary"}
-                    className={`px-3 py-2 rounded-lg border text-left transition-colors disabled:opacity-50 ${
-                      game.id === selectedGameId
-                        ? "bg-white/10 border-cyan-400/50 text-white"
-                        : "bg-white/3 border-white/10 text-gray-400 hover:bg-white/5"
-                    }`}
+                    className="text-sm font-normal"
                   >
                     G{game.gameNumber} · {MAP_CATALOG[game.map].nameKo}
                     {feedback?.games[game.id] && " 📝"}
-                  </button>
+                  </Toggle>
                 ))}
               </div>
 
@@ -370,7 +367,7 @@ export default function MatchFeedbackPage() {
                     </span>
                   </summary>
                   <div className="mt-3 space-y-2">
-                    <div role="radiogroup" aria-label="프롬프트 범위" className="flex gap-1.5">
+                    <div role="group" aria-label="프롬프트 범위" className="flex gap-1.5">
                       {(
                         [
                           ["game", `이 판만 (G${selectedGame?.gameNumber ?? "?"})`],
@@ -380,28 +377,23 @@ export default function MatchFeedbackPage() {
                           ],
                         ] as const
                       ).map(([scope, label]) => (
-                        <button
-                          type="button"
-                          role="radio"
+                        <Toggle
                           key={scope}
-                          aria-checked={effectiveScope === scope}
-                          onClick={() => setPromptScope(scope)}
+                          pressed={effectiveScope === scope}
+                          onPressedChange={() => setPromptScope(scope)}
                           disabled={target === "summary" && scope === "game"}
-                          className={`px-2.5 py-1 rounded-lg border text-xs disabled:opacity-40 ${
-                            effectiveScope === scope
-                              ? "border-cyan-400/50 bg-white/10 text-white"
-                              : "border-white/10 text-gray-400 hover:bg-white/5"
-                          }`}
+                          variant="outline"
+                          size="xs"
                         >
                           {label}
-                        </button>
+                        </Toggle>
                       ))}
                     </div>
                     <p className="text-xs text-gray-500">
                       {effectiveScope === "game" ? (
                         <>
-                          복사한 프롬프트 뒤에 <code>npm run dump:replay -- 리플레이.StormReplay</code>로 뽑은 JSON을 붙여
-                          AI에 넘기세요.
+                          복사한 프롬프트 뒤에 <code>npm run dump:replay -- 리플레이.StormReplay</code>로 뽑은 JSON을
+                          붙여 AI에 넘기세요.
                         </>
                       ) : (
                         <>
@@ -410,21 +402,15 @@ export default function MatchFeedbackPage() {
                         </>
                       )}
                     </p>
-                    <textarea
-                      aria-label="AI 프롬프트"
-                      readOnly
-                      value={aiPrompt}
-                      rows={12}
-                      className={`${INPUT_CLASS} font-mono text-xs`}
-                    />
-                    <button
-                      type="button"
+                    <Textarea aria-label="AI 프롬프트" readOnly value={aiPrompt} rows={12} className="text-xs" />
+                    <Button
                       onClick={() => void handleCopyPrompt()}
                       disabled={isWaitingRecords}
-                      className="px-3 py-1.5 rounded-lg border border-white/15 text-sm text-gray-300 hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
+                      variant="outline"
+                      size="sm"
                     >
                       {isWaitingRecords ? "선수 전적 불러오는 중…" : isPromptCopied ? "✅ 복사됨" : "프롬프트 복사"}
-                    </button>
+                    </Button>
                   </div>
                 </details>
               )}
@@ -447,13 +433,9 @@ export default function MatchFeedbackPage() {
                     }}
                   />
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setIsPreview((prev) => !prev)}
-                  className="px-3 py-1.5 rounded-lg border border-white/15 text-sm text-gray-300 hover:bg-white/5"
-                >
+                <Button onClick={() => setIsPreview((prev) => !prev)} variant="outline" size="sm">
                   {isPreview ? "편집" : "미리보기"}
-                </button>
+                </Button>
                 <span className="text-xs text-gray-500">
                   {draft.length.toLocaleString()} / 50,000자 · 비워서 저장하면 삭제됩니다.
                 </span>
@@ -473,14 +455,13 @@ export default function MatchFeedbackPage() {
                   )}
                 </div>
               ) : (
-                <textarea
+                <Textarea
                   aria-label="피드백 마크다운"
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
                   rows={20}
                   disabled={isLocked}
                   placeholder={TARGET_PLACEHOLDER[target]}
-                  className={`${INPUT_CLASS} font-mono text-sm`}
                 />
               )}
 
@@ -500,15 +481,10 @@ export default function MatchFeedbackPage() {
                 </p>
               )}
 
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={isLocked || !isDirty}
-                className="w-full px-6 py-4 rounded-xl text-white font-bold text-lg transition-all bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-600 disabled:cursor-not-allowed"
-              >
+              <Button onClick={handleSave} disabled={isLocked || !isDirty} size="xl">
                 {isDirty ? "피드백 저장하기" : "저장됨"}
-              </button>
-            </div>
+              </Button>
+            </Card>
           )}
         </div>
       </main>

@@ -5,6 +5,8 @@ import type { HeroMetaAudience } from "@/domain/hots/service/hero-meta/hero-meta
 import type { HeroMetaRow } from "@/domain/hots/service/hero-meta/hero-meta-tier";
 import type { VisibleRowsSelection } from "../select-visible-rows";
 import { AUDIENCES, FilterSelect, formatRate, type PageResult, SnapshotMeta, TierBadge } from "./tier-shared";
+import { Input } from "@/components/ui/input";
+import { Toggle } from "@/components/ui/toggle";
 
 const ROLES = [
   { value: "ALL", label: "전체 역할" },
@@ -45,7 +47,7 @@ export function HeroTierTab({
   const loading = result === null;
 
   return (
-    <div role="tabpanel" id="tier-panel-list" aria-labelledby="tier-tab-list" className="space-y-8">
+    <div className="space-y-8">
       <section className="rounded-xl border border-white/15 bg-white/5 p-4 md:p-6" aria-label="통계 조건">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -83,11 +85,10 @@ export function HeroTierTab({
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-xs text-slate-400">
               영웅 검색
-              <input
+              <Input
                 value={selection.search}
                 onChange={(event) => onSelectionChange((current) => ({ ...current, search: event.target.value }))}
                 placeholder="영웅 이름"
-                className="rounded-lg border border-white/20 bg-[#141925] px-3 py-2 text-sm text-white outline-none focus:border-cyan-300"
               />
             </label>
             <FilterSelect
@@ -107,15 +108,15 @@ export function HeroTierTab({
 
         <div className="flex flex-wrap gap-2" role="group" aria-label="역할 선택">
           {ROLES.map((role) => (
-            <button
+            <Toggle
               key={role.value}
-              type="button"
-              onClick={() => onSelectionChange((current) => ({ ...current, role: role.value }))}
-              aria-pressed={selection.role === role.value}
-              className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${selection.role === role.value ? "border-cyan-300/80 bg-cyan-300/20 text-cyan-100" : "border-white/20 bg-white/5 text-gray-200 hover:bg-white/10"}`}
+              onPressedChange={() => onSelectionChange((current) => ({ ...current, role: role.value }))}
+              pressed={selection.role === role.value}
+              variant="chip"
+              className="text-sm"
             >
               {role.label}
-            </button>
+            </Toggle>
           ))}
         </div>
 

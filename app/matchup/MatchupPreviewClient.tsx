@@ -15,6 +15,11 @@ import type {
 } from "@/domain/hots/service/matchup-preview";
 import type { MatchType } from "@/generated/prisma/client";
 import { MatchupPosterGenerator } from "./MatchupPosterGenerator";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Toggle } from "@/components/ui/toggle";
 
 const MAX_TEAM_SIZE = 5;
 
@@ -253,21 +258,19 @@ export function MatchupPreviewClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/stats#teamComposer"
-            className="min-h-11 inline-flex items-center rounded-lg border border-white/10 bg-white/5 px-3.5 py-2 text-sm font-medium text-gray-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
+          <Link href="/stats#teamComposer" className={buttonVariants({ variant: "outline", size: "lg" })}>
             팀 편성 도우미로 이동
           </Link>
           {preview && (
-            <button
-              type="button"
-              onClick={() => setIsEditorOpen((prev) => !prev)}
-              aria-pressed={isEditorOpen}
-              className="min-h-11 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            <Toggle
+              onPressedChange={() => setIsEditorOpen((prev) => !prev)}
+              pressed={isEditorOpen}
+              variant="outline"
+              size="lg"
+              className="text-white"
             >
               {isEditorOpen ? "팀 구성 접기" : "팀 구성 수정"}
-            </button>
+            </Toggle>
           )}
         </div>
       </div>
@@ -285,34 +288,18 @@ export function MatchupPreviewClient({
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex rounded-xl bg-white/5 p-1">
                 {(["LUNCH", "DINNER"] as const).map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    aria-pressed={matchType === type}
-                    onClick={() => setMatchType(type)}
-                    className={`min-h-9 rounded-lg px-3.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                      matchType === type ? "bg-cyan-500 text-black" : "text-gray-300 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
+                  <Toggle key={type} pressed={matchType === type} onPressedChange={() => setMatchType(type)} size="sm">
                     {type === "LUNCH" ? "점심 내전" : "저녁 내전"}
-                  </button>
+                  </Toggle>
                 ))}
               </div>
 
-              <button
-                type="button"
-                onClick={handleSwapTeams}
-                className="min-h-11 rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-semibold text-gray-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-              >
+              <Button onClick={handleSwapTeams} variant="outline" className="min-h-11">
                 팀 뒤집기
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="min-h-11 rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-semibold text-gray-300 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-              >
+              </Button>
+              <Button onClick={handleReset} variant="outline" className="min-h-11">
                 초기화
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -355,21 +342,19 @@ export function MatchupPreviewClient({
                 const inB = teamB.includes(player.nickname);
                 const assigned = assignedSet.has(player.nickname);
                 return (
-                  <button
+                  <Toggle
                     key={player.id}
-                    type="button"
-                    aria-pressed={assigned}
-                    onClick={() => handleTogglePlayer(player.nickname)}
-                    className={`min-h-11 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                      inA
-                        ? "border-cyan-300/80 bg-cyan-300/15 text-cyan-100"
-                        : inB
-                          ? "border-amber-300/80 bg-amber-300/15 text-amber-100"
-                          : "border-white/15 bg-white/[0.03] text-gray-300 hover:bg-white/10 hover:text-white"
-                    }`}
+                    pressed={assigned}
+                    onPressedChange={() => handleTogglePlayer(player.nickname)}
+                    variant="chip"
+                    className={cn(
+                      "min-h-11 px-3.5",
+                      inB &&
+                        "data-pressed:border-amber-300/80 data-pressed:bg-amber-300/15 data-pressed:text-amber-100",
+                    )}
                   >
                     {player.name} ({player.nickname}){inA ? " · A" : inB ? " · B" : ""}
-                  </button>
+                  </Toggle>
                 );
               })}
             </div>
@@ -379,14 +364,13 @@ export function MatchupPreviewClient({
             <p className="text-xs text-gray-400">
               TEAM A {teamA.length}/{MAX_TEAM_SIZE}명 · TEAM B {teamB.length}/{MAX_TEAM_SIZE}명
             </p>
-            <button
-              type="button"
+            <Button
               disabled={isLoading || teamA.length === 0 || teamB.length === 0}
               onClick={() => void fetchPreview(teamA, teamB, matchType, leaderA, leaderB, true)}
-              className="min-h-11 rounded-lg bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
+              size="lg"
             >
               {isLoading ? "프리뷰 계산 중..." : "매치업 프리뷰 보기"}
-            </button>
+            </Button>
           </div>
         </section>
       )}
@@ -409,57 +393,36 @@ export function MatchupPreviewClient({
           <section className="rounded-[14px] border border-white/10 bg-white/[0.03] px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void handleCopyLink()}
-                  className="min-h-11 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-                >
+                <Button onClick={() => void handleCopyLink()} variant="outline" className="min-h-11">
                   링크 복사
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleCopyDoorayText()}
-                  className="min-h-11 rounded-lg border border-cyan-300/60 bg-cyan-300/15 px-3.5 py-2 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-300/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-                >
+                </Button>
+                <Button onClick={() => void handleCopyDoorayText()} variant="accent" className="min-h-11">
                   두레이 공지 문구 복사
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={showPoster}
-                  onClick={() => setShowPoster((prev) => !prev)}
-                  className={`min-h-11 rounded-lg border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                    showPoster
-                      ? "border-cyan-400 bg-cyan-500/20 text-white"
-                      : "border-white/15 bg-white/5 text-gray-200 hover:bg-white/10"
-                  }`}
+                </Button>
+                <Toggle
+                  pressed={showPoster}
+                  onPressedChange={() => setShowPoster((prev) => !prev)}
+                  variant="outline"
+                  className="min-h-11 px-3.5"
                 >
                   {showPoster ? "대진표 PNG 닫기" : "대진표 PNG 저장"}
-                </button>
+                </Toggle>
               </div>
 
               {isAdmin && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <select
+                  <NativeSelect
                     aria-label="두레이 발송 대상 방"
                     value={announceRoom}
                     onChange={(event) => setAnnounceRoom(event.target.value === "club" ? "club" : "test")}
-                    className="min-h-11 rounded-md border border-white/15 bg-[#0a0a12] px-3 py-2 text-xs text-white focus:border-cyan-300 focus:outline-none"
                   >
-                    <option value="test">두레이 테스트 방</option>
-                    <option value="club">동호회 공지 방</option>
-                  </select>
-                  <button
-                    type="button"
-                    disabled={isAnnouncing}
-                    onClick={() => void handleSendDoorayBot()}
-                    className="min-h-11 rounded-lg bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-black transition hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-50"
-                  >
+                    <NativeSelectOption value="test">두레이 테스트 방</NativeSelectOption>
+                    <NativeSelectOption value="club">동호회 공지 방</NativeSelectOption>
+                  </NativeSelect>
+                  <Button disabled={isAnnouncing} onClick={() => void handleSendDoorayBot()} className="min-h-11">
                     {isAnnouncing ? "전송 중..." : "두레이 봇 공지"}
-                  </button>
-                  <Link
-                    href={adminStrategyHref}
-                    className="min-h-11 inline-flex items-center rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-gray-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-                  >
+                  </Button>
+                  <Link href={adminStrategyHref} className={cn(buttonVariants({ variant: "outline" }), "min-h-11")}>
                     관리자 작전판 열기 →
                   </Link>
                 </div>
@@ -568,37 +531,37 @@ export function MatchupPreviewClient({
 
             {preview.rivalries.length > 0 ? (
               <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-white/10 text-xs font-medium text-gray-400">
-                      <th className="py-2 text-left">매치업 (A팀 vs B팀)</th>
-                      <th className="py-2 text-right">전적</th>
-                      <th className="py-2 text-right">A팀 승률</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.06] tabular-nums">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-b border-white/10 text-xs font-medium text-gray-400">
+                      <TableHead className="py-2">매치업 (A팀 vs B팀)</TableHead>
+                      <TableHead className="py-2 text-right">전적</TableHead>
+                      <TableHead className="py-2 text-right">A팀 승률</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="divide-y divide-white/[0.06]">
                     {preview.rivalries.map((row) => (
-                      <tr key={`${row.teamANickname}-${row.teamBNickname}`} className="hover:bg-white/[0.03]">
-                        <td className="py-2.5 font-semibold text-white">
+                      <TableRow key={`${row.teamANickname}-${row.teamBNickname}`} className="hover:bg-white/[0.03]">
+                        <TableCell className="py-2.5 font-semibold text-white">
                           <span className="text-cyan-200">{row.teamANickname}</span>
                           <span className="mx-2 text-xs font-normal text-gray-500">vs</span>
                           <span className="text-amber-200">{row.teamBNickname}</span>
-                        </td>
-                        <td className="py-2.5 text-right text-gray-200">
+                        </TableCell>
+                        <TableCell className="py-2.5 text-right text-gray-200">
                           {row.teamAWins}승 {row.teamBWins}패{row.draws > 0 ? ` ${row.draws}무` : ""}
                           <span className="ml-1.5 text-xs text-gray-400">({row.matches}회)</span>
-                        </td>
-                        <td
+                        </TableCell>
+                        <TableCell
                           className={`py-2.5 text-right font-semibold ${
                             row.teamAWinRate >= 50 ? "text-emerald-200" : "text-rose-200"
                           }`}
                         >
                           {row.teamAWinRate}%
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             ) : (
               <p className="mt-3 text-sm text-gray-400">아직 상대 팀으로 맞붙은 개인 기록이 없습니다.</p>
@@ -657,23 +620,25 @@ function TeamDraftSlot({
                 onClick={(event) => event.stopPropagation()}
                 className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 pl-2.5 pr-1.5 py-1 text-xs"
               >
-                <button
-                  type="button"
+                <Button
                   title="팀장 지정 토글"
                   onClick={() => onToggleLeader(nickname)}
-                  className={`font-semibold transition ${isLeader ? "text-amber-200" : "text-white hover:text-cyan-200"}`}
+                  variant="text"
+                  size="inline"
+                  className={`font-semibold ${isLeader ? "text-amber-200" : "text-white"}`}
                 >
                   {isLeader ? "👑 " : ""}
                   {nickname}
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
                   aria-label={`${nickname} 제거`}
                   onClick={() => onRemove(nickname)}
-                  className="ml-1 rounded-full px-1.5 text-gray-400 hover:bg-white/10 hover:text-white"
+                  variant="ghost"
+                  size="inline"
+                  className="ml-1 rounded-full px-1.5 text-gray-400"
                 >
                   ×
-                </button>
+                </Button>
               </div>
             );
           })
@@ -740,30 +705,30 @@ function TeamSummaryPanel({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-white/10 text-xs font-medium text-gray-400">
-                  <th className="py-2 text-left">선수</th>
-                  <th className="py-2 text-left">주포지션</th>
-                  <th className="py-2 text-left hidden sm:table-cell">주요 영웅</th>
-                  <th className="py-2 text-right">최근</th>
-                  <th className="py-2 text-right">통산</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.06] tabular-nums">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-white/10 text-xs font-medium text-gray-400">
+                  <TableHead className="py-2">선수</TableHead>
+                  <TableHead className="py-2">주포지션</TableHead>
+                  <TableHead className="py-2 hidden sm:table-cell">주요 영웅</TableHead>
+                  <TableHead className="py-2 text-right">최근</TableHead>
+                  <TableHead className="py-2 text-right">통산</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-white/[0.06]">
                 {team.roster.map((player) => (
-                  <tr key={player.playerId} className="hover:bg-white/[0.03]">
-                    <td className="py-2.5 pr-2">
+                  <TableRow key={player.playerId} className="hover:bg-white/[0.03]">
+                    <TableCell className="py-2.5 pr-2">
                       <p className="font-semibold text-white">
                         {player.isLeader ? "👑 " : ""}
                         {player.playerNickname}
                       </p>
                       <p className="text-xs text-gray-400">{player.playerName}</p>
-                    </td>
-                    <td className="py-2.5 pr-2 text-xs text-gray-200">
+                    </TableCell>
+                    <TableCell className="py-2.5 pr-2 text-xs text-gray-200">
                       {player.primaryRole ? HeroRoleLabelMap[player.primaryRole] : "-"}
-                    </td>
-                    <td className="py-2.5 pr-2 hidden sm:table-cell">
+                    </TableCell>
+                    <TableCell className="py-2.5 pr-2 hidden sm:table-cell">
                       {player.topHeroes.length > 0 ? (
                         <div className="flex items-center gap-1.5">
                           {player.topHeroes.map((heroItem) => (
@@ -786,8 +751,8 @@ function TeamSummaryPanel({
                       ) : (
                         <span className="text-xs text-gray-500">-</span>
                       )}
-                    </td>
-                    <td className="py-2.5 text-right">
+                    </TableCell>
+                    <TableCell className="py-2.5 text-right">
                       <span
                         className={`font-semibold ${
                           player.recentStats.totalGames === 0
@@ -800,17 +765,17 @@ function TeamSummaryPanel({
                         {player.recentStats.totalGames > 0 ? `${player.recentStats.winRate}%` : "-"}
                       </span>
                       <p className="text-[11px] text-gray-500">{player.recentStats.totalGames}전</p>
-                    </td>
-                    <td className="py-2.5 pl-2 text-right">
+                    </TableCell>
+                    <TableCell className="py-2.5 pl-2 text-right">
                       <span className="font-semibold text-gray-100">
                         {player.overallStats.totalGames > 0 ? `${player.overallStats.winRate}%` : "-"}
                       </span>
                       <p className="text-[11px] text-gray-500">{player.overallStats.totalGames}전</p>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-xs text-gray-400">

@@ -5,6 +5,8 @@ import { resolveScrimTierByScore } from "@/app/stats/utils/scrim-tier";
 import { HeroRoleLabelMap } from "@/domain/hots/models";
 import { formatStatsYear, useStatsYear } from "../../hooks/useStatsYearFilter";
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 interface Props {
   readonly overview: PlayerOverviewResponse;
@@ -39,10 +41,7 @@ export function ProfileHeroHeader({ overview, onOpenStatCard }: Props) {
   }
 
   return (
-    <section
-      aria-label="플레이어 프로필"
-      className="relative overflow-hidden rounded-[14px] border border-white/10 bg-white/3"
-    >
+    <Card render={<section />} aria-label="플레이어 프로필" className="relative overflow-hidden">
       <div className="flex">
         {/* 시그니처 6px 랭크 레일 */}
         <div className={`w-1.5 shrink-0 ${hasRecords ? tier.railClassName : "bg-white/15"}`} aria-hidden="true" />
@@ -109,25 +108,12 @@ export function ProfileHeroHeader({ overview, onOpenStatCard }: Props) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="min-h-11 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-sm font-medium text-gray-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-              >
+              <Button onClick={handleCopyLink} variant="outline" size="lg">
                 {copied ? "링크 복사됨" : "링크 복사"}
-              </button>
-              <button
-                type="button"
-                onClick={onOpenStatCard}
-                disabled={!hasRecords}
-                className={`min-h-11 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                  hasRecords
-                    ? "bg-cyan-500 text-black hover:bg-cyan-400"
-                    : "cursor-not-allowed bg-white/10 text-gray-500"
-                }`}
-              >
+              </Button>
+              <Button onClick={onOpenStatCard} disabled={!hasRecords} size="lg">
                 전적 카드 생성
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -177,6 +163,6 @@ export function ProfileHeroHeader({ overview, onOpenStatCard }: Props) {
           )}
         </div>
       </div>
-    </section>
+    </Card>
   );
 }

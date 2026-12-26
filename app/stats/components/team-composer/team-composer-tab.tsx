@@ -27,6 +27,13 @@ import {
   toPairKey,
   validateTeamConstraints,
 } from "./team-composer-logic";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "cn";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Toggle } from "@/components/ui/toggle";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type SubTab = "composer" | "roles" | "teammates";
 
@@ -295,32 +302,16 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
   }
 
   return (
-    <div className="space-y-5">
+    <Tabs value={subTab} onValueChange={setSubTab} className="space-y-5">
       {/* 서브 탭 내비게이션 */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div
-          className="grid w-full grid-cols-3 rounded-xl border border-white/10 bg-white/3 p-1 sm:inline-flex sm:w-auto"
-          role="tablist"
-          aria-label="팀 편성 보기"
-        >
-          {SUB_TABS.map((tab) => {
-            const active = subTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSubTab(tab.id)}
-                className={`min-h-10 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-4 sm:text-sm ${
-                  active ? "bg-cyan-500 text-black" : "text-gray-300 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        <TabsList aria-label="팀 편성 보기">
+          {SUB_TABS.map((tab) => (
+            <TabsTrigger key={tab.id} value={tab.id}>
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
         <p className="text-xs text-gray-400">
           {formatStatsYear(selectedYear)} · 최근 {data.recentMatchCount}회 동팀 경험 & 매치업 예상 승률 연동
@@ -328,9 +319,9 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
       </div>
 
       {/* 1. 팀 편성 메인 패널 */}
-      {subTab === "composer" && (
+      <TabsContent value="composer">
         <div className="space-y-5">
-          <section className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-5 space-y-4">
+          <Card render={<section />} className="p-3.5 sm:p-5 space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div>
                 <h3 className="text-base font-bold text-white">1. 오늘 참석자 선택</h3>
@@ -345,43 +336,42 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                   aria-label="내전 유형"
                 >
                   {(["LUNCH", "DINNER"] as const).map((type) => (
-                    <button
+                    <Toggle
                       key={type}
-                      type="button"
-                      aria-pressed={matchType === type}
-                      onClick={() => {
+                      pressed={matchType === type}
+                      onPressedChange={() => {
                         setMatchType(type);
                         setSwapTarget(null);
                       }}
-                      className={`min-h-9 rounded-md px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                        matchType === type ? "bg-cyan-500 text-black" : "text-gray-300 hover:text-white"
-                      }`}
+                      size="sm"
+                      className="rounded-md"
                     >
                       {type === "LUNCH" ? "점심" : "저녁"}
-                    </button>
+                    </Toggle>
                   ))}
                 </div>
-                <button
-                  type="button"
+                <Button
                   onClick={() => {
                     setSelectedCandidateIds(defaultCandidates);
                     resetCustomSplits();
                   }}
-                  className="min-h-9 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-medium text-gray-200 transition hover:bg-white/10"
+                  variant="outline"
+                  size="sm"
                 >
                   직전 내전
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
                   onClick={() => {
                     setSelectedCandidateIds([]);
                     setConstraints(EMPTY_TEAM_CONSTRAINTS);
                     resetCustomSplits();
                   }}
-                  className="min-h-9 rounded-lg border border-white/10 px-3 text-xs font-medium text-gray-400 transition hover:bg-white/5 hover:text-white"
+                  variant="outline"
+                  size="sm"
+                  className="border-white/10 bg-transparent text-gray-400"
                 >
                   초기화
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -391,16 +381,12 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                 .map((player) => {
                   const active = effectiveCandidateIds.includes(player.playerId);
                   return (
-                    <button
-                      type="button"
+                    <Toggle
                       key={player.playerId}
-                      aria-pressed={active}
-                      onClick={() => handleToggleCandidate(player.playerId)}
-                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                        active
-                          ? "border-cyan-400 bg-cyan-500/20 text-white"
-                          : "border-white/15 bg-white/5 text-gray-300 hover:bg-white/10"
-                      }`}
+                      pressed={active}
+                      onPressedChange={() => handleToggleCandidate(player.playerId)}
+                      variant="chip"
+                      className="bg-white/5"
                     >
                       <span>{player.playerNickname}</span>
                       {player.primaryRole && (
@@ -412,7 +398,7 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                           {ROLE_SHORT_LABEL[player.primaryRole]}
                         </span>
                       )}
-                    </button>
+                    </Toggle>
                   );
                 })}
             </div>
@@ -464,21 +450,20 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                         const inA = effectiveConstraints.pinnedA.includes(player.playerId);
                         const inB = effectiveConstraints.pinnedB.includes(player.playerId);
                         return (
-                          <button
+                          <Button
                             key={player.playerId}
-                            type="button"
                             onClick={() => handleCyclePin(player.playerId)}
-                            className={`min-h-8 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
-                              inA
-                                ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
-                                : inB
-                                  ? "border-purple-400 bg-purple-500/20 text-purple-100"
-                                  : "border-white/10 bg-white/4 text-gray-300 hover:bg-white/10"
-                            }`}
+                            variant="outline"
+                            size="xs"
+                            className={cn(
+                              "rounded-lg",
+                              inA && "border-cyan-400 bg-cyan-500/20 text-cyan-100 hover:bg-cyan-500/30",
+                              inB && "border-purple-400 bg-purple-500/20 text-purple-100 hover:bg-purple-500/30",
+                            )}
                           >
                             {player.playerNickname}
                             {inA ? " · A고정" : inB ? " · B고정" : ""}
-                          </button>
+                          </Button>
                         );
                       })}
                     </div>
@@ -489,89 +474,88 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                     <p className="text-[11px] text-gray-400">2인 조합 조건 추가 (같은 팀 묶기 / 다른 팀 분리)</p>
                     <div className="grid gap-2 sm:grid-cols-[auto_1fr_1fr_auto]">
                       <div className="grid grid-cols-2 rounded-lg border border-white/10 bg-white/4 p-0.5">
-                        <button
-                          type="button"
-                          onClick={() => setPairRuleMode("together")}
-                          className={`min-h-9 rounded-md px-2.5 text-xs font-semibold ${
-                            pairRuleMode === "together" ? "bg-emerald-500 text-black" : "text-gray-300"
-                          }`}
+                        <Toggle
+                          onPressedChange={() => setPairRuleMode("together")}
+                          size="sm"
+                          className="rounded-md data-pressed:bg-emerald-500"
+                          pressed={pairRuleMode === "together"}
                         >
                           묶기
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPairRuleMode("apart")}
-                          className={`min-h-9 rounded-md px-2.5 text-xs font-semibold ${
-                            pairRuleMode === "apart" ? "bg-rose-500 text-white" : "text-gray-300"
-                          }`}
+                        </Toggle>
+                        <Toggle
+                          onPressedChange={() => setPairRuleMode("apart")}
+                          size="sm"
+                          className="rounded-md data-pressed:bg-rose-500 data-pressed:text-white"
+                          pressed={pairRuleMode === "apart"}
                         >
                           분리
-                        </button>
+                        </Toggle>
                       </div>
 
-                      <select
+                      <NativeSelect
                         aria-label="제약 선수 1"
                         value={pairRuleA}
                         onChange={(event) => setPairRuleA(event.target.value)}
-                        className="min-h-10 rounded-lg border border-white/15 bg-[#0a0a12] px-2.5 text-xs text-white"
+                        size="sm"
                       >
-                        <option value="">선수 1 선택</option>
+                        <NativeSelectOption value="">선수 1 선택</NativeSelectOption>
                         {selectedCandidateProfiles.map((p) => (
-                          <option key={p.playerId} value={p.playerId}>
+                          <NativeSelectOption key={p.playerId} value={p.playerId}>
                             {p.playerNickname}
-                          </option>
+                          </NativeSelectOption>
                         ))}
-                      </select>
+                      </NativeSelect>
 
-                      <select
+                      <NativeSelect
                         aria-label="제약 선수 2"
                         value={pairRuleB}
                         onChange={(event) => setPairRuleB(event.target.value)}
-                        className="min-h-10 rounded-lg border border-white/15 bg-[#0a0a12] px-2.5 text-xs text-white"
+                        size="sm"
                       >
-                        <option value="">선수 2 선택</option>
+                        <NativeSelectOption value="">선수 2 선택</NativeSelectOption>
                         {selectedCandidateProfiles
                           .filter((p) => p.playerId !== pairRuleA)
                           .map((p) => (
-                            <option key={p.playerId} value={p.playerId}>
+                            <NativeSelectOption key={p.playerId} value={p.playerId}>
                               {p.playerNickname}
-                            </option>
+                            </NativeSelectOption>
                           ))}
-                      </select>
+                      </NativeSelect>
 
-                      <button
-                        type="button"
+                      <Button
                         disabled={!pairRuleA || !pairRuleB || pairRuleA === pairRuleB}
                         onClick={handleAddPairRule}
-                        className="min-h-10 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 text-xs font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:opacity-40"
+                        variant="accent"
                       >
                         추가
-                      </button>
+                      </Button>
                     </div>
 
                     {(effectiveConstraints.togetherPairs.length > 0 || effectiveConstraints.apartPairs.length > 0) && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {effectiveConstraints.togetherPairs.map(([a, b]) => (
-                          <button
+                          <Button
                             key={`t-${a}-${b}`}
-                            type="button"
                             onClick={() => {
                               setConstraints((prev) => ({
                                 ...prev,
-                                togetherPairs: prev.togetherPairs.filter(([x, y]) => toPairKey(x, y) !== toPairKey(a, b)),
+                                togetherPairs: prev.togetherPairs.filter(
+                                  ([x, y]) => toPairKey(x, y) !== toPairKey(a, b),
+                                ),
                               }));
                               resetCustomSplits();
                             }}
+                            variant="outline"
+                            size="inline"
                             className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] text-emerald-200"
                           >
-                            🤝 {activeTeamPlayerById.get(a)?.playerNickname} + {activeTeamPlayerById.get(b)?.playerNickname}{" "}
-                            <span aria-hidden="true">×</span>
-                          </button>
+                            🤝 {activeTeamPlayerById.get(a)?.playerNickname} +{" "}
+                            {activeTeamPlayerById.get(b)?.playerNickname} <span aria-hidden="true">×</span>
+                          </Button>
                         ))}
                         {effectiveConstraints.apartPairs.map(([a, b]) => (
-                          <button
+                          <Button
                             key={`a-${a}-${b}`}
-                            type="button"
                             onClick={() => {
                               setConstraints((prev) => ({
                                 ...prev,
@@ -579,11 +563,13 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                               }));
                               resetCustomSplits();
                             }}
+                            variant="outline"
+                            size="inline"
                             className="inline-flex items-center gap-1 rounded-full border border-rose-400/35 bg-rose-500/15 px-2.5 py-0.5 text-[11px] text-rose-200"
                           >
-                            ⚡ {activeTeamPlayerById.get(a)?.playerNickname} ≠ {activeTeamPlayerById.get(b)?.playerNickname}{" "}
-                            <span aria-hidden="true">×</span>
-                          </button>
+                            ⚡ {activeTeamPlayerById.get(a)?.playerNickname} ≠{" "}
+                            {activeTeamPlayerById.get(b)?.playerNickname} <span aria-hidden="true">×</span>
+                          </Button>
                         ))}
                       </div>
                     )}
@@ -613,7 +599,7 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                 <span className="text-gray-400">A팀·B팀 선수를 차례로 탭하면 바로 맞바꿀 수 있어요.</span>
               )}
             </div>
-          </section>
+          </Card>
 
           {recommendations.length > 0 && (
             <section className="space-y-3">
@@ -653,8 +639,7 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                           <p className="mt-0.5 text-xs text-gray-400">{rec.strategySummary}</p>
                         </div>
                         {isModified && (
-                          <button
-                            type="button"
+                          <Button
                             onClick={() => {
                               setCustomSplitsByCard((prev) => {
                                 const next = { ...prev };
@@ -663,10 +648,12 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                               });
                               setSwapTarget(null);
                             }}
-                            className="shrink-0 rounded-md border border-white/15 px-2 py-1 text-[11px] text-gray-300 hover:bg-white/10 hover:text-white"
+                            variant="outline"
+                            size="xs"
+                            className="text-[11px]"
                           >
                             되돌리기
-                          </button>
+                          </Button>
                         )}
                       </div>
 
@@ -681,7 +668,9 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                           >
                             {gap <= 3 ? "초박빙" : gap <= 7 ? "무난한 균형" : "격차 주의"}
                           </span>
-                          <span className="font-bold text-purple-300">B팀 {insights.probability.teamB.toFixed(1)}%</span>
+                          <span className="font-bold text-purple-300">
+                            B팀 {insights.probability.teamB.toFixed(1)}%
+                          </span>
                         </div>
                         <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/10">
                           <div
@@ -704,7 +693,10 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                               : "border-white/15 bg-white/5 text-gray-200"
                           }`}
                           title={insights.recentDuplicatePairs
-                            .map((d) => `${d.team}팀 ${d.playerANickname}×${d.playerBNickname}(${d.recentSameTeamMatches}회)`)
+                            .map(
+                              (d) =>
+                                `${d.team}팀 ${d.playerANickname}×${d.playerBNickname}(${d.recentSameTeamMatches}회)`,
+                            )
                             .join(", ")}
                         >
                           {insights.recentDuplicatePairs.length === 0
@@ -771,8 +763,7 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                                   swapTarget?.cardId === rec.id &&
                                   swapTarget.side === team.side &&
                                   swapTarget.playerId === playerId;
-                                const isSwapCandidate =
-                                  swapTarget?.cardId === rec.id && swapTarget.side !== team.side;
+                                const isSwapCandidate = swapTarget?.cardId === rec.id && swapTarget.side !== team.side;
 
                                 return (
                                   <li key={playerId}>
@@ -846,16 +837,12 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
 
                       {/* 하단 액션 */}
                       <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => handleCopyShareText(rec.id, activeTeamA, activeTeamB)}
-                          className="inline-flex min-h-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gray-100 transition hover:bg-white/10"
-                        >
+                        <Button onClick={() => handleCopyShareText(rec.id, activeTeamA, activeTeamB)} variant="outline">
                           {copiedCardId === rec.id ? "복사 완료 ✓" : "팀 구성 복사"}
-                        </button>
+                        </Button>
                         <Link
                           href={buildMatchupHref(activeTeamA, activeTeamB, matchType, activeTeamPlayerById)}
-                          className="inline-flex min-h-10 items-center justify-center rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-500/25"
+                          className={buttonVariants({ variant: "accent" })}
                         >
                           매치업 프리뷰 →
                         </Link>
@@ -867,10 +854,10 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
             </section>
           )}
         </div>
-      )}
+      </TabsContent>
 
       {/* 2. 포지션 성향 서브 탭 */}
-      {subTab === "roles" && (
+      <TabsContent value="roles">
         <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {yearVisiblePlayers
             .filter((player) => player.totalMatches > 0)
@@ -878,11 +865,11 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
               <RoleProfileCard key={player.playerId} player={player} onSelectPlayer={onSelectPlayer} />
             ))}
         </section>
-      )}
+      </TabsContent>
 
       {/* 3. 동팀 경험 조회 서브 탭 */}
-      {subTab === "teammates" && (
-        <section className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-5 space-y-4">
+      <TabsContent value="teammates">
+        <Card render={<section />} className="p-3.5 sm:p-5 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-base font-bold text-white">동팀 경험 조회</h3>
@@ -890,18 +877,18 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                 역대 및 최근 {data.recentMatchCount}회 같은 팀 비율을 확인합니다.
               </p>
             </div>
-            <select
+            <NativeSelect
               aria-label="동팀 경험 조회 선수"
               value={effectiveSelectedPlayerId ?? ""}
               onChange={(event) => setSelectedPlayerId(event.target.value)}
-              className="min-h-11 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-3 py-2 text-sm text-white sm:w-auto"
+              className="w-full sm:w-auto"
             >
               {yearVisiblePlayers.map((player) => (
-                <option key={player.playerId} value={player.playerId}>
+                <NativeSelectOption key={player.playerId} value={player.playerId}>
                   {player.playerNickname} ({player.playerName})
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </div>
 
           {/* 모바일 전용 리스트 */}
@@ -911,13 +898,14 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     {onSelectPlayer ? (
-                      <button
-                        type="button"
+                      <Button
                         onClick={() => onSelectPlayer(row.other.playerId)}
-                        className="text-sm font-semibold text-white hover:text-cyan-300"
+                        variant="text"
+                        size="inline"
+                        className="text-sm font-semibold text-white"
                       >
                         {row.other.playerNickname}
-                      </button>
+                      </Button>
                     ) : (
                       <span className="text-sm font-semibold text-white">{row.other.playerNickname}</span>
                     )}
@@ -926,12 +914,12 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                     </span>
                   </div>
                   <span className="font-semibold text-amber-200">
-                    최근 {row.recent6.sameTeamRate.toFixed(0)}% ({row.recent6.sameTeamMatches}/{row.recent6.encounterMatches})
+                    최근 {row.recent6.sameTeamRate.toFixed(0)}% ({row.recent6.sameTeamMatches}/
+                    {row.recent6.encounterMatches})
                   </span>
                 </div>
                 <p className="text-gray-400">
-                  역대 같은 팀{" "}
-                  <span className="text-cyan-200">{row.allTime.sameTeamRate.toFixed(1)}%</span> (
+                  역대 같은 팀 <span className="text-cyan-200">{row.allTime.sameTeamRate.toFixed(1)}%</span> (
                   {row.allTime.sameTeamMatches}/{row.allTime.encounterMatches})
                 </p>
               </li>
@@ -940,50 +928,52 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
 
           {/* 데스크톱 테이블 */}
           <div className="hidden overflow-x-auto rounded-xl border border-white/10 md:block">
-            <table className="w-full text-sm">
-              <thead className="bg-white/5 text-xs text-gray-400">
-                <tr>
-                  <th className="px-3.5 py-2.5 text-left font-medium">상대</th>
-                  <th className="px-3.5 py-2.5 text-left font-medium">주포지션</th>
-                  <th className="px-3.5 py-2.5 text-right font-medium">역대 같이 팀</th>
-                  <th className="px-3.5 py-2.5 text-right font-medium">역대 비율</th>
-                  <th className="px-3.5 py-2.5 text-right font-medium">최근 {data.recentMatchCount}회</th>
-                  <th className="px-3.5 py-2.5 text-right font-medium">최근 비율</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/8 tabular-nums">
+            <Table>
+              <TableHeader className="bg-white/5">
+                <TableRow>
+                  <TableHead className="px-3.5 py-2.5">상대</TableHead>
+                  <TableHead className="px-3.5 py-2.5">주포지션</TableHead>
+                  <TableHead className="px-3.5 py-2.5 text-right">역대 같이 팀</TableHead>
+                  <TableHead className="px-3.5 py-2.5 text-right">역대 비율</TableHead>
+                  <TableHead className="px-3.5 py-2.5 text-right">최근 {data.recentMatchCount}회</TableHead>
+                  <TableHead className="px-3.5 py-2.5 text-right">최근 비율</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-white/8">
                 {teammateRows.map((row) => (
-                  <tr key={row.other.playerId} className="transition-colors hover:bg-white/5">
-                    <td className="px-3.5 py-2.5 font-semibold text-white">
+                  <TableRow key={row.other.playerId} className="hover:bg-white/5">
+                    <TableCell className="px-3.5 py-2.5 font-semibold text-white">
                       {onSelectPlayer ? (
-                        <button
-                          type="button"
-                          onClick={() => onSelectPlayer(row.other.playerId)}
-                          className="text-left hover:text-cyan-300"
-                        >
+                        <Button onClick={() => onSelectPlayer(row.other.playerId)} variant="text" size="inline">
                           {row.other.playerNickname}
-                        </button>
+                        </Button>
                       ) : (
                         row.other.playerNickname
                       )}
-                    </td>
-                    <td className="px-3.5 py-2.5 text-gray-300">{formatRoleLabel(row.other.primaryRole)}</td>
-                    <td className="px-3.5 py-2.5 text-right text-gray-200">
+                    </TableCell>
+                    <TableCell className="px-3.5 py-2.5 text-gray-300">
+                      {formatRoleLabel(row.other.primaryRole)}
+                    </TableCell>
+                    <TableCell className="px-3.5 py-2.5 text-right text-gray-200">
                       {row.allTime.sameTeamMatches}/{row.allTime.encounterMatches}
-                    </td>
-                    <td className="px-3.5 py-2.5 text-right text-cyan-200">{row.allTime.sameTeamRate.toFixed(1)}%</td>
-                    <td className="px-3.5 py-2.5 text-right text-gray-200">
+                    </TableCell>
+                    <TableCell className="px-3.5 py-2.5 text-right text-cyan-200">
+                      {row.allTime.sameTeamRate.toFixed(1)}%
+                    </TableCell>
+                    <TableCell className="px-3.5 py-2.5 text-right text-gray-200">
                       {row.recent6.sameTeamMatches}/{row.recent6.encounterMatches}
-                    </td>
-                    <td className="px-3.5 py-2.5 text-right text-amber-200">{row.recent6.sameTeamRate.toFixed(1)}%</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="px-3.5 py-2.5 text-right text-amber-200">
+                      {row.recent6.sameTeamRate.toFixed(1)}%
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </section>
-      )}
-    </div>
+        </Card>
+      </TabsContent>
+    </Tabs>
   );
 }
 
@@ -995,17 +985,18 @@ function RoleProfileCard({
   readonly onSelectPlayer?: (playerId: string) => void;
 }) {
   return (
-    <article className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-4 space-y-3">
+    <Card render={<article />} className="p-3.5 sm:p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           {onSelectPlayer ? (
-            <button
-              type="button"
+            <Button
               onClick={() => onSelectPlayer(player.playerId)}
-              className="truncate text-left text-base font-bold text-white hover:text-cyan-300"
+              variant="text"
+              size="inline"
+              className="truncate text-base font-bold text-white"
             >
               {player.playerNickname}
-            </button>
+            </Button>
           ) : (
             <p className="truncate text-base font-bold text-white">{player.playerNickname}</p>
           )}
@@ -1036,6 +1027,6 @@ function RoleProfileCard({
           </div>
         ))}
       </div>
-    </article>
+    </Card>
   );
 }

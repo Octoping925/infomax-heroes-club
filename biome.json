@@ -58,6 +58,10 @@
       "a11y": {
         "noAutofocus": "off",
         "noInteractiveElementToNoninteractiveRole": "off",
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": { "inputComponents": ["Checkbox", "Input", "NativeSelect", "Textarea"] }
+        },
         "noStaticElementInteractions": "off",
         "useKeyWithClickEvents": "off",
         "useSemanticElements": "off"

@@ -86,7 +86,14 @@ describe("parseCustomFeedbackBlock - players", () => {
       block: {
         kind: "players",
         items: [
-          { name: "홍길동", hero: "Johanna", heroLabel: "요한나", team: 1, good: ["시야 장악"], improve: ["궁 타이밍"] },
+          {
+            name: "홍길동",
+            hero: "Johanna",
+            heroLabel: "요한나",
+            team: 1,
+            good: ["시야 장악"],
+            improve: ["궁 타이밍"],
+          },
           { name: "문영채", hero: "Ana", heroLabel: "아나", team: 2, good: ["수면총 적중률 우수"], improve: [] },
         ],
       },

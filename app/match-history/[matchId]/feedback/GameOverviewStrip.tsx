@@ -27,7 +27,9 @@ function TeamRosterColumn({
     <div className="min-w-0 space-y-1.5">
       <div className={`flex items-baseline gap-1.5 ${isLeft ? "" : "flex-row-reverse text-right"}`}>
         <span className={`truncate text-sm font-black ${accent}`}>{name}</span>
-        {team.result && <span className="shrink-0 text-xs text-gray-400">{RESULT_LABEL[team.result] ?? team.result}</span>}
+        {team.result && (
+          <span className="shrink-0 text-xs text-gray-400">{RESULT_LABEL[team.result] ?? team.result}</span>
+        )}
         {team.teamLevel > 0 && (
           <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.25 text-[11px] font-bold tabular-nums text-gray-200">
             Lv.{team.teamLevel}

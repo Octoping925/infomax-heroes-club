@@ -117,7 +117,9 @@ function CompareBlock({
                   {metric.team1}/{metric.max}
                 </span>
                 <span className="truncate text-center font-semibold text-gray-200">{metric.label}</span>
-                <span className={`text-right tabular-nums ${team2Leads ? "font-bold text-fuchsia-200" : "text-gray-400"}`}>
+                <span
+                  className={`text-right tabular-nums ${team2Leads ? "font-bold text-fuchsia-200" : "text-gray-400"}`}
+                >
                   {metric.team2}/{metric.max}
                 </span>
               </div>
@@ -156,9 +158,7 @@ function PlayerFeedbackCard({
   const teamLabel = item.team ? (teamNames?.[item.team] ?? `${item.team}팀`) : null;
 
   return (
-    <article
-      className={`rounded-xl border px-3.5 py-3 ${accent ? accent.border : "border-white/10 bg-white/[0.03]"}`}
-    >
+    <article className={`rounded-xl border px-3.5 py-3 ${accent ? accent.border : "border-white/10 bg-white/[0.03]"}`}>
       <header className="mb-2 flex items-center gap-2.5 border-b border-white/10 pb-2">
         {heroEntry?.image && (
           <Image
@@ -172,7 +172,9 @@ function PlayerFeedbackCard({
         <div className="min-w-0 flex-1 leading-tight">
           <div className="flex items-center gap-1.5">
             <span className="truncate text-sm font-bold text-white">{item.name}</span>
-            {teamLabel && accent && <span className={`shrink-0 text-[11px] font-bold ${accent.text}`}>{teamLabel}</span>}
+            {teamLabel && accent && (
+              <span className={`shrink-0 text-[11px] font-bold ${accent.text}`}>{teamLabel}</span>
+            )}
           </div>
           <span className="block truncate text-xs text-gray-400">{item.heroLabel}</span>
         </div>

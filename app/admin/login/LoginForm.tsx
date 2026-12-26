@@ -2,6 +2,8 @@
 
 import { SubmitEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Props = {
   readonly defaultNextPath: string;
@@ -65,14 +67,13 @@ export default function LoginForm({ defaultNextPath, isConfigured, missingConfig
       <form onSubmit={handleSubmit} className="space-y-5">
         <label className="block space-y-2">
           <span className="text-sm font-medium text-slate-200">비밀번호</span>
-          <input
+          <Input
             type="password"
             autoFocus
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             disabled={!isConfigured || isSubmitting}
-            className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-cyan-400/60 focus:bg-white/10"
             placeholder="관리자 비밀번호"
           />
         </label>
@@ -89,13 +90,9 @@ export default function LoginForm({ defaultNextPath, isConfigured, missingConfig
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={!isConfigured || isSubmitting}
-          className="w-full rounded-2xl bg-linear-to-r from-cyan-400 via-sky-500 to-blue-600 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-        >
+        <Button type="submit" disabled={!isConfigured || isSubmitting} size="lg" className="w-full">
           {isSubmitting ? "로그인 중..." : "로그인"}
-        </button>
+        </Button>
       </form>
     </div>
   );

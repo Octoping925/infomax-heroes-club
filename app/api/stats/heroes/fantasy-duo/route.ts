@@ -1,9 +1,4 @@
-import type {
-  DuoOrderMode,
-  DuoSortMode,
-  HeroDuoSignaturePair,
-  HeroDuoWinRateResponse,
-} from "@/app/api/stats/types";
+import type { DuoOrderMode, DuoSortMode, HeroDuoSignaturePair, HeroDuoWinRateResponse } from "@/app/api/stats/types";
 import {
   buildPlayedAtYearFilter,
   parseClampedIntegerParam,

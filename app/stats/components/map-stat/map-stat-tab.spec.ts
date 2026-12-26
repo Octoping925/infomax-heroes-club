@@ -16,6 +16,6 @@ describe("맵 통계 선택기", () => {
       expect(html).toContain(`value="${map}"`);
       expect(html).toContain(MAP_CATALOG[map].nameKo);
     }
-    expect(html).toMatch(/<option value="AlteracPass"[^>]* selected=""/);
+    expect(html).toMatch(/<option[^>]* value="AlteracPass"[^>]* selected=""/);
   });
 });

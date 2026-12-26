@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { TopBar } from "@/components/TopBar";
 
 import type { GuideHeading } from "./guide-content";
+import { buttonVariants } from "@/components/ui/button";
 
 interface GuidePageClientProps {
   readonly headings: GuideHeading[];
@@ -93,10 +94,7 @@ export default function GuidePageClient({ headings, variant = "beginner", childr
               {headings.length}개 챕터 · 약{" "}
               <span className="font-semibold tabular-nums text-white">{isCombination ? "7" : "15"}분</span>
             </p>
-            <a
-              href={`#${quickStartId}`}
-              className={`rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-cyan-400 ${focusRing}`}
-            >
+            <a href={`#${quickStartId}`} className={buttonVariants({ size: "lg" })}>
               {isCombination ? "조합 구성법 읽기" : "첫 내전 체크리스트"}
             </a>
           </div>
@@ -184,16 +182,10 @@ export default function GuidePageClient({ headings, variant = "beginner", childr
                 일단 한 판 같이 해보면서 익히는 게 제일 빠릅니다.
               </h2>
               <div className="mt-5 flex flex-wrap gap-2">
-                <Link
-                  href="/glossary"
-                  className={`rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-cyan-400 ${focusRing}`}
-                >
+                <Link href="/glossary" className={buttonVariants({ size: "lg" })}>
                   초보 단어장 열기
                 </Link>
-                <Link
-                  href="/match-history"
-                  className={`rounded-lg border border-white/15 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 ${focusRing}`}
-                >
+                <Link href="/match-history" className={buttonVariants({ variant: "outline", size: "lg" })}>
                   최근 내전 구경하기
                 </Link>
               </div>

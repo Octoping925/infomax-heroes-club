@@ -2,6 +2,7 @@
 
 import { Component, type ReactNode } from "react";
 import { useQueryErrorResetBoundary } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   readonly children: ReactNode;
@@ -39,16 +40,16 @@ function StatsErrorFallback({ error, onRetry }: { readonly error: Error; readonl
   return (
     <div role="alert" className="flex flex-col items-center gap-4 py-12 text-center">
       <p className="text-red-400">❌ {error.message || "데이터를 불러오지 못했습니다."}</p>
-      <button
-        type="button"
+      <Button
         onClick={() => {
           reset();
           onRetry();
         }}
-        className="rounded-lg border border-white/10 px-4 py-2 text-sm text-gray-300 hover:bg-white/10"
+        variant="outline"
+        size="lg"
       >
         다시 시도
-      </button>
+      </Button>
     </div>
   );
 }

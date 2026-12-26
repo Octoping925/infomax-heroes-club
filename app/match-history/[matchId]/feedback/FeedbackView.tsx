@@ -17,6 +17,9 @@ import { useMatchResult } from "../../hooks/useMatchResult";
 import { buildDraftPhases, type DraftPhase, type DraftStep } from "./draft-timeline";
 import { GameOverviewStrip } from "./GameOverviewStrip";
 import { GameTimelineChart } from "./GameTimelineChart";
+import { Toggle } from "@/components/ui/toggle";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface FeedbackViewProps {
   readonly match: MatchHistoryItem;
@@ -73,36 +76,17 @@ export function FeedbackView({ match, feedback }: FeedbackViewProps) {
       {!hasAny ? (
         <p className="py-16 text-center text-lg text-gray-400">아직 피드백이 없어요.</p>
       ) : (
-        <>
-          <div role="tablist" className="flex gap-1.5 overflow-x-auto scrollbar-hide">
+        <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-4">
+          <TabsList variant="tile" aria-label="총평과 경기">
             {feedback.summary !== null && (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedTab === SUMMARY_TAB}
-                onClick={() => setSelectedTab(SUMMARY_TAB)}
-                className={`shrink-0 px-4 py-2 rounded-lg border border-t-[3px] border-t-amber-300! text-base font-bold transition-colors ${
-                  selectedTab === SUMMARY_TAB
-                    ? "bg-white/10 border-white/25 text-white"
-                    : "bg-white/3 border-white/10 text-gray-400 hover:bg-white/5"
-                }`}
-              >
+              <TabsTrigger value={SUMMARY_TAB} className="border-t-amber-300! text-base font-bold">
                 📋 총평
-              </button>
+              </TabsTrigger>
             )}
             {match.games.map((game) => {
               const isSelected = game.id === selectedTab;
               return (
-                <button
-                  type="button"
-                  role="tab"
-                  key={game.id}
-                  aria-selected={isSelected}
-                  onClick={() => setSelectedTab(game.id)}
-                  className={`shrink-0 px-3 py-2 rounded-lg border border-t-[3px] text-left transition-colors ${
-                    WINNER_BORDER_TOP[game.winnerTeamNumber ?? 0]
-                  } ${isSelected ? "bg-white/10 border-white/25" : "bg-white/3 border-white/10 hover:bg-white/5"}`}
-                >
+                <TabsTrigger key={game.id} value={game.id} className={WINNER_BORDER_TOP[game.winnerTeamNumber ?? 0]}>
                   <span className="block text-base text-gray-400 tabular-nums">
                     G{game.gameNumber} · {formatGameLength(game.gameLength)}
                   </span>
@@ -110,41 +94,43 @@ export function FeedbackView({ match, feedback }: FeedbackViewProps) {
                     {MAP_CATALOG[game.map].nameKo}
                     {feedback.games[game.id] && <span title="피드백 있음"> 📝</span>}
                   </span>
-                </button>
+                </TabsTrigger>
               );
             })}
-          </div>
+          </TabsList>
 
-          {selectedTab === SUMMARY_TAB && feedback.summary !== null && (
-            <Panel>
-              <FeedbackMarkdown markdown={feedback.summary} teamNames={feedbackTeamNames} activeHeroes={matchHeroes} />
-            </Panel>
+          {feedback.summary !== null && (
+            <TabsContent value={SUMMARY_TAB}>
+              <Panel>
+                <FeedbackMarkdown
+                  markdown={feedback.summary}
+                  teamNames={feedbackTeamNames}
+                  activeHeroes={matchHeroes}
+                />
+              </Panel>
+            </TabsContent>
           )}
 
           {selectedGame && (
-            <>
-              <div role="radiogroup" aria-label="피드백 종류" className="flex gap-1.5">
+            <TabsContent value={selectedGame.id} className="space-y-4">
+              <div role="group" aria-label="피드백 종류" className="flex gap-1.5">
                 {(
                   [
                     ["game", "📝 경기 피드백", gameFeedback?.feedback],
                     ["draft", "🚫 밴픽", gameFeedback?.draftFeedback],
                   ] as const
                 ).map(([view, label, text]) => (
-                  <button
-                    type="button"
-                    role="radio"
+                  <Toggle
                     key={view}
-                    aria-checked={gameView === view}
-                    onClick={() => setGameView(view)}
-                    className={`px-3 py-1.5 rounded-lg border text-base font-bold ${
-                      gameView === view
-                        ? "border-cyan-400/50 bg-white/10 text-white"
-                        : "border-white/10 text-gray-400 hover:bg-white/5"
-                    }`}
+                    pressed={gameView === view}
+                    onPressedChange={() => setGameView(view)}
+                    variant="outline"
+                    size="sm"
+                    className="text-base"
                   >
                     {label}
                     {!text && <span className="ml-1 text-sm font-normal text-gray-500">(없음)</span>}
-                  </button>
+                  </Toggle>
                 ))}
               </div>
 
@@ -212,16 +198,20 @@ export function FeedbackView({ match, feedback }: FeedbackViewProps) {
                   </Panel>
                 </div>
               )}
-            </>
+            </TabsContent>
           )}
-        </>
+        </Tabs>
       )}
     </div>
   );
 }
 
 function Panel({ children }: { readonly children: ReactNode }) {
-  return <section className="rounded-xl border border-white/10 bg-white/3 px-4 py-4">{children}</section>;
+  return (
+    <Card render={<section />} className="px-4 py-4">
+      {children}
+    </Card>
+  );
 }
 
 const DRAFT_TEAM_STYLE: Record<number, string> = { 1: "text-cyan-300", 2: "text-fuchsia-300" };
@@ -230,7 +220,7 @@ const RESULT_LABEL: Record<string, string> = { WIN: "승", LOSE: "패", DRAW: "�
 /** 밴과 픽(영웅·선수)만 담은 한 팀의 조합 요약. */
 function DraftTeam({ team, name }: { readonly team: MatchHistoryGame["teams"][number]; readonly name: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/3 px-3 py-3">
+    <Card className="px-3 py-3">
       <div className="mb-2 flex items-center gap-2">
         <span className={`text-base font-black ${DRAFT_TEAM_STYLE[team.teamNumber] ?? "text-gray-300"}`}>{name}</span>
         <span className="text-sm text-gray-400">{RESULT_LABEL[team.result] ?? team.result}</span>
@@ -250,7 +240,7 @@ function DraftTeam({ team, name }: { readonly team: MatchHistoryGame["teams"][nu
           );
         })}
       </ul>
-    </div>
+    </Card>
   );
 }
 

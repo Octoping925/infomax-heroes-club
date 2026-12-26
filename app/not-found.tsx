@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -13,16 +14,10 @@ export default function NotFound() {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link
-            href="/"
-            className="px-8 py-4 bg-linear-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 rounded-xl text-white font-medium transition-all shadow-lg shadow-cyan-500/25"
-          >
+          <Link href="/" className={buttonVariants({ size: "lg" })}>
             ← 홈으로 돌아가기
           </Link>
-          <Link
-            href="/stats"
-            className="px-8 py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-white font-medium transition-all"
-          >
+          <Link href="/stats" className={buttonVariants({ variant: "outline", size: "lg" })}>
             통계 보기
           </Link>
         </div>

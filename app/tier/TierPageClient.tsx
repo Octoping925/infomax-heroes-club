@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { HERO_CATALOG } from "@/domain/hots/constants";
 import type { GameMap, Hero } from "@/domain/hots/models";
 import type { HeroMetaAudience } from "@/domain/hots/service/hero-meta/hero-meta-filters";
@@ -16,18 +16,14 @@ import {
   type TalentBuildsPageResult,
 } from "./components/tier-shared";
 import { type TierTab, useTierTabState } from "./tier-hash";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export { parsePageResult };
 
 const TABS = [
-  { id: "tier", label: "영웅 티어", tabId: "tier-tab-list", panelId: "tier-panel-list" },
-  { id: "hero", label: "영웅 상세", tabId: "tier-tab-hero", panelId: "tier-panel-hero" },
-] as const satisfies ReadonlyArray<{
-  readonly id: TierTab;
-  readonly label: string;
-  readonly tabId: string;
-  readonly panelId: string;
-}>;
+  { id: "tier", label: "영웅 티어" },
+  { id: "hero", label: "영웅 상세" },
+] as const satisfies ReadonlyArray<{ readonly id: TierTab; readonly label: string }>;
 
 interface TierPageClientProps {
   readonly initialTab?: TierTab;
@@ -47,7 +43,6 @@ export function TierPageClient({ initialTab = "tier", initialHero = "" }: TierPa
   >({});
 
   const tabListRef = useRef<HTMLDivElement | null>(null);
-  const tabButtonRefs = useRef<Partial<Record<TierTab, HTMLButtonElement | null>>>({});
 
   const tierKey = `${audience}:${selectedMap}`;
   const currentTierResult = tierCache[tierKey] ?? null;
@@ -187,57 +182,22 @@ export function TierPageClient({ initialTab = "tier", initialHero = "" }: TierPa
     }
   }
 
-  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-    event.preventDefault();
-    const delta = event.key === "ArrowRight" ? 1 : -1;
-    const nextTab = TABS[(index + delta + TABS.length) % TABS.length];
-    setActiveTab(nextTab.id);
-    tabButtonRefs.current[nextTab.id]?.focus();
-  }
-
   return (
-    <div className="space-y-8">
-      <div
-        ref={tabListRef}
-        role="tablist"
-        aria-label="영웅 메타 탭"
-        className="flex gap-6 overflow-x-auto border-b border-white/10 scroll-mt-20"
-      >
-        {TABS.map((tab, index) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              ref={(node) => {
-                tabButtonRefs.current[tab.id] = node;
-              }}
-              type="button"
-              role="tab"
-              id={tab.tabId}
-              aria-selected={isActive}
-              aria-controls={tab.panelId}
-              tabIndex={isActive ? 0 : -1}
-              onClick={() => setActiveTab(tab.id)}
-              onKeyDown={(event) => handleTabKeyDown(event, index)}
-              className={`min-h-11 shrink-0 whitespace-nowrap border-b-2 py-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                isActive
-                  ? "border-cyan-400 font-semibold text-white"
-                  : "border-transparent text-gray-400 hover:text-white"
-              }`}
-            >
-              <span>{tab.label}</span>
-              {tab.id === "hero" && selectedHero && (
-                <span className="ml-2 rounded-full border border-cyan-300/40 bg-cyan-300/15 px-2 py-0.5 text-xs font-medium text-cyan-100">
-                  {HERO_CATALOG[selectedHero].nameKo}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
+      <TabsList ref={tabListRef} variant="line" aria-label="영웅 메타 탭" className="scroll-mt-20">
+        {TABS.map((tab) => (
+          <TabsTrigger key={tab.id} value={tab.id}>
+            <span>{tab.label}</span>
+            {tab.id === "hero" && selectedHero && (
+              <span className="ml-2 rounded-full border border-cyan-300/40 bg-cyan-300/15 px-2 py-0.5 text-xs font-medium text-cyan-100">
+                {HERO_CATALOG[selectedHero].nameKo}
+              </span>
+            )}
+          </TabsTrigger>
+        ))}
+      </TabsList>
 
-      {activeTab === "tier" ? (
+      <TabsContent value="tier">
         <HeroTierTab
           audience={audience}
           onAudienceChange={handleAudienceChange}
@@ -251,7 +211,8 @@ export function TierPageClient({ initialTab = "tier", initialHero = "" }: TierPa
           honeyPicks={honeyPicks}
           onHeroClick={handleHeroClick}
         />
-      ) : (
+      </TabsContent>
+      <TabsContent value="hero">
         <HeroDetailTab
           audience={audience}
           onAudienceChange={handleAudienceChange}
@@ -262,7 +223,7 @@ export function TierPageClient({ initialTab = "tier", initialHero = "" }: TierPa
           heroTalentResult={currentHeroTalentResult}
           onBackToTierList={() => setActiveTab("tier")}
         />
-      )}
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }

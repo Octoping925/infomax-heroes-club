@@ -8,6 +8,10 @@ import Image from "next/image";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { usePlayerHeroTalents } from "../../hooks/usePlayerHeroTalents";
 import HeroStatHighlights from "./HeroStatHighlights";
+import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Toggle } from "@/components/ui/toggle";
 
 export type HeroMapFilter = "ALL" | GameMap;
 
@@ -103,7 +107,7 @@ export function HeroMasterySection({ overview, selectedMap, onSelectMap }: Props
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <NativeSelect
               aria-label="영웅 통계 맵 필터"
               value={selectedMap}
               onChange={(event) => {
@@ -111,27 +115,25 @@ export function HeroMasterySection({ overview, selectedMap, onSelectMap }: Props
                 setExpandedHero(null);
                 setFocusedHero(null);
               }}
-              className="min-h-11 rounded-md border border-white/15 bg-[#0a0a12] px-3 py-1.5 text-sm text-white focus:border-cyan-300 focus:outline-none"
             >
-              <option value="ALL">전체 맵</option>
+              <NativeSelectOption value="ALL">전체 맵</NativeSelectOption>
               {mapOptions.map((option) => (
-                <option key={option.map} value={option.map}>
+                <NativeSelectOption key={option.map} value={option.map}>
                   {MAP_CATALOG[option.map].nameKo}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
 
-            <select
+            <NativeSelect
               aria-label="영웅 정렬 기준"
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value as HeroSort)}
-              className="min-h-11 rounded-md border border-white/15 bg-[#0a0a12] px-3 py-1.5 text-sm text-white focus:border-cyan-300 focus:outline-none"
             >
-              <option value="games">경기 수순</option>
-              <option value="conservative">보수적 승률순</option>
-              <option value="winRate">승률순</option>
-              <option value="opRank">평균 OP 순위순</option>
-            </select>
+              <NativeSelectOption value="games">경기 수순</NativeSelectOption>
+              <NativeSelectOption value="conservative">보수적 승률순</NativeSelectOption>
+              <NativeSelectOption value="winRate">승률순</NativeSelectOption>
+              <NativeSelectOption value="opRank">평균 OP 순위순</NativeSelectOption>
+            </NativeSelect>
           </div>
         </div>
 
@@ -141,65 +143,57 @@ export function HeroMasterySection({ overview, selectedMap, onSelectMap }: Props
             {ROLE_OPTIONS.map((option) => {
               const active = roleFilter === option.value;
               return (
-                <button
+                <Toggle
                   key={option.value}
-                  type="button"
-                  onClick={() => setRoleFilter(option.value)}
-                  aria-pressed={active}
-                  className={`min-h-9 shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                    active
-                      ? "border-cyan-300/80 bg-cyan-300/15 text-cyan-100"
-                      : "border-white/15 text-gray-300 hover:bg-white/10 hover:text-white"
-                  }`}
+                  onPressedChange={() => setRoleFilter(option.value)}
+                  pressed={active}
+                  variant="chip"
+                  size="sm"
                 >
                   {option.label}
-                </button>
+                </Toggle>
               );
             })}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMinGamesOnly((prev) => !prev)}
-            aria-pressed={minGamesOnly}
-            className={`min-h-9 shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-              minGamesOnly
-                ? "border-cyan-300/80 bg-cyan-300/15 text-cyan-100"
-                : "border-white/15 text-gray-300 hover:bg-white/10 hover:text-white"
-            }`}
+          <Toggle
+            onPressedChange={() => setMinGamesOnly((prev) => !prev)}
+            pressed={minGamesOnly}
+            variant="chip"
+            size="sm"
           >
             {MIN_FILTER_GAMES}경기 이상만
-          </button>
+          </Toggle>
         </div>
 
         {filteredAndSorted.length === 0 ? (
           <p className="py-10 text-center text-sm text-gray-400">조건에 맞는 영웅 기록이 없습니다.</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-xs text-gray-400">
-                <tr>
-                  <th scope="col" className="pb-2 text-left font-medium">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col" className="pb-2">
                     영웅
-                  </th>
-                  <th scope="col" className="pb-2 text-right font-medium">
+                  </TableHead>
+                  <TableHead scope="col" className="pb-2 text-right">
                     경기 수
-                  </th>
-                  <th scope="col" className="pb-2 text-right font-medium">
+                  </TableHead>
+                  <TableHead scope="col" className="pb-2 text-right">
                     승률
-                  </th>
-                  <th scope="col" className="pb-2 text-right font-medium max-sm:hidden">
+                  </TableHead>
+                  <TableHead scope="col" className="pb-2 text-right max-sm:hidden">
                     K/D/T
-                  </th>
-                  <th scope="col" className="pb-2 text-right font-medium">
+                  </TableHead>
+                  <TableHead scope="col" className="pb-2 text-right">
                     평균 OP
-                  </th>
-                  <th scope="col" className="pb-2 text-right font-medium max-md:hidden">
+                  </TableHead>
+                  <TableHead scope="col" className="pb-2 text-right max-md:hidden">
                     핵심 수치
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="tabular-nums">
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {visibleRows.map((stat) => {
                   const heroInfo = HERO_CATALOG[stat.hero];
                   const isExpanded = expandedHero === stat.hero;
@@ -210,14 +204,14 @@ export function HeroMasterySection({ overview, selectedMap, onSelectMap }: Props
 
                   return (
                     <Fragment key={stat.hero}>
-                      <tr
+                      <TableRow
                         data-hero-row={stat.hero}
                         onClick={() => setExpandedHero(isExpanded ? null : stat.hero)}
                         className={`cursor-pointer border-t border-white/6 transition-colors hover:bg-white/5 ${
                           isFocused ? "bg-cyan-500/10" : ""
                         }`}
                       >
-                        <td className="py-2.5 pr-2">
+                        <TableCell className="py-2.5 pr-2">
                           <div className="flex items-center gap-2.5">
                             <Image
                               src={heroInfo.image}
@@ -227,28 +221,29 @@ export function HeroMasterySection({ overview, selectedMap, onSelectMap }: Props
                               className="shrink-0 rounded-md border border-white/10"
                             />
                             <div className="min-w-0">
-                              <button
-                                type="button"
+                              <Button
                                 aria-expanded={isExpanded}
                                 onClick={(event) => {
                                   event.stopPropagation();
                                   setExpandedHero(isExpanded ? null : stat.hero);
                                 }}
-                                className="flex items-center gap-1.5 rounded-sm text-left font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                                variant="text"
+                                size="inline"
+                                className="inline-flex items-center gap-1.5 font-semibold text-white"
                               >
                                 <span className="truncate">{heroInfo.nameKo}</span>
                                 <span className="text-[10px] text-gray-500" aria-hidden="true">
                                   {isExpanded ? "▲" : "▼"}
                                 </span>
-                              </button>
+                              </Button>
                               <div className="text-xs text-gray-400">
                                 {HeroRoleLabelMap[stat.primaryRole]}
                                 {isLowSample && <span className="ml-1.5 text-[11px] text-gray-500">· 표본 부족</span>}
                               </div>
                             </div>
                           </div>
-                        </td>
-                        <td className="py-2.5 text-right">
+                        </TableCell>
+                        <TableCell className="py-2.5 text-right">
                           <div className="inline-flex flex-col items-end gap-1">
                             <span className="font-semibold text-gray-100">
                               {stat.totalGames}
@@ -258,8 +253,8 @@ export function HeroMasterySection({ overview, selectedMap, onSelectMap }: Props
                               <div className="h-full rounded-full bg-cyan-400/70" style={{ width: `${barWidth}%` }} />
                             </div>
                           </div>
-                        </td>
-                        <td className="py-2.5 text-right">
+                        </TableCell>
+                        <TableCell className="py-2.5 text-right">
                           <div
                             className={`font-semibold ${
                               isLowSample ? "text-gray-300" : stat.winRate >= 50 ? "text-emerald-200" : "text-rose-200"
@@ -270,14 +265,14 @@ export function HeroMasterySection({ overview, selectedMap, onSelectMap }: Props
                           <div className="text-xs text-gray-400">
                             {stat.wins}승 {stat.losses}패{stat.draws > 0 ? ` ${stat.draws}무` : ""}
                           </div>
-                        </td>
-                        <td className="py-2.5 text-right max-sm:hidden">
+                        </TableCell>
+                        <TableCell className="py-2.5 text-right max-sm:hidden">
                           <div className="text-gray-200">
                             {stat.averageKills}/{stat.averageDeaths}/{stat.averageTakedowns}
                           </div>
                           <div className="text-xs text-gray-400">KDA {stat.kda.toFixed(2)}</div>
-                        </td>
-                        <td className="py-2.5 text-right">
+                        </TableCell>
+                        <TableCell className="py-2.5 text-right">
                           <div className="font-semibold text-gray-100">
                             {stat.averageOpRank.toFixed(1)}
                             <span className="ml-0.5 text-xs font-normal text-gray-400">위</span>
@@ -289,44 +284,40 @@ export function HeroMasterySection({ overview, selectedMap, onSelectMap }: Props
                               {stat.aceCount > 0 ? `ACE ${stat.aceCount}` : ""}
                             </div>
                           )}
-                        </td>
-                        <td className="py-2.5 text-right max-md:hidden">
+                        </TableCell>
+                        <TableCell className="py-2.5 text-right max-md:hidden">
                           <div className="font-medium text-gray-200">{keyMetric.value}</div>
                           <div className="text-xs text-gray-400">{keyMetric.label}</div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
 
                       {isExpanded && (
-                        <tr className="border-t border-white/6 bg-white/[0.02]">
-                          <td colSpan={6} className="px-2 py-4 sm:px-4">
+                        <TableRow className="border-t border-white/6 bg-white/[0.02]">
+                          <TableCell colSpan={6} className="px-2 py-4 sm:px-4">
                             <HeroExpandedDetail
                               nickname={overview.playerNickname}
                               stat={stat}
                               heroStatsByMap={overview.heroStatsByMap}
                               selectedMap={selectedMap}
                             />
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       )}
                     </Fragment>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
 
         {filteredAndSorted.length > DEFAULT_VISIBLE_ROWS && (
           <div className="mt-3 border-t border-white/6 pt-3 text-center">
-            <button
-              type="button"
-              onClick={() => setShowAll((prev) => !prev)}
-              className="min-h-11 rounded-lg px-4 py-2 text-xs font-semibold text-cyan-200 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-            >
+            <Button onClick={() => setShowAll((prev) => !prev)} variant="link" size="lg" className="text-xs">
               {showAll
                 ? `상위 ${DEFAULT_VISIBLE_ROWS}개만 보기`
                 : `나머지 ${filteredAndSorted.length - DEFAULT_VISIBLE_ROWS}개 영웅 더보기 (총 ${filteredAndSorted.length}개)`}
-            </button>
+            </Button>
           </div>
         )}
       </div>

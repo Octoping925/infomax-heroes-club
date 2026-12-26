@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import dayjs from "dayjs";
 import type { MatchupPreviewResponse } from "@/domain/hots/service/matchup-preview";
 import { HeroRoleLabelMap } from "@/domain/hots/models";
+import { Button } from "@/components/ui/button";
 
 const CARD_WIDTH = 1200;
 const CARD_HEIGHT = 630;
@@ -37,8 +38,7 @@ export function MatchupPosterGenerator({ preview }: Props) {
           <h3 className="text-base font-bold text-white">대진표 포스터 미리보기</h3>
           <p className="text-xs text-gray-400">두레이·카톡에 바로 올릴 수 있는 1200×630 PNG 카드입니다.</p>
         </div>
-        <button
-          type="button"
+        <Button
           disabled={isPending}
           onClick={() => {
             try {
@@ -54,10 +54,10 @@ export function MatchupPosterGenerator({ preview }: Props) {
               setDownloadError(err instanceof Error ? err.message : "PNG 저장에 실패했습니다.");
             }
           }}
-          className="min-h-11 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-50"
+          size="lg"
         >
           PNG 다운로드
-        </button>
+        </Button>
       </div>
 
       {downloadError && <p className="text-sm text-rose-200">{downloadError}</p>}

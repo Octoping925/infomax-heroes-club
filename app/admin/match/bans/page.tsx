@@ -10,6 +10,12 @@ import { resolveDeepLinkedMatch } from "../deep-link";
 import dayjs from "dayjs";
 import { compact, uniq } from "es-toolkit";
 import { diffFields, formatChangeMessage } from "../change-summary";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useConfirm } from "@/components/ConfirmProvider";
+import { Spinner } from "@/components/ui/spinner";
 
 type MatchBansResponse = {
   matchId: string;
@@ -86,6 +92,7 @@ export default function MatchBansPage() {
   const [banSlotsByGameTeamId, setBanSlotsByGameTeamId] = useState<Record<string, BanSlots>>({});
   // 저장 전 변경 확인용: 마지막으로 불러오거나 저장한 밴
   const [baselineSlots, setBaselineSlots] = useState<Record<string, BanSlots>>({});
+  const confirm = useConfirm();
   const [saveResult, setSaveResult] = useState<SaveResult>({ status: "idle" });
   const [isLoadingMatches, setIsLoadingMatches] = useState<boolean>(false);
   const [isLoadingBans, setIsLoadingBans] = useState<boolean>(false);
@@ -204,7 +211,7 @@ export default function MatchBansPage() {
         game.teams.map((team) => [team.id, `${game.gameNumber}경기 ${team.teamNumber}팀`] as const),
       ),
     );
-    const message = formatChangeMessage(
+    const changeSummary = formatChangeMessage(
       diffFields(
         toBanFields(baselineSlots),
         toBanFields(banSlotsByGameTeamId),
@@ -212,11 +219,11 @@ export default function MatchBansPage() {
         (value) => HERO_CATALOG[value as Hero]?.nameKo ?? String(value),
       ),
     );
-    if (!message) {
+    if (!changeSummary) {
       setSaveResult({ status: "error", message: "변경 사항이 없습니다." });
       return;
     }
-    if (!window.confirm(message)) return;
+    if (!(await confirm({ ...changeSummary, confirmLabel: "저장" }))) return;
 
     setSaveResult({ status: "saving" });
 
@@ -264,40 +271,39 @@ export default function MatchBansPage() {
 
       <main className="w-full px-6 py-8">
         <div className="max-w-6xl mx-auto space-y-6">
-          <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-4">
+          <Card className="p-6 space-y-4">
             <div className="flex flex-col md:flex-row gap-4 md:items-end md:justify-between">
               <div className="space-y-2 w-full">
                 <label htmlFor="bans-match-select" className="text-sm font-medium text-gray-400">
                   내전 선택
                 </label>
-                <select
+                <NativeSelect
                   id="bans-match-select"
                   value={selectedMatchId}
                   onChange={(e) => setSelectedMatchId(e.target.value)}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
+                  className="w-full"
                   disabled={isLoadingMatches}
                 >
-                  <option value="" className="bg-[#1a1a2e]">
+                  <NativeSelectOption value="">
                     {isLoadingMatches ? "불러오는 중..." : "내전을 선택하세요"}
-                  </option>
+                  </NativeSelectOption>
                   {filteredMatches.map((m) => (
-                    <option key={m.id} value={m.id} className="bg-[#1a1a2e]">
+                    <NativeSelectOption key={m.id} value={m.id}>
                       {getMatchLabel(m)}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
 
               <div className="space-y-2 w-full md:max-w-sm">
                 <label htmlFor="bans-match-search" className="text-sm font-medium text-gray-400">
                   검색(라벨)
                 </label>
-                <input
+                <Input
                   id="bans-match-search"
                   value={matchSearchText}
                   onChange={(e) => setMatchSearchText(e.target.value)}
                   placeholder="예) 2025-12-12 / 점심 / 3경기"
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
                 />
               </div>
             </div>
@@ -311,14 +317,13 @@ export default function MatchBansPage() {
 
             {(isLoadingBans || isLoadingMatches) && selectedMatchId && (
               <div className="text-sm text-gray-400 flex items-center gap-2">
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />밴
-                정보를 불러오는 중...
+                <Spinner className="size-4" />밴 정보를 불러오는 중...
               </div>
             )}
-          </div>
+          </Card>
 
           {selectedMatch?.games?.map((game) => (
-            <div key={game.id} className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-6">
+            <Card key={game.id} className="p-6 space-y-6">
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center gap-3">
                   <h2 className="text-xl font-bold">{game.gameNumber}번째 경기</h2>
@@ -346,13 +351,9 @@ export default function MatchBansPage() {
                           <div className="text-lg font-bold">{team.teamNumber}팀 밴</div>
                           <div className="text-xs text-gray-500">gameTeamId: {team.id}</div>
                         </div>
-                        <button
-                          onClick={() => handleClearTeamBans(team.id)}
-                          className="px-3 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-sm text-gray-300 transition-all"
-                          type="button"
-                        >
+                        <Button onClick={() => handleClearTeamBans(team.id)} variant="outline" size="sm">
                           비우기
-                        </button>
+                        </Button>
                       </div>
 
                       <div className="text-sm text-gray-400">
@@ -368,24 +369,22 @@ export default function MatchBansPage() {
                               <label htmlFor={`ban-slot-${team.id}-${i}`} className="text-xs text-gray-500">
                                 {i + 1}밴
                               </label>
-                              <select
+                              <NativeSelect
                                 id={`ban-slot-${team.id}-${i}`}
                                 value={value ?? ""}
                                 onChange={(e) => {
                                   const v = e.target.value;
                                   handleChangeBanSlot(team.id, i, v === "" ? null : (v as Hero));
                                 }}
-                                className="w-full px-3 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
+                                className="w-full"
                               >
-                                <option value="" className="bg-[#1a1a2e]">
-                                  선택 안 함
-                                </option>
+                                <NativeSelectOption value="">선택 안 함</NativeSelectOption>
                                 {heroOptions.map(([key, value]) => (
-                                  <option key={key} value={key} className="bg-[#1a1a2e]">
+                                  <NativeSelectOption key={key} value={key}>
                                     {value.nameKo}
-                                  </option>
+                                  </NativeSelectOption>
                                 ))}
-                              </select>
+                              </NativeSelect>
                             </div>
                           );
                         })}
@@ -400,7 +399,7 @@ export default function MatchBansPage() {
                   );
                 })}
               </div>
-            </div>
+            </Card>
           ))}
 
           {selectedMatch && (
@@ -420,25 +419,16 @@ export default function MatchBansPage() {
                 </div>
               )}
 
-              <button
-                onClick={handleSave}
-                disabled={saveResult.status === "saving" || isLoadingBans}
-                className={`w-full px-6 py-4 rounded-xl text-white font-bold text-lg transition-all shadow-lg ${
-                  saveResult.status === "saving" || isLoadingBans
-                    ? "bg-gray-600 cursor-not-allowed"
-                    : "bg-linear-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 shadow-cyan-500/25"
-                }`}
-                type="button"
-              >
+              <Button onClick={handleSave} disabled={saveResult.status === "saving" || isLoadingBans} size="xl">
                 {saveResult.status === "saving" ? (
                   <span className="flex items-center justify-center gap-2">
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <Spinner className="size-5" />
                     저장 중...
                   </span>
                 ) : (
                   "밴 저장하기"
                 )}
-              </button>
+              </Button>
             </div>
           )}
         </div>

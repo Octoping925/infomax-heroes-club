@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { BalancedTeamSuggestion } from "@/domain/hots/service/matchup-preview";
+import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Toggle } from "@/components/ui/toggle";
 
 interface Props {
   readonly nicknames: ReadonlyArray<string>;
@@ -68,33 +71,31 @@ export function BalancerClient({ nicknames, defaultSelected }: Props) {
           <h2 id="attendees-heading" className="text-sm font-bold text-gray-300">
             참석자 {selected.size}/{MAX_PLAYERS}
           </h2>
-          <button
-            type="button"
+          <Button
             onClick={() => {
               setSelected(new Set());
               setSuggestions(null);
             }}
+            variant="link"
+            size="inline"
             className="text-xs text-gray-400 hover:text-white"
           >
             선택 해제
-          </button>
+          </Button>
         </div>
         <div className="flex flex-wrap gap-2">
           {nicknames.map((nickname) => {
             const isSelected = selected.has(nickname);
             return (
-              <button
+              <Toggle
                 key={nickname}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => toggle(nickname)}
+                pressed={isSelected}
+                onPressedChange={() => toggle(nickname)}
                 disabled={!isSelected && selected.size >= MAX_PLAYERS}
-                className={`min-h-10 rounded-lg px-3 py-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-40 ${
-                  isSelected ? "bg-cyan-500 text-black" : "bg-white/5 text-gray-300 hover:bg-white/10"
-                }`}
+                className="bg-white/5"
               >
                 {nickname}
-              </button>
+              </Toggle>
             );
           })}
         </div>
@@ -104,26 +105,21 @@ export function BalancerClient({ nicknames, defaultSelected }: Props) {
         <label htmlFor="balance-type" className="text-xs text-gray-400">
           내전 유형
         </label>
-        <select
+        <NativeSelect
           id="balance-type"
           value={matchType}
           onChange={(event) => {
             setMatchType(event.target.value === "DINNER" ? "DINNER" : "LUNCH");
             setSuggestions(null);
           }}
-          className="min-h-10 rounded-lg border border-white/10 bg-[#11111c] px-3 text-xs text-gray-100"
+          size="sm"
         >
-          <option value="LUNCH">점심</option>
-          <option value="DINNER">저녁</option>
-        </select>
-        <button
-          type="button"
-          onClick={handleSuggest}
-          disabled={isLoading || selected.size < 2}
-          className="inline-flex min-h-10 items-center rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-black transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
-        >
+          <NativeSelectOption value="LUNCH">점심</NativeSelectOption>
+          <NativeSelectOption value="DINNER">저녁</NativeSelectOption>
+        </NativeSelect>
+        <Button onClick={handleSuggest} disabled={isLoading || selected.size < 2}>
           {isLoading ? "계산 중…" : "편성 추천 받기"}
-        </button>
+        </Button>
       </div>
 
       {error && (

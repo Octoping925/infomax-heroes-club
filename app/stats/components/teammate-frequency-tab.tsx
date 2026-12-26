@@ -4,6 +4,7 @@ import { useContext } from "react";
 import { useTeamComposerData } from "../hooks/useTeamComposerData";
 import { SelectedPlayerContext } from "./StatsPage";
 import { buildTeammateRows } from "./teammate-frequency";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export function TeammateFrequencyTab() {
   const selectedPlayer = useContext(SelectedPlayerContext);
@@ -25,52 +26,51 @@ export function TeammateFrequencyTab() {
       </p>
 
       <div className="overflow-x-auto rounded-xl border border-white/10">
-        <table className="w-full min-w-[720px] text-sm">
-          <thead className="bg-white/5 text-gray-300">
-            <tr>
-              <th scope="col" className="px-4 py-3 text-left">
+        <Table className="min-w-[720px]">
+          <TableHeader className="bg-white/5 text-gray-300">
+            <TableRow>
+              <TableHead scope="col" className="px-4 py-3">
                 다른 멤버
-              </th>
-              <th scope="col" className="px-4 py-3 text-right">
+              </TableHead>
+              <TableHead scope="col" className="px-4 py-3 text-right">
                 같은 팀
-              </th>
-              <th scope="col" className="px-4 py-3 text-right">
+              </TableHead>
+              <TableHead scope="col" className="px-4 py-3 text-right">
                 함께 참가
-              </th>
-              <th scope="col" className="px-4 py-3 text-right">
+              </TableHead>
+              <TableHead scope="col" className="px-4 py-3 text-right">
                 같은 팀 비율
-              </th>
-              <th scope="col" className="px-4 py-3 text-right">
+              </TableHead>
+              <TableHead scope="col" className="px-4 py-3 text-right">
                 같은 팀 전적
-              </th>
-              <th scope="col" className="px-4 py-3 text-right">
+              </TableHead>
+              <TableHead scope="col" className="px-4 py-3 text-right">
                 같은 팀 승률
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {rows.map((row) => (
-              <tr
-                key={row.player.playerId}
-                className="border-t border-white/10 transition-colors hover:bg-white/[0.06]"
-              >
-                <td className="px-4 py-3 text-white">
+              <TableRow key={row.player.playerId} className="border-t border-white/10 hover:bg-white/[0.06]">
+                <TableCell className="px-4 py-3 text-white">
                   <span className="font-medium">{row.player.playerName}</span>
                   <span className="ml-2 text-xs text-gray-400">{row.player.playerNickname}</span>
-                </td>
-                <td className="px-4 py-3 text-right text-gray-200">{row.sameTeamMatches}</td>
-                <td className="px-4 py-3 text-right text-gray-200">{row.encounterMatches}</td>
-                <td className="px-4 py-3 text-right font-medium text-cyan-300">{row.sameTeamRate.toFixed(1)}%</td>
-                <td className="px-4 py-3 text-right text-gray-200">
+                </TableCell>
+                <TableCell className="px-4 py-3 text-right text-gray-200">{row.sameTeamMatches}</TableCell>
+                <TableCell className="px-4 py-3 text-right text-gray-200">{row.encounterMatches}</TableCell>
+                <TableCell className="px-4 py-3 text-right font-medium text-cyan-300">
+                  {row.sameTeamRate.toFixed(1)}%
+                </TableCell>
+                <TableCell className="px-4 py-3 text-right text-gray-200">
                   {row.sameTeamWins}승 {row.sameTeamLosses}패{row.sameTeamDraws > 0 ? ` ${row.sameTeamDraws}무` : ""}
-                </td>
-                <td className="px-4 py-3 text-right font-medium text-emerald-300">
+                </TableCell>
+                <TableCell className="px-4 py-3 text-right font-medium text-emerald-300">
                   {row.sameTeamMatches > 0 ? `${row.sameTeamWinRate.toFixed(1)}%` : "-"}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

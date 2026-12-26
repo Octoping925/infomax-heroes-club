@@ -15,6 +15,7 @@ import {
   type TalentBuildsPageResult,
   TierBadge,
 } from "./tier-shared";
+import { Button } from "@/components/ui/button";
 
 interface HeroDetailTabProps {
   readonly audience: HeroMetaAudience;
@@ -40,20 +41,16 @@ export function HeroDetailTab({
   const heroInfo = hero ? HERO_CATALOG[hero] : null;
 
   return (
-    <div role="tabpanel" id="tier-panel-hero" aria-labelledby="tier-tab-hero" className="space-y-8">
+    <div className="space-y-8">
       <section className="rounded-xl border border-white/15 bg-white/5 p-4 md:p-6" aria-label="영웅 상세 조건">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold">영웅 상세 조건</h3>
             <p className="mt-1 text-sm text-slate-400">영웅을 선택해 맵별 순위와 특성 빌드 통계를 확인합니다.</p>
           </div>
-          <button
-            type="button"
-            onClick={onBackToTierList}
-            className="text-sm font-medium text-cyan-200 underline underline-offset-4 transition-colors hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
+          <Button onClick={onBackToTierList} variant="link" size="inline" className="text-sm font-medium underline">
             ← 영웅 티어 보기
-          </button>
+          </Button>
         </div>
         <div className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
           <FilterSelect
@@ -76,13 +73,9 @@ export function HeroDetailTab({
           <p className="text-sm text-slate-300">
             위에서 영웅을 고르거나 영웅 티어 표에서 영웅을 눌러 상세 통계를 확인하세요.
           </p>
-          <button
-            type="button"
-            onClick={onBackToTierList}
-            className="mt-4 rounded-lg border border-cyan-300/40 bg-cyan-300/15 px-4 py-2 text-sm font-semibold text-cyan-100 transition-colors hover:bg-cyan-300/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
+          <Button onClick={onBackToTierList} variant="accent" size="lg" className="mt-4">
             영웅 티어에서 고르기
-          </button>
+          </Button>
         </section>
       ) : (
         <>

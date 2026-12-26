@@ -22,6 +22,8 @@ import {
   type ReplayImportState,
   type ReplayQueueItem,
 } from "./replay-import-state";
+import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 type ReadyItem = Extract<ReplayQueueItem, { readonly status: "ready" }>;
 
@@ -371,21 +373,20 @@ function PlayerMappingSection({
                 {player.suggestedNickname ? ` · 추천 ${player.suggestedNickname}` : ""}
               </span>
             </span>
-            <select
+            <NativeSelect
               id={`mapping-${toDomId(player.rawName)}`}
               value={mappings[player.rawName] ?? ""}
               onChange={(event) => onMap(player.rawName, event.target.value)}
               disabled={registeredPlayers.length === 0}
               aria-invalid={!mappings[player.rawName]}
-              className="rounded-lg border border-white/10 bg-[#141421] px-3 py-2 text-sm text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <option value="">선수 선택</option>
+              <NativeSelectOption value="">선수 선택</NativeSelectOption>
               {registeredPlayers.map((registered) => (
-                <option key={registered.id} value={registered.id}>
+                <NativeSelectOption key={registered.id} value={registered.id}>
                   {registered.nickname} ({registered.name})
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </label>
         ))}
       </div>
@@ -439,15 +440,14 @@ function ConfirmSection({
           </Link>
         </div>
       )}
-      <button
-        type="button"
+      <Button
         onClick={onConfirm}
         disabled={!canConfirm}
         aria-describedby={hasBlockingReasons ? "review-status-heading" : undefined}
-        className="w-full rounded-xl bg-cyan-500 px-6 py-4 text-base font-bold text-black transition hover:bg-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-200 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-gray-500"
+        size="xl"
       >
         {confirm.status === "saving" ? "저장 중…" : `${gameCount}개 경기 저장`}
-      </button>
+      </Button>
     </section>
   );
 }
@@ -491,38 +491,38 @@ function ReplayQueue({
             )}
           </div>
           <div className="flex shrink-0 gap-2">
-            <button
-              type="button"
+            <Button
               onClick={() => onMove(item.id, "up")}
               disabled={index === 0 || item.status === "uploading"}
               aria-label={`${item.file.name} 위로 이동`}
-              className={smallButton}
+              variant="outline"
+              size="xs"
             >
               ↑
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
               onClick={() => onMove(item.id, "down")}
               disabled={index === queue.length - 1 || item.status === "uploading"}
               aria-label={`${item.file.name} 아래로 이동`}
-              className={smallButton}
+              variant="outline"
+              size="xs"
             >
               ↓
-            </button>
+            </Button>
             {item.status === "error" && (
-              <button type="button" onClick={() => onRetry(item)} className={smallButton}>
+              <Button onClick={() => onRetry(item)} variant="outline" size="xs">
                 재시도
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
+            <Button
               onClick={() => onRemove(item)}
               disabled={item.status === "uploading"}
               aria-describedby={item.status === "error" ? `file-error-${item.id}` : undefined}
-              className={`${smallButton} text-red-300`}
+              variant="destructive"
+              size="xs"
             >
               제거
-            </button>
+            </Button>
           </div>
         </div>
       ))}
@@ -559,39 +559,39 @@ function ReplayGameReview({
           </span>
         </span>
         <span className="flex flex-wrap items-center gap-2" onClick={(event) => event.preventDefault()}>
-          <button
-            type="button"
+          <Button
             onClick={() => onMove("up")}
             disabled={index === 0}
             aria-label={`${index + 1}경기 위로 이동`}
-            className={smallButton}
+            variant="outline"
+            size="xs"
           >
             ↑
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             onClick={() => onMove("down")}
             disabled={index === count - 1}
             aria-label={`${index + 1}경기 아래로 이동`}
-            className={smallButton}
+            variant="outline"
+            size="xs"
           >
             ↓
-          </button>
-          <select
+          </Button>
+          <NativeSelect
             id={`orientation-${item.id}`}
             value={orientation?.value ?? ""}
             onChange={(event) => onOrientation(event.target.value as "NORMAL" | "SWAPPED")}
             disabled={index === 0}
             aria-label={`${index + 1}경기 팀 방향`}
             aria-invalid={!orientation?.value}
-            className="rounded-lg border border-white/10 bg-[#141421] px-3 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
+            size="sm"
           >
-            <option value="" disabled>
+            <NativeSelectOption value="" disabled>
               팀 방향 선택
-            </option>
-            <option value="NORMAL">리플레이 1팀 → 원래 1팀</option>
-            <option value="SWAPPED">리플레이 1팀 → 원래 2팀</option>
-          </select>
+            </NativeSelectOption>
+            <NativeSelectOption value="NORMAL">리플레이 1팀 → 원래 1팀</NativeSelectOption>
+            <NativeSelectOption value="SWAPPED">리플레이 1팀 → 원래 2팀</NativeSelectOption>
+          </NativeSelect>
           {orientation?.value && (
             <span className="text-[11px] text-gray-500">{orientation.source === "inferred" ? "자동" : "직접"}</span>
           )}
@@ -658,9 +658,6 @@ function TeamPreview({
     </div>
   );
 }
-
-const smallButton =
-  "rounded-md bg-white/6 px-2.5 py-1.5 text-xs font-medium text-gray-300 transition hover:bg-white/12 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:cursor-not-allowed disabled:opacity-30";
 
 async function parseReplay(file: File): Promise<ParseResult> {
   try {

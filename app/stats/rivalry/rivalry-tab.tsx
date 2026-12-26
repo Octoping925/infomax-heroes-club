@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useRivalries } from "../hooks/useRivalries";
 import { RivalryCard } from "./RivalryCard";
 import { RivalryControls, type RivalryLabelFilter } from "./RivalryControl";
+import { Card } from "@/components/ui/card";
 
 interface RivalryTabProps {
   readonly onSelectPlayer?: (playerId: string) => void;
@@ -79,9 +80,9 @@ export function RivalryTab({ onSelectPlayer, onComparePlayers }: RivalryTabProps
       />
 
       {!hottest ? (
-        <div className="rounded-[14px] border border-white/10 bg-white/3 py-12 text-center text-sm text-gray-400">
+        <Card className="py-12 text-center text-sm text-gray-400">
           조건에 맞는 라이벌 구도가 없습니다. 필터나 최소 맞대결 횟수를 조정해 보세요.
-        </div>
+        </Card>
       ) : (
         <>
           <section className="space-y-3">

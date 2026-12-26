@@ -119,7 +119,9 @@ function teamNameFor(match: MatchHistoryItem, teamNumber: number): string {
 }
 
 function namingRules(match: MatchHistoryItem): string {
-  const names = match.teams.toSorted((a, b) => a.teamNumber - b.teamNumber).map((t) => teamNameFor(match, t.teamNumber));
+  const names = match.teams
+    .toSorted((a, b) => a.teamNumber - b.teamNumber)
+    .map((t) => teamNameFor(match, t.teamNumber));
   return `- 팀은 팀장 이름으로 불러줘: ${names.join(", ")}. "1팀/2팀"이나 블루/레드로 부르지 마.
 - 리플레이의 \`m_teamId\` 순서는 아래와 다를 수 있으니, \`details.m_playerList\`의 \`m_name\`(게임 닉네임)이나 \`m_hero\`(영웅)로 선수와 팀을 맞춰줘.
 - 선수는 "실명 (영웅)"으로 쓰고, 게임 닉네임은 쓰지 마.`;

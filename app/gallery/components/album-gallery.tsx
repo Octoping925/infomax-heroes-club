@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { use, useEffect } from "react";
+import { use } from "react";
 
 import type { AlbumImage } from "@/app/gallery/utils/get-album-images";
 import { useCarousel } from "@/app/gallery/hooks/use-carousel";
 import { useSwipeGesture } from "@/app/gallery/hooks/use-swipe-gesture";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 
 interface AlbumGalleryProps {
   readonly images: Promise<AlbumImage[]>;
@@ -29,17 +31,6 @@ export function AlbumGallery({ images }: AlbumGalleryProps) {
     onSwipeLeft: carousel.goToNext,
     onSwipeRight: carousel.goToPrevious,
   });
-
-  useEffect(() => {
-    if (!carousel.isOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [carousel.isOpen]);
 
   return (
     <>
@@ -68,35 +59,19 @@ export function AlbumGallery({ images }: AlbumGalleryProps) {
         ))}
       </section>
 
-      {carousel.isOpen && activeImage && (
-        <dialog
-          open
-          aria-label="사진 크게 보기"
-          className="fixed inset-0 z-60 m-0 flex h-full w-full items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-sm"
-          onCancel={(event) => {
-            event.preventDefault();
-            carousel.close();
-          }}
-        >
-          <button
-            type="button"
-            aria-label="닫기"
-            onClick={carousel.close}
-            className="absolute inset-0 z-0 cursor-default"
-          />
-          <div className="relative z-10 w-full max-w-6xl">
+      <Dialog open={carousel.isOpen && activeImage !== null} onOpenChange={(open) => !open && carousel.close()}>
+        {activeImage && (
+          <DialogContent
+            aria-label="사진 크게 보기"
+            showCloseButton={false}
+            className="block max-w-6xl bg-transparent px-4 py-0 ring-0 sm:max-w-6xl"
+          >
             <div className="mb-3 flex items-center justify-between">
               <div className="text-sm text-gray-200">
                 <span className="font-semibold">{carousel.activeIndex + 1}</span>
                 <span className="text-gray-400"> / {totalImages}</span>
               </div>
-              <button
-                type="button"
-                onClick={carousel.close}
-                className="rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-sm text-gray-100 transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-cyan-400/70"
-              >
-                닫기
-              </button>
+              <DialogClose render={<Button variant="outline" />}>닫기</DialogClose>
             </div>
 
             <div
@@ -117,32 +92,34 @@ export function AlbumGallery({ images }: AlbumGalleryProps) {
                 />
               </div>
 
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="lg"
                 onClick={carousel.goToPrevious}
-                className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-white/10 px-4 py-3 text-sm text-gray-100 transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+                className="absolute top-1/2 left-3 -translate-y-1/2 rounded-full bg-black/50"
                 aria-label="이전 사진"
                 disabled={!carousel.canGoToPrevious}
               >
                 ←
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
                 onClick={carousel.goToNext}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-white/10 px-4 py-3 text-sm text-gray-100 transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full bg-black/50"
                 aria-label="다음 사진"
                 disabled={!carousel.canGoToNext}
               >
                 →
-              </button>
+              </Button>
             </div>
 
             <p className="mt-3 text-center text-xs text-gray-300">
               키보드: ←/→ 이동, ESC 닫기. 바깥 영역 클릭으로도 닫을 수 있어요.
             </p>
-          </div>
-        </dialog>
-      )}
+          </DialogContent>
+        )}
+      </Dialog>
     </>
   );
 }

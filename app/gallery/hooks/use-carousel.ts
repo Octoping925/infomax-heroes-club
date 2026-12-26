@@ -96,11 +96,6 @@ export function useCarousel(total: number, initialIndex: number = 0, isLoopEnabl
     if (!state.isOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        close();
-        return;
-      }
-
       if (event.key === "ArrowLeft") {
         goToPrevious();
         return;
@@ -115,7 +110,7 @@ export function useCarousel(total: number, initialIndex: number = 0, isLoopEnabl
     return () => {
       globalThis.removeEventListener("keydown", handleKeyDown);
     };
-  }, [close, goToNext, goToPrevious, state.isOpen]);
+  }, [goToNext, goToPrevious, state.isOpen]);
 
   return {
     isOpen: state.isOpen,

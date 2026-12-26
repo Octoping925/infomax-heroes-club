@@ -4,6 +4,9 @@ import { useOverallWinRate } from "../../hooks/useOverallWinRate";
 import { TIER_RULES, useScrimWinRateTier } from "../../hooks/useScrimWinRateTier";
 import { useMemo } from "react";
 import { round } from "es-toolkit";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const TIER_BADGE_CLASS =
   "inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 lg:px-2.5 lg:py-1 lg:text-sm";
@@ -29,48 +32,48 @@ export function ScrimWinRate({ onPlayerRowClick }: ScrimWinRateProps) {
   }, [data, getTier]);
 
   return (
-    <section className="rounded-[14px] border border-white/10 bg-white/3 px-2 py-3 sm:px-4">
+    <Card render={<section />} className="px-2 py-3 sm:px-4">
       <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
         <h3 className="text-base lg:text-lg font-bold text-white">선수 순위</h3>
         <p className="text-xs lg:text-sm text-gray-400">점수순 · {stats.length}명</p>
       </div>
 
-      <table className="w-full text-sm lg:text-base">
-        <thead className="text-xs lg:text-sm text-gray-400">
-          <tr>
-            <th className="w-1.5 p-0" aria-label="랭크 구간" />
-            <th className="w-6 px-1 py-2 text-right font-medium sm:w-8 sm:px-2">#</th>
-            <th className="px-1 py-2 text-left font-medium sm:px-2">선수</th>
-            <th className="px-1 py-2 text-left font-medium sm:px-2 max-sm:hidden">랭크</th>
-            <th className="px-1 py-2 text-right font-medium sm:px-2">점수</th>
-            <th className="px-1 py-2 text-right font-medium sm:px-2">내전 승률</th>
-            <th className="px-1 py-2 text-right font-medium sm:px-2">경기 승률</th>
-          </tr>
-        </thead>
-        <tbody className="tabular-nums">
+      <Table className="lg:text-base">
+        <TableHeader className="lg:text-sm">
+          <TableRow>
+            <TableHead className="w-1.5 p-0" aria-label="랭크 구간" />
+            <TableHead className="w-6 px-1 py-2 text-right sm:w-8 sm:px-2">#</TableHead>
+            <TableHead className="px-1 py-2 sm:px-2">선수</TableHead>
+            <TableHead className="px-1 py-2 sm:px-2 max-sm:hidden">랭크</TableHead>
+            <TableHead className="px-1 py-2 text-right sm:px-2">점수</TableHead>
+            <TableHead className="px-1 py-2 text-right sm:px-2">내전 승률</TableHead>
+            <TableHead className="px-1 py-2 text-right sm:px-2">경기 승률</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {/* 랭크 구간마다 머리 행을 둬서, 비어 있는 구간까지 사다리 전체가 보이게 한다. */}
           {TIER_RULES.flatMap((rule, ruleIndex) => {
             const bandRows = stats.filter((row) => row.tier.tier.key === rule.key);
             const range = rule.min > 0 ? `${rule.min}점 이상` : `${TIER_RULES[ruleIndex - 1].min}점 미만`;
 
             return [
-              <tr key={rule.key}>
-                <td className={`p-0 ${rule.railClassName}`}>
+              <TableRow key={rule.key}>
+                <TableCell className={`p-0 ${rule.railClassName}`}>
                   <div className="w-1.5" />
-                </td>
-                <td colSpan={6} className="px-1 pb-1 pt-3 text-[11px] text-gray-400 sm:px-2 lg:text-sm">
+                </TableCell>
+                <TableCell colSpan={6} className="px-1 pb-1 pt-3 text-[11px] text-gray-400 sm:px-2 lg:text-sm">
                   {rule.label} · {range}
                   {bandRows.length === 0 && " · 아직 없음"}
-                </td>
-              </tr>,
+                </TableCell>
+              </TableRow>,
               ...bandRows.map((row) => renderRow(row, stats.indexOf(row))),
             ];
           })}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
 
       <TierLegend />
-    </section>
+    </Card>
   );
 
   function renderRow(row: (typeof stats)[number], index: number) {
@@ -78,42 +81,43 @@ export function ScrimWinRate({ onPlayerRowClick }: ScrimWinRateProps) {
     const badge = <span className={`${TIER_BADGE_CLASS} ${tier.tier.className}`}>{tier.tier.label}</span>;
 
     return (
-      <tr
+      <TableRow
         key={row.playerId}
-        className="cursor-pointer transition-colors hover:bg-white/5 [&>td:not(:first-child)]:border-t [&>td:not(:first-child)]:border-white/6"
+        className="cursor-pointer hover:bg-white/5 [&>td:not(:first-child)]:border-t [&>td:not(:first-child)]:border-white/6"
         onClick={() => onPlayerRowClick(row.playerId)}
       >
-        <td className={`p-0 ${tier.tier.railClassName}`}>
+        <TableCell className={`p-0 ${tier.tier.railClassName}`}>
           {/* 빈 셀은 자동 표 레이아웃에서 폭 0으로 줄어들므로 고정 폭 요소를 넣는다. */}
           <div className="w-1.5" />
-        </td>
-        <td className="px-1 py-2.5 sm:px-2 text-right text-gray-400">{index + 1}</td>
-        <td className="max-w-0 px-1 py-2.5 sm:px-2 sm:w-[34%]">
+        </TableCell>
+        <TableCell className="px-1 py-2.5 sm:px-2 text-right text-gray-400">{index + 1}</TableCell>
+        <TableCell className="max-w-0 px-1 py-2.5 sm:px-2 sm:w-[34%]">
           {/* 키보드 접근용 버튼. 클릭은 행(tr)의 onClick으로 버블링된다. */}
-          <button
-            type="button"
+          <Button
             aria-label={`${row.playerName} 개인 통계 보기`}
-            className="block whitespace-nowrap rounded-sm text-left font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            variant="text"
+            size="inline"
+            className="block font-semibold whitespace-nowrap text-white"
           >
             {row.playerName}
-          </button>
+          </Button>
           <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
             <span className="shrink-0 sm:hidden">{badge}</span>
             <span className="truncate text-xs lg:text-sm text-gray-400 max-sm:hidden">{row.playerNickname}</span>
           </div>
-        </td>
-        <td className="px-1 py-2.5 sm:px-2 max-sm:hidden">{badge}</td>
-        <td className="whitespace-nowrap px-1 py-2.5 sm:px-2 text-right">
+        </TableCell>
+        <TableCell className="px-1 py-2.5 sm:px-2 max-sm:hidden">{badge}</TableCell>
+        <TableCell className="whitespace-nowrap px-1 py-2.5 sm:px-2 text-right">
           <span className="font-semibold text-gray-100">{formatScore(tier.score)}</span>
           <span className="ml-0.5 text-xs lg:text-sm text-gray-400">점</span>
-        </td>
-        <td className="px-1 py-2.5 sm:px-2 text-right">
+        </TableCell>
+        <TableCell className="px-1 py-2.5 sm:px-2 text-right">
           <WinRateCell stats={row.matchStats} unit="회" />
-        </td>
-        <td className="px-1 py-2.5 sm:px-2 text-right">
+        </TableCell>
+        <TableCell className="px-1 py-2.5 sm:px-2 text-right">
           <WinRateCell stats={row.gameStats} unit="경기" />
-        </td>
-      </tr>
+        </TableCell>
+      </TableRow>
     );
   }
 }

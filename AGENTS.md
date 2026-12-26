@@ -1,7 +1,7 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-`app/` contains App Router routes and layouts for the landing page, `/stats`, admin dashboards, and API handlers. Co-locate shared view logic in `components/`. Game-specific services live in `domain/hots/{models,repositories,service,utils}` while infrastructure helpers sit in `config/`. Database schemas and migrations are tracked in `prisma/`, with the generated client stored under `generated/prisma`. Put assets in `public/` and design tokens in `resources/once-ui.config.ts`.
+`app/` contains App Router routes and layouts for the landing page, `/stats`, admin dashboards, and API handlers. Co-locate shared view logic in `components/`; shadcn primitives (Base UI) live in `components/ui/`. Game-specific services live in `domain/hots/{models,repositories,service,utils}` while infrastructure helpers sit in `config/`. Database schemas and migrations are tracked in `prisma/`, with the generated client stored under `generated/prisma`. Put assets in `public/` and design tokens in `resources/once-ui.config.ts`.
 
 ## Build, Test, and Development Commands
 - `npm run dev`: Start the hot-reloading Next.js server on port 3000.
@@ -12,7 +12,7 @@
 - `npx prisma studio`: Inspect or edit the schema defined in `prisma/schema.prisma` through a UI.
 
 ## Coding Style & Naming Conventions
-TypeScript runs in `strict` mode (see `tsconfig.json`), so favor explicit interfaces and avoid `any`. Follow the established 2-space indentation, double quotes, and trailing commas shown in `app/page.tsx`. Components are PascalCase modules exporting default functions; hooks and utilities use camelCase. Keep Tailwind strings ordered logically, then run `npm run lint` so `biome.json` enforces correctness and accessibility rules.
+TypeScript runs in `strict` mode (see `tsconfig.json`), so favor explicit interfaces and avoid `any`. Follow the established 2-space indentation, double quotes, and trailing commas shown in `app/page.tsx`. Components are PascalCase modules exporting default functions; hooks and utilities use camelCase. Use the primitives in `components/ui/` for buttons, toggles, tabs, fields, tables, cards and dialogs, picking a `variant`/`size` before adding classes; call `useConfirm()` instead of `window.confirm`. Add new ones with `npx shadcn@latest add <name>` and match them to `DESIGN.md`. Keep Tailwind strings ordered logically, then run `npm run lint` so `biome.json` enforces correctness and accessibility rules.
 
 ## Testing Guidelines
 Automated tests are not wired up yet, so every change must include manual verification notes (steps and screenshots for `/stats` or `/admin`). When you add a runner, colocate `*.spec.ts` files beside each module and expose it as `npm test`. Mock Prisma/Mongo clients or inject repositories so deterministic tests never hit shared databases.

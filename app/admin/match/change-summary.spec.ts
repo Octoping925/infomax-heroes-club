@@ -30,6 +30,9 @@ describe("formatChangeMessage", () => {
 
   it("최대 줄 수를 넘으면 나머지 건수를 표시한다", () => {
     const changes = Array.from({ length: 4 }, (_, i) => ({ label: `L${i}`, from: "a", to: "b" }));
-    expect(formatChangeMessage(changes, 2)).toBe("변경 4건을 저장할까요?\n\n- L0: a → b\n- L1: a → b\n…외 2건");
+    expect(formatChangeMessage(changes, 2)).toEqual({
+      title: "변경 4건을 저장할까요?",
+      description: "- L0: a → b\n- L1: a → b\n…외 2건",
+    });
   });
 });

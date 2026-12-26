@@ -14,6 +14,11 @@ import {
   getWithdrawnKoreanYear,
   isPlayerWithdrawn,
 } from "@/domain/hots/utils/player-withdrawal";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Toggle } from "@/components/ui/toggle";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type StatusFilter = "all" | "active" | "inactive" | "withdrawn";
 
@@ -196,16 +201,10 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/admin/strategy"
-            className="inline-flex min-h-11 items-center rounded-lg border border-white/10 bg-white/5 px-3.5 py-2 text-sm font-medium text-gray-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
+          <Link href="/admin/strategy" className={buttonVariants({ variant: "outline", size: "lg" })}>
             전략 분석
           </Link>
-          <Link
-            href="/admin/match"
-            className="inline-flex min-h-11 items-center rounded-lg border border-white/10 bg-white/5 px-3.5 py-2 text-sm font-medium text-gray-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
+          <Link href="/admin/match" className={buttonVariants({ variant: "outline", size: "lg" })}>
             경기 입력
           </Link>
         </div>
@@ -219,36 +218,35 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
         <form onSubmit={(event) => void handleAddPlayer(event)} className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
           <label className="space-y-1">
             <span className="block text-xs font-medium text-gray-400">이름</span>
-            <input
+            <Input
               type="text"
               value={newName}
               disabled={isAdding}
               onChange={(event) => setNewName(event.target.value)}
               placeholder="예: 홍길동"
               required
-              className="min-h-11 w-full rounded-md border border-white/15 bg-[#0a0a12] px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:border-cyan-300 focus:outline-none disabled:opacity-50"
             />
           </label>
           <label className="space-y-1">
             <span className="block text-xs font-medium text-gray-400">닉네임</span>
-            <input
+            <Input
               type="text"
               value={newNickname}
               disabled={isAdding}
               onChange={(event) => setNewNickname(event.target.value)}
               placeholder="예: 길동"
               required
-              className="min-h-11 w-full rounded-md border border-white/15 bg-[#0a0a12] px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:border-cyan-300 focus:outline-none disabled:opacity-50"
             />
           </label>
           <div className="flex items-end">
-            <button
+            <Button
               type="submit"
               disabled={isAdding || !newName.trim() || !newNickname.trim()}
-              className="min-h-11 w-full rounded-lg bg-cyan-500 px-5 py-2 text-sm font-semibold text-black transition hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              size="lg"
+              className="w-full sm:w-auto"
             >
               {isAdding ? "추가 중..." : "멤버 추가"}
-            </button>
+            </Button>
           </div>
         </form>
       </section>
@@ -265,29 +263,25 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
               }[option.id];
               const isSelected = filter === option.id;
               return (
-                <button
+                <Toggle
                   key={option.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => setFilter(option.id)}
-                  className={`min-h-10 rounded-lg px-3.5 py-2 text-xs font-semibold tabular-nums transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                    isSelected ? "bg-cyan-500 text-black" : "text-gray-300 hover:bg-white/10 hover:text-white"
-                  }`}
+                  pressed={isSelected}
+                  onPressedChange={() => setFilter(option.id)}
+                  className="tabular-nums"
                 >
                   {option.label} {count}
-                </button>
+                </Toggle>
               );
             })}
           </div>
 
           <label className="w-full sm:w-64">
             <span className="sr-only">이름 또는 닉네임 검색</span>
-            <input
+            <Input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="이름 또는 닉네임 검색"
-              className="min-h-11 w-full rounded-md border border-white/15 bg-[#0a0a12] px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:border-cyan-300 focus:outline-none"
             />
           </label>
         </div>
@@ -306,39 +300,39 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
         )}
 
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-white/10 text-xs font-medium text-gray-400">
-                <th scope="col" className="px-2 py-2.5 text-left">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-b border-white/10 text-xs font-medium text-gray-400">
+                <TableHead scope="col" className="px-2 py-2.5">
                   이름
-                </th>
-                <th scope="col" className="px-2 py-2.5 text-left">
+                </TableHead>
+                <TableHead scope="col" className="px-2 py-2.5">
                   닉네임
-                </th>
-                <th scope="col" className="px-2 py-2.5 text-right">
+                </TableHead>
+                <TableHead scope="col" className="px-2 py-2.5 text-right">
                   참여 내전
-                </th>
-                <th scope="col" className="px-2 py-2.5 text-right">
+                </TableHead>
+                <TableHead scope="col" className="px-2 py-2.5 text-right">
                   최근 {RECENT_WINDOW_LABEL}
-                </th>
-                <th scope="col" className="px-2 py-2.5 text-right">
+                </TableHead>
+                <TableHead scope="col" className="px-2 py-2.5 text-right">
                   마지막 참여
-                </th>
-                <th scope="col" className="px-2 py-2.5 text-left">
+                </TableHead>
+                <TableHead scope="col" className="px-2 py-2.5">
                   상태
-                </th>
-                <th scope="col" className="px-2 py-2.5 text-right">
+                </TableHead>
+                <TableHead scope="col" className="px-2 py-2.5 text-right">
                   탈퇴 여부 / 탈퇴일
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.06] tabular-nums">
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-white/[0.06]">
               {visiblePlayers.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-2 py-10 text-center text-sm text-gray-400">
+                <TableRow>
+                  <TableCell colSpan={7} className="px-2 py-10 text-center text-sm text-gray-400">
                     조건에 해당하는 멤버가 없습니다.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : (
                 visiblePlayers.map((player) => {
                   const isSaving = pendingIds.has(player.id);
@@ -351,28 +345,28 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
                   const isDateValid = Number.isInteger(draftYear) && draftYear >= 2000 && draftYear <= 2100;
 
                   return (
-                    <tr
+                    <TableRow
                       key={player.id}
                       className={`transition-colors hover:bg-white/[0.05] ${withdrawn ? "opacity-75" : ""}`}
                     >
-                      <td className="px-2 py-3 font-semibold text-white">{player.name}</td>
-                      <td className="px-2 py-3 text-gray-300">{player.nickname}</td>
-                      <td className="px-2 py-3 text-right text-gray-200">
+                      <TableCell className="px-2 py-3 font-semibold text-white">{player.name}</TableCell>
+                      <TableCell className="px-2 py-3 text-gray-300">{player.nickname}</TableCell>
+                      <TableCell className="px-2 py-3 text-right text-gray-200">
                         {player.matchCount}
                         <span className="ml-0.5 text-xs text-gray-400">회</span>
-                      </td>
-                      <td className="px-2 py-3 text-right text-gray-200">
+                      </TableCell>
+                      <TableCell className="px-2 py-3 text-right text-gray-200">
                         {player.recentMatchCount}
                         <span className="ml-0.5 text-xs text-gray-400">회</span>
-                      </td>
-                      <td
+                      </TableCell>
+                      <TableCell
                         className={`px-2 py-3 text-right text-xs ${isLongInactive(player) ? "font-semibold text-amber-300" : "text-gray-400"}`}
                       >
                         {player.lastPlayedAt
                           ? `${formatKoreanDateInput(player.lastPlayedAt)} (${player.daysSinceLastPlayed}일 전)`
                           : "기록 없음"}
-                      </td>
-                      <td className="px-2 py-3">
+                      </TableCell>
+                      <TableCell className="px-2 py-3">
                         <span
                           className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                             withdrawn
@@ -382,12 +376,12 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
                         >
                           {withdrawn && withdrawnYear !== null ? `${withdrawnYear}년 탈퇴` : "활동 중"}
                         </span>
-                      </td>
-                      <td className="px-2 py-3 text-right">
+                      </TableCell>
+                      <TableCell className="px-2 py-3 text-right">
                         <div className="inline-flex flex-wrap items-center justify-end gap-2">
                           {withdrawn && (
                             <div className="inline-flex items-center gap-1.5">
-                              <input
+                              <Input
                                 type="date"
                                 min="2000-01-01"
                                 max="2100-12-31"
@@ -406,54 +400,48 @@ export function PlayerManagementClient({ initialPlayers }: Props) {
                                     clearDateDraft(player.id);
                                   }
                                 }}
-                                className="min-h-10 rounded-md border border-white/15 bg-[#0a0a12] px-2.5 py-1 text-xs text-white focus:border-cyan-300 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                                className="min-h-10 text-xs w-auto"
                               />
                               {isDateDirty && (
                                 <>
-                                  <button
-                                    type="button"
+                                  <Button
                                     disabled={isSaving || !isDateValid}
                                     onClick={() => void updateWithdrawal(player, draftDate)}
-                                    className="min-h-10 rounded-md bg-cyan-500 px-3 py-1 text-xs font-semibold text-black transition hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
                                   >
                                     저장
-                                  </button>
-                                  <button
-                                    type="button"
+                                  </Button>
+                                  <Button
                                     disabled={isSaving}
                                     onClick={() => clearDateDraft(player.id)}
-                                    className="min-h-10 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-gray-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
+                                    variant="outline"
                                   >
                                     취소
-                                  </button>
+                                  </Button>
                                 </>
                               )}
                             </div>
                           )}
                           <label className="inline-flex min-h-11 cursor-pointer items-center justify-end gap-2 select-none">
-                            <input
-                              type="checkbox"
+                            <Checkbox
                               checked={withdrawn}
                               disabled={isSaving}
-                              onChange={(event) => {
-                                const nextWithdrawnAt = event.target.checked ? formatKoreanDateInput(new Date()) : null;
-                                void updateWithdrawal(player, nextWithdrawnAt);
-                              }}
+                              onCheckedChange={(checked) =>
+                                void updateWithdrawal(player, checked ? formatKoreanDateInput(new Date()) : null)
+                              }
                               aria-label={`${player.name} (${player.nickname}) 탈퇴 여부`}
-                              className="h-4 w-4 accent-cyan-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
                             />
                             <span className="text-xs font-medium text-gray-300">
                               {isSaving ? "저장 중..." : withdrawn ? "탈퇴됨" : "탈퇴 체크"}
                             </span>
                           </label>
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
     </main>

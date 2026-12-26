@@ -19,9 +19,12 @@ export function diffFields<T extends object>(
   });
 }
 
-export function formatChangeMessage(changes: ReadonlyArray<FieldChange>, maxLines = 15): string | null {
+export function formatChangeMessage(
+  changes: ReadonlyArray<FieldChange>,
+  maxLines = 15,
+): { readonly title: string; readonly description: string } | null {
   if (changes.length === 0) return null;
   const lines = changes.slice(0, maxLines).map((c) => `- ${c.label}: ${c.from} → ${c.to}`);
   if (changes.length > maxLines) lines.push(`…외 ${changes.length - maxLines}건`);
-  return `변경 ${changes.length}건을 저장할까요?\n\n${lines.join("\n")}`;
+  return { title: `변경 ${changes.length}건을 저장할까요?`, description: lines.join("\n") };
 }

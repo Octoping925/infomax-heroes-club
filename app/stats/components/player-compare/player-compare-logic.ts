@@ -57,7 +57,8 @@ const COMPARE_METRICS: ReadonlyArray<MetricDef> = [
     key: "opRank",
     label: "평균 OP 순위",
     direction: "asc",
-    getValue: (o) => (o.performance.totalGames > 0 && o.performance.averageOpRank > 0 ? o.performance.averageOpRank : null),
+    getValue: (o) =>
+      o.performance.totalGames > 0 && o.performance.averageOpRank > 0 ? o.performance.averageOpRank : null,
     format: (v) => `${v.toFixed(2)}위`,
   },
   {

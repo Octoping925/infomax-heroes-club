@@ -3,6 +3,7 @@ import { HERO_CATALOG } from "@/domain/hots/constants";
 import type { Hero } from "@/domain/hots/models";
 import Image from "next/image";
 import { getPersonalHeroStatHighlights, MIN_HERO_HIGHLIGHT_GAMES } from "./personal-hero-stat-highlights";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   readonly stats: readonly HeroWinRateResponse[];
@@ -67,14 +68,15 @@ export default function HeroStatHighlights({ stats, onViewRecord }: Props) {
                   {frequent ? `승률 ${winRate}` : games} · {stat.wins}승 {stat.draws > 0 && `${stat.draws}무 `}
                   {stat.losses}패{!frequent && stat === mostPlayed && ` · ${mostPlayedLabel}`}
                 </p>
-                <button
-                  type="button"
+                <Button
                   onClick={() => onViewRecord(stat.hero)}
                   aria-label={`${nameKo} 전적 보기`}
-                  className="min-h-11 self-start rounded-sm text-xs font-semibold text-cyan-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                  variant="link"
+                  size="inline"
+                  className="min-h-11 self-start text-xs font-semibold"
                 >
                   전적 보기 <span aria-hidden="true">↓</span>
-                </button>
+                </Button>
               </div>
             </article>
           );

@@ -8,6 +8,9 @@ import { MAP_CATALOG } from "@/domain/hots/constants/maps";
 import { GameCard } from "./GameCard";
 import { useMatchResult } from "../hooks/useMatchResult";
 import { formatHighlightTimestamp, MAX_HIGHLIGHT_SECONDS, parseHighlightTimestampInput } from "../utils/highlight-time";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "cn";
 
 type HighlightSaveResult =
   | { readonly status: "idle" }
@@ -57,7 +60,6 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
     setEmbedNonce(0);
     setSelectedGameIndex(0);
   }, [match.id]);
-
 
   const embedUrl = match.youtubeUrl ? buildYoutubeEmbedUrl(match.youtubeUrl, embedStartSeconds) : null;
 
@@ -182,22 +184,21 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
       {isExpanded && (
         <div className="bg-black/30 border-t border-white/10 px-3 md:px-4 pt-3.5 pb-4 space-y-3.5 animate-in fade-in slide-in-from-top-4 duration-300">
           {selectedGame && (
-            <>
+            <Tabs
+              value={selectedGame.id}
+              onValueChange={(gameId) => setSelectedGameIndex(match.games.findIndex((game) => game.id === gameId))}
+              className="space-y-3.5"
+            >
               <div className="flex justify-between">
-                <div role="tablist" className="flex gap-1.5 overflow-x-auto scrollbar-hide">
-                  {match.games.map((game, index) => {
+                <TabsList variant="tile" aria-label="경기 선택">
+                  {match.games.map((game) => {
                     const isSelected = game.id === selectedGame.id;
 
                     return (
-                      <button
-                        type="button"
-                        role="tab"
+                      <TabsTrigger
                         key={game.id}
-                        aria-selected={isSelected}
-                        onClick={() => setSelectedGameIndex(index)}
-                        className={`shrink-0 px-3 py-2 rounded-lg border border-t-[3px] text-left transition-colors ${
-                          WINNER_BORDER_TOP[game.winnerTeamNumber ?? 0]
-                        } ${isSelected ? "bg-white/10 border-white/25" : "bg-white/3 border-white/10 hover:bg-white/5"}`}
+                        value={game.id}
+                        className={WINNER_BORDER_TOP[game.winnerTeamNumber ?? 0]}
                       >
                         <span className="block text-base text-gray-400 tabular-nums">
                           G{game.gameNumber} · {formatGameLength(game.gameLength)}
@@ -206,28 +207,32 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
                           {MAP_CATALOG[game.map].nameKo}
                           {game.hasFeedback && <span title="피드백 있음"> 📝</span>}
                         </span>
-                      </button>
+                      </TabsTrigger>
                     );
                   })}
-                </div>
+                </TabsList>
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {match.hasFeedback && (
                       <Link
                         href={`/match-history/${match.id}/feedback`}
-                        className="px-2.5 py-1 rounded-full text-base font-bold border bg-amber-500/15 text-amber-100 border-amber-400/30 hover:bg-amber-500/25 transition-all"
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "xs" }),
+                          "rounded-full border-amber-400/30 bg-amber-500/15 text-base text-amber-100 hover:bg-amber-500/25",
+                        )}
                       >
                         📝 피드백 보기
                       </Link>
                     )}
                     {embedUrl && (
-                      <button
-                        type="button"
+                      <Button
                         onClick={handleToggleEmbed}
-                        className="px-2.5 py-1 rounded-full text-base font-bold border bg-red-500/15 text-red-200 border-red-400/30 hover:bg-red-500/25 transition-all"
+                        variant="destructive"
+                        size="xs"
+                        className="rounded-full text-base"
                       >
                         {isEmbedOpen ? "플레이어 닫기" : "▶ 풀영상"}
-                      </button>
+                      </Button>
                     )}
                     <span className="text-base text-gray-400 mx-1">하이라이트 {highlights.length}</span>
                     {highlights.map((highlight) => {
@@ -236,14 +241,15 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
 
                       if (embedUrl) {
                         return (
-                          <button
-                            type="button"
+                          <Button
                             key={highlight.id}
                             onClick={() => handlePlayHighlight(highlight.seconds)}
-                            className="px-2.5 py-1 rounded-full border border-cyan-400/30 bg-cyan-500/15 text-cyan-100 text-base font-semibold hover:bg-cyan-500/30"
+                            variant="accent"
+                            size="xs"
+                            className="rounded-full text-base"
                           >
                             {caption}
-                          </button>
+                          </Button>
                         );
                       }
 
@@ -256,14 +262,15 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
                         </span>
                       );
                     })}
-                    <button
-                      type="button"
+                    <Button
                       onClick={() => setIsHighlightFormOpen((prev) => !prev)}
                       aria-expanded={isHighlightFormOpen}
-                      className="px-2.5 py-1 rounded-full border border-dashed border-white/20 text-gray-400 text-base font-semibold hover:border-white/40 hover:text-gray-200"
+                      variant="outline"
+                      size="xs"
+                      className="rounded-full border-dashed bg-transparent text-base text-gray-400"
                     >
                       {isHighlightFormOpen ? "닫기" : "＋ 제보"}
-                    </button>
+                    </Button>
                   </div>
 
                   {isEmbedOpen && embedUrl && (
@@ -282,8 +289,10 @@ export function MatchCard({ match, isExpanded, onToggle }: MatchCardProps) {
                   )}
                 </div>
               </div>
-              <GameCard game={selectedGame} team1Name={team1Name} team2Name={team2Name} />
-            </>
+              <TabsContent value={selectedGame.id}>
+                <GameCard game={selectedGame} team1Name={team1Name} team2Name={team2Name} />
+              </TabsContent>
+            </Tabs>
           )}
         </div>
       )}

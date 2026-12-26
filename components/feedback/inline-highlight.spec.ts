@@ -34,9 +34,7 @@ describe("tokenizeFeedbackInline", () => {
       { kind: "text", value: ") 활약" },
     ]);
 
-    expect(tokenizeFeedbackInline("첸이 앞라인을 버텼다")).toEqual([
-      { kind: "text", value: "첸이 앞라인을 버텼다" },
-    ]);
+    expect(tokenizeFeedbackInline("첸이 앞라인을 버텼다")).toEqual([{ kind: "text", value: "첸이 앞라인을 버텼다" }]);
 
     expect(tokenizeFeedbackInline("첸이 앞라인을 버텼다", { activeHeroes: new Set(["Chen"]) })).toEqual([
       { kind: "hero", value: "첸", hero: "Chen" },

@@ -4,6 +4,7 @@ import { ScorePill } from "@/components/ScorePill";
 import { HERO_CATALOG, MAP_CATALOG } from "@/domain/hots/constants";
 import dayjs from "dayjs";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
 
 interface RivalryCardProps {
   readonly card: RivalryCardResponse;
@@ -29,10 +30,7 @@ export function RivalryCard({ card, variant, onSelectPlayer, onComparePlayers }:
           : "border-white/10 bg-white/3",
       ].join(" ")}
     >
-      <div
-        className={`w-1.5 shrink-0 ${variant === "hottest" ? "bg-cyan-400" : "bg-white/15"}`}
-        aria-hidden="true"
-      />
+      <div className={`w-1.5 shrink-0 ${variant === "hottest" ? "bg-cyan-400" : "bg-white/15"}`} aria-hidden="true" />
       <div className="min-w-0 flex-1 p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
         {/* 상단 헤더 */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -53,7 +51,10 @@ export function RivalryCard({ card, variant, onSelectPlayer, onComparePlayers }:
                   onSelectPlayer={onSelectPlayer}
                 />
               </h3>
-              <Chip textSize="xs" className="rounded-full border border-white/10 bg-white/5 py-0.5 tabular-nums text-gray-200">
+              <Chip
+                textSize="xs"
+                className="rounded-full border border-white/10 bg-white/5 py-0.5 tabular-nums text-gray-200"
+              >
                 점수 {card.score}
               </Chip>
               {card.labels.map((label) => (
@@ -78,13 +79,14 @@ export function RivalryCard({ card, variant, onSelectPlayer, onComparePlayers }:
               최근 {dayjs(card.lastPlayedAt).format("YY.MM.DD")}
             </span>
             {onComparePlayers && (
-              <button
-                type="button"
+              <Button
                 onClick={() => onComparePlayers(a.playerId, b.playerId)}
-                className="rounded-lg border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                variant="accent"
+                size="xs"
+                className="text-[11px]"
               >
                 1:1 비교 →
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -124,7 +126,9 @@ export function RivalryCard({ card, variant, onSelectPlayer, onComparePlayers }:
               {card.recent5.sequence.map((result, idx) => (
                 <span
                   key={`${card.id}-r5-${idx}`}
-                  title={result === "A" ? `${a.playerNickname} 승` : result === "B" ? `${b.playerNickname} 승` : "무승부"}
+                  title={
+                    result === "A" ? `${a.playerNickname} 승` : result === "B" ? `${b.playerNickname} 승` : "무승부"
+                  }
                   className={[
                     "h-3 w-3 rounded-full border border-white/10",
                     result === "A" ? "bg-cyan-400" : result === "B" ? "bg-purple-400" : "bg-gray-500",
@@ -134,9 +138,8 @@ export function RivalryCard({ card, variant, onSelectPlayer, onComparePlayers }:
             </div>
             {card.topMap && (
               <p className="pt-0.5 text-xs tabular-nums text-gray-400">
-                최다 격전지{" "}
-                <span className="font-medium text-gray-200">{MAP_CATALOG[card.topMap.map].nameKo}</span>{" "}
-                ({card.topMap.winsA}:{card.topMap.winsB}
+                최다 격전지 <span className="font-medium text-gray-200">{MAP_CATALOG[card.topMap.map].nameKo}</span> (
+                {card.topMap.winsA}:{card.topMap.winsB}
                 {card.topMap.draws > 0 ? `:${card.topMap.draws}` : ""})
               </p>
             )}
@@ -179,7 +182,10 @@ export function RivalryCard({ card, variant, onSelectPlayer, onComparePlayers }:
                 card.topHeroes.playerA.map((heroPick) => {
                   const entry = HERO_CATALOG[heroPick.hero];
                   return (
-                    <span key={heroPick.hero} className="inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-0.5">
+                    <span
+                      key={heroPick.hero}
+                      className="inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-0.5"
+                    >
                       <Image
                         src={entry.image}
                         alt={entry.nameKo}
@@ -202,7 +208,10 @@ export function RivalryCard({ card, variant, onSelectPlayer, onComparePlayers }:
                 card.topHeroes.playerB.map((heroPick) => {
                   const entry = HERO_CATALOG[heroPick.hero];
                   return (
-                    <span key={heroPick.hero} className="inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-0.5">
+                    <span
+                      key={heroPick.hero}
+                      className="inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-0.5"
+                    >
                       <Image
                         src={entry.image}
                         alt={entry.nameKo}
@@ -252,12 +261,8 @@ function RivalryPlayerButton({
 }) {
   if (!onSelectPlayer) return <span className={colorClass}>{nickname}</span>;
   return (
-    <button
-      type="button"
-      onClick={() => onSelectPlayer(playerId)}
-      className={`${colorClass} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`}
-    >
+    <Button onClick={() => onSelectPlayer(playerId)} variant="text" size="inline" className={colorClass}>
       {nickname}
-    </button>
+    </Button>
   );
 }

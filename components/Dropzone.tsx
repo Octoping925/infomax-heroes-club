@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
 
 interface DropzoneProps {
   readonly id: string;
@@ -75,10 +77,7 @@ export function Dropzone({
           {description}
         </p>
       )}
-      <label
-        htmlFor={id}
-        className={`mt-5 inline-flex rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-bold text-black transition focus-within:ring-2 focus-within:ring-cyan-300 ${disabled ? "cursor-not-allowed" : "cursor-pointer hover:bg-cyan-300"}`}
-      >
+      <label htmlFor={id} className={cn(buttonVariants({ size: "lg" }), "mt-5", disabled && "cursor-not-allowed")}>
         {buttonLabel}
       </label>
     </div>

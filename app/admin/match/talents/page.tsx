@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { TopBar } from "@/components/TopBar";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
 
 type SaveResult =
   | { readonly status: "idle" }
@@ -80,17 +83,17 @@ export default function MatchTalentJsonPage() {
 
       <main className="w-full px-6 py-8">
         <div className="max-w-6xl mx-auto space-y-6">
-          <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-3">
+          <Card className="p-6 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold">특성 JSON 데이터</h2>
               <span className="text-xs text-gray-500">/api/matches/json/talents</span>
             </div>
 
-            <textarea
+            <Textarea
               value={jsonText}
               onChange={(e) => setJsonText(e.target.value)}
               placeholder={`{\n  "20260318": [\n    {\n      "date": "20260318",\n      "idx": 1,\n      "team1": {\n        "players": [\n          {\n            "name": "봉차장님왼팔",\n            "talents": {\n              "1": "MuradinThirdWindThirdWind",\n              "4": "MuradinMasteryDwarfTossHeavyImpact"\n            }\n          }\n        ]\n      },\n      "team2": { "players": [] }\n    }\n  ]\n}`}
-              className="w-full h-[520px] px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all font-mono text-sm resize-y"
+              className="h-[520px] resize-y"
             />
             <p className="text-xs text-gray-500">
               <code>create-from-json</code>과 같은 날짜/게임/팀/플레이어 구조를 사용합니다. 각 플레이어는{" "}
@@ -100,7 +103,7 @@ export default function MatchTalentJsonPage() {
               <code>talents</code>는 배열(<code>{'["...", null, "..."]'}</code>) 또는 티어 객체(
               <code>{'{ "1": "...", "4": "..." }'}</code>) 모두 가능합니다.
             </p>
-          </div>
+          </Card>
 
           {saveResult.status !== "idle" && (
             <div
@@ -123,7 +126,7 @@ export default function MatchTalentJsonPage() {
           )}
 
           {lastResponse && lastResponse.skippedReasons.length > 0 && (
-            <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-3">
+            <Card className="p-6 space-y-3">
               <h3 className="text-lg font-bold">스킵 내역</h3>
               <ul className="space-y-2 text-sm text-gray-300">
                 {lastResponse.skippedReasons.map((reason) => (
@@ -132,21 +135,12 @@ export default function MatchTalentJsonPage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Card>
           )}
 
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={saveResult.status === "saving"}
-            className={`w-full px-6 py-4 rounded-xl text-white font-bold text-lg transition-all shadow-lg ${
-              saveResult.status === "saving"
-                ? "bg-gray-600 cursor-not-allowed"
-                : "bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 shadow-cyan-500/25"
-            }`}
-          >
+          <Button onClick={handleSubmit} disabled={saveResult.status === "saving"} size="xl">
             {saveResult.status === "saving" ? "특성 저장 중..." : "특성 JSON 적용하기"}
-          </button>
+          </Button>
         </div>
       </main>
     </div>

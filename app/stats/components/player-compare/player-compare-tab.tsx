@@ -13,11 +13,10 @@ import { Suspense, useMemo, useState } from "react";
 import { usePlayerOverview } from "../../hooks/usePlayerOverview";
 import { useStatsYear } from "../../hooks/useStatsYearFilter";
 import { buildStatsUrl } from "../../utils/build-stats-url";
-import {
-  buildCommonHeroComparisons,
-  buildCommonMapComparisons,
-  buildCompareMetricRows,
-} from "./player-compare-logic";
+import { buildCommonHeroComparisons, buildCommonMapComparisons, buildCompareMetricRows } from "./player-compare-logic";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 interface PlayerCompareTabProps {
   readonly players: ReadonlyArray<PlayerListItem>;
@@ -40,11 +39,7 @@ export function PlayerCompareTab({ players, initialPair, onSelectPlayer }: Playe
   }, [playerA?.id, players, selectedBId]);
 
   if (!playerA || !playerB) {
-    return (
-      <div className="rounded-[14px] border border-white/10 bg-white/3 py-12 text-center text-sm text-gray-400">
-        비교할 수 있는 선수가 2명 이상 필요합니다.
-      </div>
-    );
+    return <Card className="py-12 text-center text-sm text-gray-400">비교할 수 있는 선수가 2명 이상 필요합니다.</Card>;
   }
 
   const handleSwap = () => {
@@ -55,11 +50,11 @@ export function PlayerCompareTab({ players, initialPair, onSelectPlayer }: Playe
   return (
     <div className="space-y-5">
       {/* 선수 선택 바 (모바일 스택 / 데스크톱 1줄) */}
-      <section className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-4">
+      <Card render={<section />} className="p-3.5 sm:p-4">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
           <div className="space-y-1">
             <span className="text-[11px] font-semibold text-cyan-300">선수 A</span>
-            <select
+            <NativeSelect
               aria-label="선수 A 선택"
               value={playerA.id}
               onChange={(event) => {
@@ -70,28 +65,23 @@ export function PlayerCompareTab({ players, initialPair, onSelectPlayer }: Playe
                   setSelectedAId(next);
                 }
               }}
-              className="min-h-11 w-full rounded-lg border border-cyan-400/35 bg-[#0a0a12] px-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+              className="w-full [&>select]:border-cyan-400/35"
             >
               {players.map((p) => (
-                <option key={p.id} value={p.id}>
+                <NativeSelectOption key={p.id} value={p.id}>
                   {p.nickname} ({p.name})
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSwap}
-            aria-label="선수 A와 B 자리 바꾸기"
-            className="min-h-10 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-semibold text-gray-200 transition hover:bg-white/10 sm:mt-5"
-          >
+          <Button onClick={handleSwap} aria-label="선수 A와 B 자리 바꾸기" variant="outline" className="sm:mt-5">
             ⇄ 바꾸기
-          </button>
+          </Button>
 
           <div className="space-y-1">
             <span className="text-[11px] font-semibold text-purple-300">선수 B</span>
-            <select
+            <NativeSelect
               aria-label="선수 B 선택"
               value={playerB.id}
               onChange={(event) => {
@@ -102,17 +92,17 @@ export function PlayerCompareTab({ players, initialPair, onSelectPlayer }: Playe
                   setSelectedBId(next);
                 }
               }}
-              className="min-h-11 w-full rounded-lg border border-purple-400/35 bg-[#0a0a12] px-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+              className="w-full [&>select]:border-purple-400/35"
             >
               {players.map((p) => (
-                <option key={p.id} value={p.id}>
+                <NativeSelectOption key={p.id} value={p.id}>
                   {p.nickname} ({p.name})
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </div>
         </div>
-      </section>
+      </Card>
 
       <Suspense fallback={<Loading />}>
         <PlayerCompareBody
@@ -173,23 +163,21 @@ function PlayerCompareBody({
           { overview: overviewA, tier: tierA, rail: "bg-cyan-400", accent: "text-cyan-200", side: "A" },
           { overview: overviewB, tier: tierB, rail: "bg-purple-400", accent: "text-purple-200", side: "B" },
         ].map(({ overview, tier, rail, accent, side }) => (
-          <article
-            key={overview.playerId}
-            className="flex overflow-hidden rounded-[14px] border border-white/10 bg-white/3"
-          >
+          <Card render={<article />} key={overview.playerId} className="flex overflow-hidden">
             <div className={`w-1.5 shrink-0 ${rail}`} aria-hidden="true" />
             <div className="min-w-0 flex-1 p-3.5 sm:p-4 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className={`text-xs font-bold ${accent}`}>{side}</span>
                   {onSelectPlayer ? (
-                    <button
-                      type="button"
+                    <Button
                       onClick={() => onSelectPlayer(overview.playerId)}
-                      className="truncate text-base font-bold text-white hover:text-cyan-300"
+                      variant="text"
+                      size="inline"
+                      className="truncate text-base font-bold text-white"
                     >
                       {overview.playerNickname}
-                    </button>
+                    </Button>
                   ) : (
                     <span className="truncate text-base font-bold text-white">{overview.playerNickname}</span>
                   )}
@@ -208,13 +196,13 @@ function PlayerCompareBody({
                 {overview.gameStats.totalGames}판
               </p>
             </div>
-          </article>
+          </Card>
         ))}
       </section>
 
       {/* 2. 직접 맞대결 & 같은 팀 관계 */}
       <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <article className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-4 space-y-3">
+        <Card render={<article />} className="p-3.5 sm:p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white">적군으로 맞대결</h3>
             <span className="text-xs tabular-nums text-gray-400">총 {relation.headToHead.matches}내전</span>
@@ -240,7 +228,8 @@ function PlayerCompareBody({
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-400">
                 {relation.topOpponentMap ? (
                   <span className="tabular-nums">
-                    최다 격전지 <strong className="text-gray-200">{MAP_CATALOG[relation.topOpponentMap.map].nameKo}</strong> (
+                    최다 격전지{" "}
+                    <strong className="text-gray-200">{MAP_CATALOG[relation.topOpponentMap.map].nameKo}</strong> (
                     {relation.topOpponentMap.winsA}:{relation.topOpponentMap.winsB})
                   </span>
                 ) : (
@@ -259,9 +248,9 @@ function PlayerCompareBody({
               </div>
             </div>
           )}
-        </article>
+        </Card>
 
-        <article className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-4 space-y-3">
+        <Card render={<article />} className="p-3.5 sm:p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white">같은 팀 케미</h3>
             <span className="text-xs tabular-nums text-gray-400">총 {relation.sameTeam.matches}내전</span>
@@ -315,11 +304,11 @@ function PlayerCompareBody({
               </div>
             </div>
           )}
-        </article>
+        </Card>
       </section>
 
       {/* 3. 핵심 스탯 미러 비교 */}
-      <section className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-5 space-y-4">
+      <Card render={<section />} className="p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-white sm:text-base">핵심 지표 1:1 비교</h3>
           <span className="text-xs tabular-nums text-gray-300">
@@ -362,13 +351,13 @@ function PlayerCompareBody({
             </li>
           ))}
         </ul>
-      </section>
+      </Card>
 
       {/* 4. 공통 영웅 & 공통 맵 비교 */}
       {(commonHeroes.length > 0 || commonMaps.length > 0) && (
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {commonHeroes.length > 0 && (
-            <article className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-4 space-y-3">
+            <Card render={<article />} className="p-3.5 sm:p-4 space-y-3">
               <h3 className="text-sm font-bold text-white">공통 모스트 영웅 비교</h3>
               <ul className="divide-y divide-white/8 text-xs tabular-nums">
                 {commonHeroes.map((item) => {
@@ -403,11 +392,11 @@ function PlayerCompareBody({
                   );
                 })}
               </ul>
-            </article>
+            </Card>
           )}
 
           {commonMaps.length > 0 && (
-            <article className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-4 space-y-3">
+            <Card render={<article />} className="p-3.5 sm:p-4 space-y-3">
               <h3 className="text-sm font-bold text-white">공통 전장 승률 비교</h3>
               <ul className="divide-y divide-white/8 text-xs tabular-nums">
                 {commonMaps.map((item) => (
@@ -430,7 +419,7 @@ function PlayerCompareBody({
                   </li>
                 ))}
               </ul>
-            </article>
+            </Card>
           )}
         </section>
       )}

@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { Loading } from "@/components/Loading";
 import { ScrimWinRate } from "./ScrimWinRate";
 import { HeroTierList } from "./HeroTierList";
+import { Toggle } from "@/components/ui/toggle";
 
 interface ScrimStatTabProps {
   readonly onPlayerRowClick: (playerId: string) => void;
@@ -26,19 +27,16 @@ export function ScrimStatTab({ onPlayerRowClick }: ScrimStatTabProps) {
     <section className="space-y-3">
       <div className="flex gap-1 rounded-xl bg-white/5 p-1 lg:hidden">
         {MOBILE_PANELS.map((panel) => (
-          <button
+          <Toggle
             key={panel.value}
-            type="button"
-            aria-pressed={mobilePanel === panel.value}
-            onClick={() => setMobilePanel(panel.value)}
-            className={`min-h-11 flex-1 rounded-lg border py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-              mobilePanel === panel.value
-                ? "border-cyan-400 bg-cyan-500/20 text-white"
-                : "border-transparent text-gray-400 hover:text-white"
-            }`}
+            pressed={mobilePanel === panel.value}
+            onPressedChange={() => setMobilePanel(panel.value)}
+            variant="outline"
+            size="lg"
+            className="flex-1 border-transparent bg-transparent"
           >
             {panel.label}
-          </button>
+          </Toggle>
         ))}
       </div>
 

@@ -42,7 +42,12 @@ const game1 = {
   map: "TowersOfDoom",
   winnerTeamNumber: 2,
   teams: [
-    { teamNumber: 1, result: "LOSE", members: [member("김민행", "Foo", "Alarak"), member("이철수", "Bar", "Abathur")], bans: [{ banOrder: 1, hero: "Chen" }] },
+    {
+      teamNumber: 1,
+      result: "LOSE",
+      members: [member("김민행", "Foo", "Alarak"), member("이철수", "Bar", "Abathur")],
+      bans: [{ banOrder: 1, hero: "Chen" }],
+    },
     { teamNumber: 2, result: "WIN", members: [member("문영채", "Moon", "Ana")], bans: [] },
   ],
 } as unknown as MatchHistoryGame;
@@ -63,12 +68,29 @@ function stat(hero: string, totalGames: number, wins: number): HeroWinRateRespon
   return { hero, totalGames, wins, losses, draws: 0, winRate: (wins / totalGames) * 100 } as HeroWinRateResponse;
 }
 
-const TWELVE_HEROES = ["Jaina", "Alarak", "Alexstrasza", "Ana", "Anduin", "Anubarak", "Artanis", "Arthas", "Auriel", "Azmodan", "Blaze", "Brightwing"];
+const TWELVE_HEROES = [
+  "Jaina",
+  "Alarak",
+  "Alexstrasza",
+  "Ana",
+  "Anduin",
+  "Anubarak",
+  "Artanis",
+  "Arthas",
+  "Auriel",
+  "Azmodan",
+  "Blaze",
+  "Brightwing",
+];
 
 // 판수 내림차순: 12, 11, ..., 1. 문영채는 11번째가 Tracer(G2에서 밴됨).
 const records: PlayerHeroRecords = {
   Foo: TWELVE_HEROES.map((hero, i) => stat(hero, 23 - i, 15 - i)),
-  Moon: [...TWELVE_HEROES.slice(0, 10).map((hero, i) => stat(hero, 30 - i, 10)), stat("Tracer", 3, 2), stat("Chen", 1, 1)],
+  Moon: [
+    ...TWELVE_HEROES.slice(0, 10).map((hero, i) => stat(hero, 30 - i, 10)),
+    stat("Tracer", 3, 2),
+    stat("Chen", 1, 1),
+  ],
 };
 
 function lineOf(prompt: string, prefix: string): string {
@@ -178,7 +200,9 @@ describe("buildDraftFeedbackPrompt (밴픽, 판 하나)", () => {
     expect(prompt).toContain("## 밴픽 평가 지표");
     expect(prompt).toContain("4. 강해지는 시점");
     expect(prompt).toContain("7. 실행 난이도");
-    expect(prompt).toContain("`운영`, `전장 궁합`, `한타력`, `초반 주도권`, `후반 강함`, `상성 우위`, `숙련도`, `쉬운 운용`");
+    expect(prompt).toContain(
+      "`운영`, `전장 궁합`, `한타력`, `초반 주도권`, `후반 강함`, `상성 우위`, `숙련도`, `쉬운 운용`",
+    );
   });
 
   it("리플레이 속 밴픽 이벤트의 위치와 읽는 법을 알려준다", () => {

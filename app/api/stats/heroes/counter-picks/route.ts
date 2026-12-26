@@ -8,7 +8,12 @@ import type {
   HeroCounterPickResponse,
 } from "@/app/api/stats/types";
 import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
-import { buildWinRateStatsFromCounts, createResultCounts, type ResultCounts, updateCountsByResult } from "@/app/api/stats/utils/stats";
+import {
+  buildWinRateStatsFromCounts,
+  createResultCounts,
+  type ResultCounts,
+  updateCountsByResult,
+} from "@/app/api/stats/utils/stats";
 import { calculateConservativeWinRateScore } from "@/app/stats/utils/conservative-win-rate";
 import { prisma } from "@/config/prisma";
 import type { GameMap, GameResult, Hero } from "@/domain/hots/models";

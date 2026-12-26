@@ -47,7 +47,12 @@ describe("team-composer-logic", () => {
       createPlayer("p1", "alpha", { primaryRole: "TANKER", recentWinRate: 70, allTimeWinRate: 65, lunchWinRate: 70 }),
       createPlayer("p2", "beta", { primaryRole: "HEALER", recentWinRate: 65, allTimeWinRate: 60, lunchWinRate: 65 }),
       createPlayer("p3", "gamma", { primaryRole: "TANKER", recentWinRate: 35, allTimeWinRate: 40, lunchWinRate: 35 }),
-      createPlayer("p4", "delta", { primaryRole: "MAIN_DEALER", recentWinRate: 40, allTimeWinRate: 45, lunchWinRate: 40 }),
+      createPlayer("p4", "delta", {
+        primaryRole: "MAIN_DEALER",
+        recentWinRate: 40,
+        allTimeWinRate: 45,
+        lunchWinRate: 40,
+      }),
     ];
     const playerById = new Map(players.map((p) => [p.playerId, p]));
 

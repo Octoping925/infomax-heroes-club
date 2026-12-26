@@ -10,6 +10,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useStatsYear } from "../hooks/useStatsYearFilter";
 import { buildStatsUrl } from "../utils/build-stats-url";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 interface RecordsRankingTabProps {
   readonly onSelectPlayer?: (playerId: string) => void;
@@ -57,11 +59,7 @@ export function RecordsRankingTab({ onSelectPlayer }: RecordsRankingTabProps) {
     data.mvpLeaders.length === 0;
 
   if (isEmpty) {
-    return (
-      <div className="rounded-[14px] border border-white/10 bg-white/3 py-12 text-center text-sm text-gray-400">
-        기록된 명예의 전당 데이터가 없습니다.
-      </div>
-    );
+    return <Card className="py-12 text-center text-sm text-gray-400">기록된 명예의 전당 데이터가 없습니다.</Card>;
   }
 
   return (
@@ -81,10 +79,7 @@ export function RecordsRankingTab({ onSelectPlayer }: RecordsRankingTabProps) {
               const topHero = HERO_CATALOG[top.hero];
 
               return (
-                <article
-                  key={category.id}
-                  className="flex overflow-hidden rounded-[14px] border border-white/10 bg-white/3"
-                >
+                <Card render={<article />} key={category.id} className="flex overflow-hidden">
                   <div className="w-1.5 shrink-0 bg-amber-400" aria-hidden="true" />
                   <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
                     <div className="flex items-start justify-between gap-2">
@@ -185,7 +180,7 @@ export function RecordsRankingTab({ onSelectPlayer }: RecordsRankingTabProps) {
                       </ul>
                     )}
                   </div>
-                </article>
+                </Card>
               );
             })}
           </div>
@@ -209,7 +204,7 @@ export function RecordsRankingTab({ onSelectPlayer }: RecordsRankingTabProps) {
           onSelectPlayer={onSelectPlayer}
         />
 
-        <article className="rounded-[14px] border border-white/10 bg-white/3 p-4 space-y-3">
+        <Card render={<article />} className="p-4 space-y-3">
           <div>
             <h3 className="text-sm font-bold text-white">최다 MVP 수상</h3>
             <p className="text-[11px] text-gray-400">승리 경기 팀 내 OP 1위 누적 횟수</p>
@@ -239,14 +234,24 @@ export function RecordsRankingTab({ onSelectPlayer }: RecordsRankingTabProps) {
               ))}
             </ul>
           )}
-        </article>
+        </Card>
       </section>
 
       {/* 3. 최장 / 최단 경기 */}
       {(data.longestGames.length > 0 || data.shortestGames.length > 0) && (
         <section className="grid gap-4 md:grid-cols-2">
-          <DurationRecordCard title="역대 최장 혈투" subtitle="가장 오래 치열했던 경기" items={data.longestGames} accent="text-purple-300" />
-          <DurationRecordCard title="역대 최단 속전속결" subtitle="가장 빠르게 끝난 경기" items={data.shortestGames} accent="text-emerald-300" />
+          <DurationRecordCard
+            title="역대 최장 혈투"
+            subtitle="가장 오래 치열했던 경기"
+            items={data.longestGames}
+            accent="text-purple-300"
+          />
+          <DurationRecordCard
+            title="역대 최단 속전속결"
+            subtitle="가장 빠르게 끝난 경기"
+            items={data.shortestGames}
+            accent="text-emerald-300"
+          />
         </section>
       )}
     </div>
@@ -267,13 +272,9 @@ function PlayerNameButton({
   const cls = size === "sm" ? "text-sm font-bold text-white" : "text-xs font-semibold text-white";
   if (!onSelectPlayer) return <span className={cls}>{nickname}</span>;
   return (
-    <button
-      type="button"
-      onClick={() => onSelectPlayer(playerId)}
-      className={`${cls} hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`}
-    >
+    <Button onClick={() => onSelectPlayer(playerId)} variant="text" size="inline" className={cls}>
       {nickname}
-    </button>
+    </Button>
   );
 }
 
@@ -291,7 +292,7 @@ function StreakCard({
   readonly onSelectPlayer?: (playerId: string) => void;
 }) {
   return (
-    <article className="rounded-[14px] border border-white/10 bg-white/3 p-4 space-y-3">
+    <Card render={<article />} className="p-4 space-y-3">
       <div>
         <h3 className="text-sm font-bold text-white">{title}</h3>
         <p className="text-[11px] text-gray-400">{subtitle}</p>
@@ -329,7 +330,7 @@ function StreakCard({
           ))}
         </ul>
       )}
-    </article>
+    </Card>
   );
 }
 
@@ -345,7 +346,7 @@ function DurationRecordCard({
   readonly accent: string;
 }) {
   return (
-    <article className="rounded-[14px] border border-white/10 bg-white/3 p-4 space-y-3">
+    <Card render={<article />} className="p-4 space-y-3">
       <div>
         <h3 className="text-sm font-bold text-white">{title}</h3>
         <p className="text-[11px] text-gray-400">{subtitle}</p>
@@ -368,7 +369,10 @@ function DurationRecordCard({
             <div className="shrink-0 text-right tabular-nums">
               <p className={`text-sm font-bold ${accent}`}>{formatDuration(item.gameLength)}</p>
               {item.hasFeedback && (
-                <Link href={`/match-history/${item.matchId}/feedback`} className="text-[11px] text-cyan-300 hover:underline">
+                <Link
+                  href={`/match-history/${item.matchId}/feedback`}
+                  className="text-[11px] text-cyan-300 hover:underline"
+                >
                   경기 보기 →
                 </Link>
               )}
@@ -376,6 +380,6 @@ function DurationRecordCard({
           </li>
         ))}
       </ul>
-    </article>
+    </Card>
   );
 }

@@ -4,6 +4,7 @@ import type { HeroMetaAudience } from "@/domain/hots/service/hero-meta/hero-meta
 import type { HeroMetaGrade, HeroMetaRow } from "@/domain/hots/service/hero-meta/hero-meta-tier";
 import type { HeroTalentBuildRow } from "@/domain/hots/service/hero-meta/hero-talent-builds";
 import { OpTier, Tier1, Tier2, Tier3, Tier4, Tier5 } from "@/components/tier";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 export interface PageResult<Row extends HeroMetaRow = HeroMetaRow> {
   readonly status: "ready" | "pending" | "error";
@@ -49,17 +50,13 @@ export function FilterSelect({
   return (
     <label className="flex min-w-0 flex-col gap-2 text-sm font-medium text-slate-300">
       {label}
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-lg border border-white/20 bg-[#141925] px-3 py-2.5 text-white outline-none focus:border-cyan-300"
-      >
+      <NativeSelect value={value} onChange={(event) => onChange(event.target.value)} className="w-full">
         {choices.map((choice) => (
-          <option key={choice.value} value={choice.value}>
+          <NativeSelectOption key={choice.value} value={choice.value}>
             {choice.label}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
+      </NativeSelect>
     </label>
   );
 }

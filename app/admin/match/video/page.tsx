@@ -5,6 +5,10 @@ import dayjs from "dayjs";
 import { TopBar } from "@/components/TopBar";
 import type { MatchHistoryItem } from "@/domain/hots/types/match-contract";
 import { resolveDeepLinkedMatch } from "../deep-link";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 type SaveResult =
   | { readonly status: "idle" }
@@ -121,40 +125,39 @@ export default function MatchVideoPage() {
 
       <main className="w-full px-6 py-8">
         <div className="max-w-5xl mx-auto space-y-6">
-          <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-4">
+          <Card className="p-6 space-y-4">
             <div className="flex flex-col md:flex-row gap-4 md:items-end md:justify-between">
               <div className="space-y-2 w-full">
                 <label htmlFor="video-match-select" className="text-sm font-medium text-gray-400">
                   내전 선택
                 </label>
-                <select
+                <NativeSelect
                   id="video-match-select"
                   value={selectedMatchId}
                   onChange={(event) => setSelectedMatchId(event.target.value)}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
+                  className="w-full"
                   disabled={isLoadingMatches}
                 >
-                  <option value="" className="bg-[#1a1a2e]">
+                  <NativeSelectOption value="">
                     {isLoadingMatches ? "불러오는 중..." : "내전을 선택하세요"}
-                  </option>
+                  </NativeSelectOption>
                   {filteredMatches.map((match) => (
-                    <option key={match.id} value={match.id} className="bg-[#1a1a2e]">
+                    <NativeSelectOption key={match.id} value={match.id}>
                       {getMatchLabel(match)}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
 
               <div className="space-y-2 w-full md:max-w-sm">
                 <label htmlFor="video-match-search" className="text-sm font-medium text-gray-400">
                   검색(라벨)
                 </label>
-                <input
+                <Input
                   id="video-match-search"
                   value={matchSearchText}
                   onChange={(event) => setMatchSearchText(event.target.value)}
                   placeholder="예) 2026-02-24 / 저녁 / 3경기"
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
                 />
               </div>
             </div>
@@ -165,20 +168,19 @@ export default function MatchVideoPage() {
                 <span className="text-gray-600">(matchId: {selectedMatch.id})</span>
               </div>
             )}
-          </div>
+          </Card>
 
           {selectedMatch && (
-            <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-4">
+            <Card className="p-6 space-y-4">
               <div className="space-y-2">
                 <label htmlFor="video-youtube-url" className="text-sm font-medium text-gray-400">
                   유튜브 풀영상 링크
                 </label>
-                <input
+                <Input
                   id="video-youtube-url"
                   value={youtubeUrlInput}
                   onChange={(event) => setYoutubeUrlInput(event.target.value)}
                   placeholder="https://www.youtube.com/watch?v=..."
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
                 />
                 <p className="text-xs text-gray-500">
                   비워서 저장하면 링크가 제거됩니다. youtu.be, shorts, watch 링크 모두 등록 가능합니다.
@@ -216,19 +218,10 @@ export default function MatchVideoPage() {
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saveResult.status === "saving"}
-                className={`w-full px-6 py-4 rounded-xl text-white font-bold text-lg transition-all shadow-lg ${
-                  saveResult.status === "saving"
-                    ? "bg-gray-600 cursor-not-allowed"
-                    : "bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 shadow-cyan-500/25"
-                }`}
-              >
+              <Button onClick={handleSave} disabled={saveResult.status === "saving"} size="xl">
                 {saveResult.status === "saving" ? "저장 중..." : "유튜브 링크 저장하기"}
-              </button>
-            </div>
+              </Button>
+            </Card>
           )}
         </div>
       </main>

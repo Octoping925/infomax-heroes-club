@@ -24,6 +24,9 @@ import { HERO_CATALOG, HeroImage, MAP_CATALOG } from "@/domain/hots/constants";
 import type { HeroRole, GameMap, Hero } from "@/domain/hots/models";
 import Image from "next/image";
 import { Chip } from "@/components/Chip";
+import { cn } from "cn";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const MAX_TEAM_SIZE = 5;
 const MAX_SELECTED_MAPS = 5;
@@ -280,14 +283,9 @@ export default function StrategyAnalyzer({
                   <p className="text-sm font-semibold text-white">세션 관리</p>
                   <p className="text-xs text-slate-400">현재 브라우저에 관리자 세션 쿠키가 저장되어 있습니다.</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  disabled={isLoggingOut}
-                  className="rounded-2xl border border-rose-300/20 bg-rose-400/10 px-4 py-2 text-sm font-semibold text-rose-100 transition hover:bg-rose-400/20 disabled:opacity-50"
-                >
+                <Button onClick={handleLogout} disabled={isLoggingOut} variant="destructive" size="lg">
                   {isLoggingOut ? "로그아웃 중..." : "로그아웃"}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -301,20 +299,12 @@ export default function StrategyAnalyzer({
                 <h2 className="mt-2 text-2xl font-bold text-white">로스터 선택</h2>
               </div>
               <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={handleSwap}
-                  className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-white/10"
-                >
+                <Button onClick={handleSwap} variant="outline" size="lg">
                   팀 뒤집기
-                </button>
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-white/10"
-                >
+                </Button>
+                <Button onClick={handleReset} variant="outline" size="lg">
                   초기화
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -354,18 +344,13 @@ export default function StrategyAnalyzer({
             />
 
             <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleGenerateReport}
-                disabled={isLoading}
-                className="rounded-2xl bg-linear-to-r from-cyan-300 via-sky-400 to-blue-600 px-6 py-3 text-sm font-bold text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
-              >
+              <Button onClick={handleGenerateReport} disabled={isLoading} size="lg" className="px-6">
                 {isLoading ? "리포트 생성 중..." : "전략 리포트 생성"}
-              </button>
+              </Button>
               {allyNicknames.length > 0 && enemyNicknames.length > 0 && (
                 <Link
                   href={`/matchup?a=${encodeURIComponent(allyNicknames.join(","))}&b=${encodeURIComponent(enemyNicknames.join(","))}`}
-                  className="rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
+                  className={buttonVariants({ variant: "outline", size: "lg" })}
                 >
                   공개 매치업 프리뷰로 보기 →
                 </Link>
@@ -434,10 +419,7 @@ function HeaderPill({ text }: { text: string }) {
 
 function AdminLink({ href, label }: { href: string; label: string }) {
   return (
-    <Link
-      href={href}
-      className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
-    >
+    <Link href={href} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "justify-start")}>
       {label}
     </Link>
   );
@@ -499,14 +481,15 @@ function RosterPanel({
         {nicknames.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {nicknames.map((nickname) => (
-              <button
+              <Button
                 key={nickname}
-                type="button"
                 onClick={() => onRemove(nickname)}
-                className={`rounded-full border px-3 py-2 text-sm font-medium transition hover:brightness-110 cursor-pointer ${tone.chip}`}
+                variant="outline"
+                size="sm"
+                className={`rounded-full ${tone.chip}`}
               >
                 {nickname}
-              </button>
+              </Button>
             ))}
           </div>
         ) : (
@@ -517,12 +500,12 @@ function RosterPanel({
       </div>
 
       <div className="space-y-3">
-        <input
+        <Input
           type="text"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="닉네임 또는 이름 검색"
-          className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${tone.input}`}
+          className={tone.input}
         />
 
         {isFull ? (
@@ -532,15 +515,16 @@ function RosterPanel({
         ) : candidates.length > 0 ? (
           <div className="grid max-h-64 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
             {candidates.map((player) => (
-              <button
+              <Button
                 key={player.id}
-                type="button"
                 onClick={() => onPick(player.nickname)}
-                className={`rounded-2xl border px-4 py-3 text-left transition ${tone.candidate}`}
+                variant="outline"
+                size="tile"
+                className={tone.candidate}
               >
                 <p className="text-sm font-semibold text-white">{player.nickname}</p>
                 <p className={`mt-1 text-xs ${tone.meta}`}>{player.name}</p>
-              </button>
+              </Button>
             ))}
           </div>
         ) : (
@@ -582,20 +566,17 @@ function MapSelectionPanel({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
+          <Button
             onClick={() => onPickRandom(3)}
-            className="rounded-full border border-violet-300/30 bg-violet-400/15 px-3 py-1.5 text-xs font-semibold text-violet-100 transition hover:bg-violet-400/25"
+            variant="outline"
+            size="sm"
+            className="rounded-full border-violet-300/30 bg-violet-400/15 text-violet-100 hover:bg-violet-400/25"
           >
             🎲 랜덤 3맵 뽑기
-          </button>
-          <button
-            type="button"
-            onClick={() => onPickRandom(5)}
-            className="rounded-full border border-violet-300/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
-          >
+          </Button>
+          <Button onClick={() => onPickRandom(5)} variant="outline" size="sm" className="rounded-full">
             🎲 랜덤 5맵
-          </button>
+          </Button>
           <span className="rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs text-slate-200">
             {selectedMaps.length}/{MAX_SELECTED_MAPS}
           </span>
@@ -606,14 +587,15 @@ function MapSelectionPanel({
         {selectedMaps.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {selectedMaps.map((map) => (
-              <button
+              <Button
                 key={map}
-                type="button"
                 onClick={() => onRemove(map)}
-                className="rounded-full border border-violet-300/20 bg-violet-400/10 px-3 py-2 text-sm font-medium text-violet-50 transition hover:brightness-110"
+                variant="outline"
+                size="sm"
+                className="rounded-full border-violet-300/20 bg-violet-400/10 text-violet-50 hover:bg-violet-400/20"
               >
                 {getMapName(map)}
-              </button>
+              </Button>
             ))}
           </div>
         ) : (
@@ -624,12 +606,12 @@ function MapSelectionPanel({
       </div>
 
       <div className="space-y-3">
-        <input
+        <Input
           type="text"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="맵 이름 검색"
-          className="w-full rounded-2xl border border-violet-300/20 bg-violet-400/6 px-4 py-3 text-sm text-violet-50 outline-none transition placeholder:text-violet-100/45 focus:border-violet-200/40"
+          className="border-violet-300/20 bg-violet-400/6"
         />
 
         {isFull ? (
@@ -639,14 +621,15 @@ function MapSelectionPanel({
         ) : options.length > 0 ? (
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {options.map((option) => (
-              <button
+              <Button
                 key={option.value}
-                type="button"
                 onClick={() => onPick(option.value)}
-                className="rounded-2xl border border-violet-300/16 bg-violet-400/8 px-4 py-3 text-left text-sm font-semibold text-white transition hover:border-violet-200/35 hover:bg-violet-400/14"
+                variant="outline"
+                size="tile"
+                className="border-violet-300/16 bg-violet-400/8 text-sm font-semibold text-white hover:border-violet-200/35 hover:bg-violet-400/14"
               >
                 {option.label}
-              </button>
+              </Button>
             ))}
           </div>
         ) : (
@@ -687,20 +670,12 @@ function MatchupHeadline({
               메타 패치 {metaPatch}
             </span>
           )}
-          <button
-            type="button"
-            onClick={onSwapAndRerun}
-            className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
-          >
+          <Button onClick={onSwapAndRerun} variant="outline" size="sm">
             상대 시점으로 즉시 전환
-          </button>
-          <button
-            type="button"
-            onClick={onCopyBriefing}
-            className="rounded-xl border border-cyan-300/30 bg-cyan-400/15 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-400/25"
-          >
+          </Button>
+          <Button onClick={onCopyBriefing} variant="accent" size="sm">
             작전 요약 복사
-          </button>
+          </Button>
           <p className="text-xs text-slate-400">{formatDateTime(generatedAt)} 생성</p>
         </div>
       </div>

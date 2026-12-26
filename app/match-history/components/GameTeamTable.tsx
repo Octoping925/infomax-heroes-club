@@ -8,6 +8,7 @@ import { Kda } from "./Kda";
 import { Ban } from "./Ban";
 import { DamageBar } from "@/components/DamageBar";
 import { Rank } from "./Rank";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type GameTeamBan = MatchHistoryItem["games"][number]["teams"][number]["bans"][number];
 
@@ -61,24 +62,24 @@ export function GameTeamTable({ title, level, result, bans, members, side }: Gam
       <Ban bans={bans} />
 
       <div className="overflow-x-auto scrollbar-hide">
-        <table className="w-full text-md min-w-[540px] whitespace-nowrap">
-          <thead>
-            <tr className="text-base text-gray-300 tracking-tighter border-b border-white/5">
-              <th className="pb-2 text-left font-bold w-8"></th>
-              <th className="pb-2 text-left font-bold w-auto min-w-40"></th>
-              <th className="pb-2 text-center font-bold w-26">OP Score</th>
-              <th className="pb-2 text-center font-bold w-36">K/D/T</th>
-              <th className="pb-2 text-center font-bold w-20">피해량</th>
-              <th className="pb-2 text-center font-bold w-20">받은 피해량</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/5">
+        <Table className="text-md min-w-[540px] whitespace-nowrap">
+          <TableHeader>
+            <TableRow className="text-base text-gray-300 tracking-tighter border-b border-white/5">
+              <TableHead className="pb-2 font-bold w-8"></TableHead>
+              <TableHead className="pb-2 font-bold w-auto min-w-40"></TableHead>
+              <TableHead className="pb-2 text-center font-bold w-26">OP Score</TableHead>
+              <TableHead className="pb-2 text-center font-bold w-36">K/D/T</TableHead>
+              <TableHead className="pb-2 text-center font-bold w-20">피해량</TableHead>
+              <TableHead className="pb-2 text-center font-bold w-20">받은 피해량</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-white/5">
             {members.map((member) => {
               const isBestOnTeam = Math.min(...members.map((m) => m.rank)) === member.rank;
 
               return (
-                <tr key={member.player.id}>
-                  <td className="py-2.5">
+                <TableRow key={member.player.id}>
+                  <TableCell className="py-2.5">
                     <div className="relative w-8 h-8 rounded-lg overflow-hidden">
                       <Image
                         src={HeroImage[member.hero]}
@@ -88,23 +89,23 @@ export function GameTeamTable({ title, level, result, bans, members, side }: Gam
                         className="object-cover"
                       />
                     </div>
-                  </td>
-                  <td className="py-2.5 px-2">
+                  </TableCell>
+                  <TableCell className="py-2.5 px-2">
                     <div className="font-bold text-gray-200 text-base whitespace-nowrap">{member.player.nickname}</div>
                     <div className="text-sm text-gray-500 font-medium">
                       {member.player.name} · {HeroRoleLabelMap[member.position]}
                     </div>
                     {member.talents.length > 0 && <TalentStrip talents={member.talents} />}
-                  </td>
+                  </TableCell>
 
-                  <td className="py-2.5 text-center">
+                  <TableCell className="py-2.5 text-center">
                     <span className="text-sm text-gray-300 font-bold tabular-nums mx-2">
                       {round(member.rankScore, 1)}
                     </span>
                     <Rank rank={member.rank} isWinnerTeam={result === "WIN"} isBestOnTeam={isBestOnTeam} />
-                  </td>
+                  </TableCell>
 
-                  <td className="py-2.5 text-center">
+                  <TableCell className="py-2.5 text-center">
                     <div className="flex flex-col items-center">
                       <div>
                         <span className="text-sm md:text-base font-bold text-gray-300 tabular-nums">
@@ -116,8 +117,8 @@ export function GameTeamTable({ title, level, result, bans, members, side }: Gam
                       </div>
                       <Kda deaths={member.deaths} takedowns={member.takedowns} />
                     </div>
-                  </td>
-                  <td className="py-2.5 text-right">
+                  </TableCell>
+                  <TableCell className="py-2.5 text-right">
                     <div className="flex flex-col items-center gap-1">
                       <span className="tabular-nums text-base font-bold text-gray-300">
                         {member.heroDamage ? commarize(member.heroDamage) : "-"}
@@ -128,8 +129,8 @@ export function GameTeamTable({ title, level, result, bans, members, side }: Gam
                         <div className="w-16 h-1 bg-white/5 rounded" />
                       )}
                     </div>
-                  </td>
-                  <td className="py-2.5 text-right">
+                  </TableCell>
+                  <TableCell className="py-2.5 text-right">
                     <div className="flex flex-col items-center gap-1">
                       <span className="tabular-nums text-base font-bold text-gray-300">
                         {member.damageTaken ? commarize(member.damageTaken) : "-"}
@@ -140,12 +141,12 @@ export function GameTeamTable({ title, level, result, bans, members, side }: Gam
                         <div className="w-16 h-1 bg-white/5 rounded" />
                       )}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

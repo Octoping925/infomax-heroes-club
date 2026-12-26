@@ -4,6 +4,8 @@ import type { Hero } from "@/domain/hots/models";
 import { HeroRoleLabelMap } from "@/domain/hots/models";
 import { HERO_CATALOG } from "@/domain/hots/constants";
 import { HoneyIcon } from "./tier";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export interface HeroTierTableRow {
   readonly hero: Hero;
@@ -43,30 +45,30 @@ export function HeroTierTable({
   readonly onHeroClick?: (hero: Hero) => void;
 }) {
   return (
-    <div className="rounded-[14px] border border-white/10 bg-white/3 px-2 py-3 sm:px-4">
-      <table className="w-full text-sm lg:text-base">
-        <thead className="text-xs text-gray-400 lg:text-sm">
-          <tr>
-            <th className="w-8 px-1 py-2 text-right font-medium sm:px-2">#</th>
-            <th className="w-12 px-1 py-2 text-center font-medium">티어</th>
-            <th className="px-1 py-2 sm:px-2 text-left font-medium">영웅</th>
-            <th className="px-1 py-2 sm:px-2 text-right font-medium">승률</th>
-            <th className="px-1 py-2 sm:px-2 text-right font-medium">픽률</th>
-            <th className="px-1 py-2 sm:px-2 text-right font-medium">밴률</th>
-            <th className="px-1 py-2 sm:px-2 text-right font-medium max-sm:hidden">티어 점수</th>
-          </tr>
-        </thead>
-        <tbody className="tabular-nums">
+    <Card className="px-2 py-3 sm:px-4">
+      <Table className="lg:text-base">
+        <TableHeader className="lg:text-sm">
+          <TableRow>
+            <TableHead className="w-8 px-1 py-2 text-right sm:px-2">#</TableHead>
+            <TableHead className="w-12 px-1 py-2 text-center">티어</TableHead>
+            <TableHead className="px-1 py-2 sm:px-2">영웅</TableHead>
+            <TableHead className="px-1 py-2 sm:px-2 text-right">승률</TableHead>
+            <TableHead className="px-1 py-2 sm:px-2 text-right">픽률</TableHead>
+            <TableHead className="px-1 py-2 sm:px-2 text-right">밴률</TableHead>
+            <TableHead className="px-1 py-2 sm:px-2 text-right max-sm:hidden">티어 점수</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row) => {
             const hero = HERO_CATALOG[row.hero];
 
             return (
-              <tr key={row.hero} className="border-t border-white/6">
-                <td className="px-1 py-2 text-right text-gray-400 sm:px-2">{row.rank}</td>
-                <td className="px-1 py-2">
+              <TableRow key={row.hero} className="border-t border-white/6">
+                <TableCell className="px-1 py-2 text-right text-gray-400 sm:px-2">{row.rank}</TableCell>
+                <TableCell className="px-1 py-2">
                   <div className="flex justify-center whitespace-nowrap text-xs text-gray-400">{row.tier}</div>
-                </td>
-                <td className="px-1 py-2 sm:px-2">
+                </TableCell>
+                <TableCell className="px-1 py-2 sm:px-2">
                   <HeroCell onClick={onHeroClick && (() => onHeroClick(row.hero))}>
                     <div className="relative shrink-0">
                       <Image
@@ -90,23 +92,23 @@ export function HeroTierTable({
                       <div className="text-xs text-gray-400 lg:text-sm">{HeroRoleLabelMap[hero.role]}</div>
                     </div>
                   </HeroCell>
-                </td>
-                <td className="whitespace-nowrap px-1 py-2 text-right sm:px-2">
+                </TableCell>
+                <TableCell className="whitespace-nowrap px-1 py-2 text-right sm:px-2">
                   <div
                     className={`font-semibold ${row.winRate === undefined ? "text-white" : row.winRate >= 50 ? "text-emerald-200" : "text-rose-200"}`}
                   >
                     {row.win}
                   </div>
                   {row.games !== undefined && <div className="text-xs text-gray-400 lg:text-sm">{row.games}경기</div>}
-                </td>
-                <td className="px-1 py-2 sm:px-2 text-right text-gray-200">{row.pick}</td>
-                <td className="px-1 py-2 sm:px-2 text-right text-gray-200">{row.ban}</td>
-                <td className="px-1 py-2 sm:px-2 text-right text-gray-200 max-sm:hidden">{row.score}</td>
-              </tr>
+                </TableCell>
+                <TableCell className="px-1 py-2 sm:px-2 text-right text-gray-200">{row.pick}</TableCell>
+                <TableCell className="px-1 py-2 sm:px-2 text-right text-gray-200">{row.ban}</TableCell>
+                <TableCell className="px-1 py-2 sm:px-2 text-right text-gray-200 max-sm:hidden">{row.score}</TableCell>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </Card>
   );
 }

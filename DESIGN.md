@@ -205,6 +205,8 @@ Soft, consistent corners scaled to element size: 14px panels (16px on older /sta
 
 ## Components
 
+The primitives live in `components/ui/` (shadcn on Base UI). Their variants encode the rules below, and `app/globals.css` maps these colours to the shadcn tokens. There is no light theme.
+
 ### Buttons (segment switches)
 - **Shape:** 8px segments inside a 12px track with 4px padding on 5%-white.
 - **Shell primary:** selected is solid selection cyan with black text, 14px medium; unselected is gray-300 text, hover 10%-white fill and white text.

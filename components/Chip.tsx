@@ -1,3 +1,5 @@
+import { Badge } from "@/components/ui/badge";
+
 const TEXT_SIZE_CLASSES = {
   "3xs": "text-[10px]",
   "2xs": "text-[11px]",
@@ -15,9 +17,5 @@ interface ChipProps {
 }
 
 export function Chip({ children, bold = false, textSize = "sm", className = "" }: ChipProps) {
-  return (
-    <span className={`px-2 py-0.5 rounded ${TEXT_SIZE_CLASSES[textSize]} ${bold ? "font-bold" : ""} ${className}`}>
-      {children}
-    </span>
-  );
+  return <Badge className={`${TEXT_SIZE_CLASSES[textSize]} ${bold ? "font-bold" : ""} ${className}`}>{children}</Badge>;
 }

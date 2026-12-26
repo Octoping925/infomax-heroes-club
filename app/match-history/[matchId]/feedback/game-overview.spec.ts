@@ -45,8 +45,22 @@ describe("buildGameOverview", () => {
           teamLevel: 21,
           bans: [],
           members: [
-            makeMember({ kills: 6, deaths: 2, heroDamage: 60_000, siegeDamage: 80_000, healingDone: 0, experienceContribution: 12_000 }),
-            makeMember({ kills: 4, deaths: 1, heroDamage: 20_000, siegeDamage: 40_000, healingDone: 75_000, experienceContribution: 8_000 }),
+            makeMember({
+              kills: 6,
+              deaths: 2,
+              heroDamage: 60_000,
+              siegeDamage: 80_000,
+              healingDone: 0,
+              experienceContribution: 12_000,
+            }),
+            makeMember({
+              kills: 4,
+              deaths: 1,
+              heroDamage: 20_000,
+              siegeDamage: 40_000,
+              healingDone: 75_000,
+              experienceContribution: 8_000,
+            }),
           ],
         },
         {
@@ -56,7 +70,14 @@ describe("buildGameOverview", () => {
           teamLevel: 19,
           bans: [],
           members: [
-            makeMember({ kills: 3, deaths: 5, heroDamage: 40_000, siegeDamage: 60_000, healingDone: 25_000, experienceContribution: 10_000 }),
+            makeMember({
+              kills: 3,
+              deaths: 5,
+              heroDamage: 40_000,
+              siegeDamage: 60_000,
+              healingDone: 25_000,
+              experienceContribution: 10_000,
+            }),
           ],
         },
       ],

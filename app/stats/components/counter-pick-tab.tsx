@@ -7,6 +7,12 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import { useHeroCounterPicks } from "../hooks/useHeroCounterPicks";
 import { recommendDraftPicks } from "./draft-counter-logic";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Toggle } from "@/components/ui/toggle";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface CounterPickTabProps {
   readonly onSelectPlayer?: (playerId: string) => void;
@@ -73,9 +79,7 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
   const pickerCandidates = useMemo(() => {
     const q = pickerQuery.trim().toLowerCase();
     const base = q
-      ? ALL_HERO_OPTIONS.filter(
-          (item) => item.nameKo.toLowerCase().includes(q) || item.hero.toLowerCase().includes(q),
-        )
+      ? ALL_HERO_OPTIONS.filter((item) => item.nameKo.toLowerCase().includes(q) || item.hero.toLowerCase().includes(q))
       : data.heroes.slice(0, 15).map((h) => ({
           hero: h.hero,
           nameKo: HERO_CATALOG[h.hero].nameKo,
@@ -143,40 +147,16 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
   const hasSimCriteria = Boolean(selectedMap || enemyHeroes.length > 0 || allyHeroes.length > 0);
 
   return (
-    <div className="space-y-5">
+    <Tabs value={subTab} onValueChange={setSubTab} className="space-y-5">
       {/* 서브 탭: 한 화면에 하나의 작업만 집중 */}
-      <div
-        className="grid w-full grid-cols-2 rounded-xl border border-white/10 bg-white/3 p-1 sm:inline-flex sm:w-auto"
-        role="tablist"
-        aria-label="드래프트 도구 보기"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subTab === "simulator"}
-          onClick={() => setSubTab("simulator")}
-          className={`min-h-10 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-4 sm:text-sm ${
-            subTab === "simulator" ? "bg-cyan-500 text-black" : "text-gray-300 hover:text-white"
-          }`}
-        >
-          조합 대응 시뮬레이터
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subTab === "catalog"}
-          onClick={() => setSubTab("catalog")}
-          className={`min-h-10 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-4 sm:text-sm ${
-            subTab === "catalog" ? "bg-cyan-500 text-black" : "text-gray-300 hover:text-white"
-          }`}
-        >
-          영웅별 상성 도감
-        </button>
-      </div>
+      <TabsList aria-label="드래프트 도구 보기">
+        <TabsTrigger value="simulator">조합 대응 시뮬레이터</TabsTrigger>
+        <TabsTrigger value="catalog">영웅별 상성 도감</TabsTrigger>
+      </TabsList>
 
       {/* 1. 조합 대응 추천 시뮬레이터 */}
-      {subTab === "simulator" && (
-        <section className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-5 space-y-4">
+      <TabsContent value="simulator">
+        <Card render={<section />} className="p-3.5 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-white">조합 대응 추천 시뮬레이터</h3>
@@ -185,18 +165,18 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
               </p>
             </div>
             {hasSimCriteria && (
-              <button
-                type="button"
+              <Button
                 onClick={() => {
                   setSelectedMap("");
                   setEnemyHeroes([]);
                   setAllyHeroes([]);
                   setSimRoleFilter("ALL");
                 }}
-                className="min-h-9 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white"
+                variant="outline"
+                size="sm"
               >
                 선택 초기화
-              </button>
+              </Button>
             )}
           </div>
 
@@ -206,44 +186,36 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <label className="space-y-1">
                   <span className="block text-xs font-medium text-gray-400">전장 (선택)</span>
-                  <select
+                  <NativeSelect
                     aria-label="전장 선택"
                     value={selectedMap}
                     onChange={(event) => setSelectedMap(event.target.value as GameMap | "")}
-                    className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                    size="sm"
+                    className="w-full"
                   >
-                    <option value="">전장 무관</option>
+                    <NativeSelectOption value="">전장 무관</NativeSelectOption>
                     {MAP_OPTIONS.map((opt) => (
-                      <option key={opt.map} value={opt.map}>
+                      <NativeSelectOption key={opt.map} value={opt.map}>
                         {opt.label}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
 
                 <div className="space-y-1">
                   <span className="block text-xs font-medium text-gray-400">추가할 팀</span>
                   <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/10 bg-white/4 p-0.5">
-                    <button
-                      type="button"
-                      aria-pressed={activeSide === "enemy"}
-                      onClick={() => setActiveSide("enemy")}
-                      className={`min-h-9 rounded-md text-xs font-semibold transition-colors ${
-                        activeSide === "enemy" ? "bg-rose-500 text-white" : "text-gray-300 hover:text-white"
-                      }`}
+                    <Toggle
+                      pressed={activeSide === "enemy"}
+                      onPressedChange={() => setActiveSide("enemy")}
+                      size="sm"
+                      className="data-pressed:bg-rose-500 data-pressed:text-white"
                     >
                       상대 ({enemyHeroes.length}/5)
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={activeSide === "ally"}
-                      onClick={() => setActiveSide("ally")}
-                      className={`min-h-9 rounded-md text-xs font-semibold transition-colors ${
-                        activeSide === "ally" ? "bg-cyan-500 text-black" : "text-gray-300 hover:text-white"
-                      }`}
-                    >
+                    </Toggle>
+                    <Toggle pressed={activeSide === "ally"} onPressedChange={() => setActiveSide("ally")} size="sm">
                       아군 ({allyHeroes.length}/4)
-                    </button>
+                    </Toggle>
                   </div>
                 </div>
               </div>
@@ -257,11 +229,12 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                   ) : (
                     <div className="flex flex-wrap gap-1.5">
                       {enemyHeroes.map((hero) => (
-                        <button
+                        <Button
                           key={hero}
-                          type="button"
                           onClick={() => setEnemyHeroes((prev) => prev.filter((h) => h !== hero))}
-                          className="inline-flex items-center gap-1 rounded-full border border-rose-400/35 bg-rose-500/15 py-0.5 pl-1 pr-2 text-xs text-rose-100 hover:bg-rose-500/25"
+                          variant="outline"
+                          size="inline"
+                          className="inline-flex items-center gap-1 rounded-full border border-rose-400/35 bg-rose-500/15 py-0.5 pr-2 pl-1 text-xs text-rose-100 hover:bg-rose-500/25"
                         >
                           <Image
                             src={HERO_CATALOG[hero].image}
@@ -271,8 +244,10 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                             className="h-4.5 w-4.5 rounded-full object-cover"
                           />
                           <span>{HERO_CATALOG[hero].nameKo}</span>
-                          <span aria-hidden="true" className="text-rose-300">×</span>
-                        </button>
+                          <span aria-hidden="true" className="text-rose-300">
+                            ×
+                          </span>
+                        </Button>
                       ))}
                     </div>
                   )}
@@ -285,11 +260,12 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                   ) : (
                     <div className="flex flex-wrap gap-1.5">
                       {allyHeroes.map((hero) => (
-                        <button
+                        <Button
                           key={hero}
-                          type="button"
                           onClick={() => setAllyHeroes((prev) => prev.filter((h) => h !== hero))}
-                          className="inline-flex items-center gap-1 rounded-full border border-cyan-400/35 bg-cyan-500/15 py-0.5 pl-1 pr-2 text-xs text-cyan-100 hover:bg-cyan-500/25"
+                          variant="outline"
+                          size="inline"
+                          className="inline-flex items-center gap-1 rounded-full border border-cyan-400/35 bg-cyan-500/15 py-0.5 pr-2 pl-1 text-xs text-cyan-100 hover:bg-cyan-500/25"
                         >
                           <Image
                             src={HERO_CATALOG[hero].image}
@@ -299,8 +275,10 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                             className="h-4.5 w-4.5 rounded-full object-cover"
                           />
                           <span>{HERO_CATALOG[hero].nameKo}</span>
-                          <span aria-hidden="true" className="text-cyan-300">×</span>
-                        </button>
+                          <span aria-hidden="true" className="text-cyan-300">
+                            ×
+                          </span>
+                        </Button>
                       ))}
                     </div>
                   )}
@@ -309,24 +287,25 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
 
               {/* 영웅 빠른 검색 피커 (모바일 높이 제한) */}
               <div className="space-y-2">
-                <input
+                <Input
                   type="search"
                   value={pickerQuery}
                   onChange={(event) => setPickerQuery(event.target.value)}
                   placeholder={`${activeSide === "enemy" ? "상대" : "아군"} 영웅 검색 (예: 디아블로, 발라)`}
                   aria-label="조합에 추가할 영웅 검색"
-                  className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs text-white placeholder:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                  className="min-h-10 text-xs"
                 />
                 <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto pr-1 sm:max-h-none">
                   {pickerCandidates.map((item) => {
                     const disabled = pickedSet.has(item.hero);
                     return (
-                      <button
+                      <Button
                         key={item.hero}
-                        type="button"
                         disabled={disabled}
                         onClick={() => handleAddHero(item.hero)}
-                        className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-gray-200 transition hover:border-cyan-400/50 hover:bg-white/10 disabled:opacity-35"
+                        variant="outline"
+                        size="xs"
+                        className="gap-1.5 rounded-lg px-2 font-normal"
                       >
                         <Image
                           src={item.image}
@@ -336,7 +315,7 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                           className="h-4.5 w-4.5 rounded-full object-cover"
                         />
                         <span>{item.nameKo}</span>
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -349,19 +328,16 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                 <h4 className="text-sm font-bold text-white">추천 픽 TOP {recommendations.length || 8}</h4>
                 <div className="flex gap-1 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
                   {ROLE_OPTIONS.map((opt) => (
-                    <button
+                    <Toggle
                       key={opt.value}
-                      type="button"
-                      aria-pressed={simRoleFilter === opt.value}
-                      onClick={() => setSimRoleFilter(opt.value)}
-                      className={`min-h-8 shrink-0 whitespace-nowrap rounded-md border px-2 text-[11px] font-semibold transition-colors ${
-                        simRoleFilter === opt.value
-                          ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
-                          : "border-white/10 bg-white/4 text-gray-400 hover:text-white"
-                      }`}
+                      pressed={simRoleFilter === opt.value}
+                      onPressedChange={() => setSimRoleFilter(opt.value)}
+                      variant="outline"
+                      size="xs"
+                      className="shrink-0 px-2 text-[11px]"
                     >
                       {opt.label}
-                    </button>
+                    </Toggle>
                   ))}
                 </div>
               </div>
@@ -399,7 +375,8 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                             <div className="min-w-0">
                               <p className="truncate text-sm font-bold text-white">{entry.nameKo}</p>
                               <p className="text-[11px] tabular-nums text-gray-400">
-                                {ROLE_SHORT_LABEL[entry.role]} · 기본 {formatNumber(hero.baseWinRate)}% ({hero.totalGames}판)
+                                {ROLE_SHORT_LABEL[entry.role]} · 기본 {formatNumber(hero.baseWinRate)}% (
+                                {hero.totalGames}판)
                               </p>
                             </div>
                           </div>
@@ -419,9 +396,7 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                             <span
                               key={`${reason.kind}-${reason.label}`}
                               className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
-                                reason.positive
-                                  ? "bg-emerald-500/15 text-emerald-200"
-                                  : "bg-rose-500/15 text-rose-200"
+                                reason.positive ? "bg-emerald-500/15 text-emerald-200" : "bg-rose-500/15 text-rose-200"
                               }`}
                             >
                               {reason.label} {reason.valueText}
@@ -433,15 +408,16 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                           <div className="mt-auto flex flex-wrap items-center gap-1 border-t border-white/8 pt-2 text-[11px] text-gray-400">
                             <span>장인</span>
                             {hero.masters.slice(0, 2).map((master) => (
-                              <button
+                              <Button
                                 key={master.playerId}
-                                type="button"
                                 disabled={!onSelectPlayer}
                                 onClick={() => onSelectPlayer?.(master.playerId)}
-                                className="rounded bg-white/8 px-1.5 py-0.5 text-[10px] font-semibold text-gray-200 hover:bg-cyan-500/20 hover:text-cyan-100 disabled:cursor-default"
+                                variant="outline"
+                                size="inline"
+                                className="bg-white/8 px-1.5 py-0.5 text-[10px] font-semibold"
                               >
                                 {master.playerNickname} {master.winRate}%
-                              </button>
+                              </Button>
                             ))}
                           </div>
                         )}
@@ -452,13 +428,13 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
               )}
             </div>
           </div>
-        </section>
-      )}
+        </Card>
+      </TabsContent>
 
       {/* 2. 영웅별 상성 도감 */}
-      {subTab === "catalog" && (
+      <TabsContent value="catalog">
         <section className="space-y-4">
-          <div className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-4 space-y-3.5">
+          <Card className="p-3.5 sm:p-4 space-y-3.5">
             <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div>
                 <h3 className="text-base font-bold text-white">영웅별 상성 도감</h3>
@@ -471,89 +447,81 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                 role="group"
                 aria-label="상성 방향"
               >
-                <button
-                  type="button"
-                  aria-pressed={catalogDirection === "counters"}
-                  onClick={() => setCatalogDirection("counters")}
-                  className={`min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors ${
-                    catalogDirection === "counters" ? "bg-rose-500 text-white" : "text-gray-300 hover:text-white"
-                  }`}
+                <Toggle
+                  pressed={catalogDirection === "counters"}
+                  onPressedChange={() => setCatalogDirection("counters")}
+                  size="sm"
+                  className="data-pressed:bg-rose-500 data-pressed:text-white"
                 >
                   카운터 당하는 상대
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={catalogDirection === "strongAgainst"}
-                  onClick={() => setCatalogDirection("strongAgainst")}
-                  className={`min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors ${
-                    catalogDirection === "strongAgainst" ? "bg-emerald-500 text-black" : "text-gray-300 hover:text-white"
-                  }`}
+                </Toggle>
+                <Toggle
+                  pressed={catalogDirection === "strongAgainst"}
+                  onPressedChange={() => setCatalogDirection("strongAgainst")}
+                  size="sm"
+                  className="data-pressed:bg-emerald-500"
                 >
                   잘 잡는 상대 (우세)
-                </button>
+                </Toggle>
               </div>
             </div>
 
             <div className="grid gap-2 border-t border-white/10 pt-3 sm:grid-cols-2 lg:grid-cols-4">
-              <input
+              <Input
                 type="search"
                 value={catalogQuery}
                 onChange={(event) => setCatalogQuery(event.target.value)}
                 placeholder="영웅 검색 (예: 겐지, 리밍)"
                 aria-label="도감 영웅 검색"
-                className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-3 text-xs text-white placeholder:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                className="min-h-10 text-xs"
               />
 
               <div className="grid grid-cols-2 gap-2 sm:contents">
-                <select
+                <NativeSelect
                   aria-label="도감 포지션 필터"
                   value={catalogRole}
                   onChange={(event) => setCatalogRole(event.target.value as HeroRole | "ALL")}
-                  className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-2.5 text-xs font-medium text-white sm:px-3"
+                  size="sm"
+                  className="w-full"
                 >
                   {ROLE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
+                    <NativeSelectOption key={opt.value} value={opt.value}>
                       포지션: {opt.label}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
 
-                <select
+                <NativeSelect
                   aria-label="도감 정렬"
                   value={catalogSort}
                   onChange={(event) => setCatalogSort(event.target.value as CatalogSort)}
-                  className="min-h-10 w-full rounded-lg border border-white/15 bg-[#0a0a12] px-2.5 text-xs font-medium text-white sm:px-3"
+                  size="sm"
+                  className="w-full"
                 >
-                  <option value="games">많이 픽된 순</option>
-                  <option value="winRate">기본 승률 순</option>
-                  <option value="impact">상성 격차 큰 순</option>
-                </select>
+                  <NativeSelectOption value="games">많이 픽된 순</NativeSelectOption>
+                  <NativeSelectOption value="winRate">기본 승률 순</NativeSelectOption>
+                  <NativeSelectOption value="impact">상성 격차 큰 순</NativeSelectOption>
+                </NativeSelect>
               </div>
 
               <div className="grid grid-cols-4 gap-1.5">
                 {MIN_GAME_PRESETS.map((count) => (
-                  <button
+                  <Toggle
                     key={count}
-                    type="button"
-                    aria-pressed={minGames === count}
-                    onClick={() => setMinGames(count)}
-                    className={`min-h-10 rounded-lg border px-2 text-xs font-semibold tabular-nums transition-colors ${
-                      minGames === count
-                        ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
-                        : "border-white/10 bg-white/4 text-gray-300 hover:bg-white/10"
-                    }`}
+                    pressed={minGames === count}
+                    onPressedChange={() => setMinGames(count)}
+                    variant="outline"
+                    className="px-2 tabular-nums"
                   >
                     {count}+
-                  </button>
+                  </Toggle>
                 ))}
               </div>
             </div>
-          </div>
+          </Card>
 
           {catalogRows.length === 0 ? (
-            <div className="rounded-[14px] border border-white/10 bg-white/3 py-12 text-center text-sm text-gray-400">
-              조건에 맞는 영웅 상성 데이터가 없습니다.
-            </div>
+            <Card className="py-12 text-center text-sm text-gray-400">조건에 맞는 영웅 상성 데이터가 없습니다.</Card>
           ) : (
             <div className="space-y-3">
               {catalogRows.map((hero) => {
@@ -562,10 +530,7 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                 const isCounterView = catalogDirection === "counters";
 
                 return (
-                  <article
-                    key={hero.hero}
-                    className="rounded-[14px] border border-white/10 bg-white/3 p-3.5 sm:p-4 space-y-3"
-                  >
+                  <Card render={<article />} key={hero.hero} className="p-3.5 sm:p-4 space-y-3">
                     <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3">
                         <Image
@@ -599,15 +564,16 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                         <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-400">
                           <span>장인</span>
                           {hero.masters.map((master) => (
-                            <button
+                            <Button
                               key={master.playerId}
-                              type="button"
                               disabled={!onSelectPlayer}
                               onClick={() => onSelectPlayer?.(master.playerId)}
-                              className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-gray-200 hover:border-cyan-400/50 hover:text-cyan-200 disabled:cursor-default"
+                              variant="outline"
+                              size="inline"
+                              className="rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums"
                             >
                               {master.playerNickname} {master.winRate}%
-                            </button>
+                            </Button>
                           ))}
                         </div>
                       )}
@@ -643,9 +609,7 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                             </div>
                             <div className="shrink-0 text-right tabular-nums">
                               <p
-                                className={`text-sm font-bold ${
-                                  isCounterView ? "text-rose-200" : "text-emerald-200"
-                                }`}
+                                className={`text-sm font-bold ${isCounterView ? "text-rose-200" : "text-emerald-200"}`}
                               >
                                 {delta >= 0 ? `+${formatNumber(delta)}` : formatNumber(delta)}%p
                               </p>
@@ -655,13 +619,13 @@ export function CounterPickTab({ onSelectPlayer }: CounterPickTabProps) {
                         );
                       })}
                     </div>
-                  </article>
+                  </Card>
                 );
               })}
             </div>
           )}
         </section>
-      )}
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }

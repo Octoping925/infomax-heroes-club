@@ -8,6 +8,8 @@ import { Loading } from "@/components/Loading";
 import { StatsYearContext, useStatsYearFilter } from "../hooks/useStatsYearFilter";
 import { StatsErrorBoundary } from "./StatsErrorBoundary";
 import { isPlayerVisibleForStatsYear } from "@/domain/hots/utils/player-withdrawal";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Toggle } from "@/components/ui/toggle";
 
 const TeamSwitchChart = lazy(() =>
   import("./team-switch-chart").then((module) => ({ default: module.TeamSwitchChart })),
@@ -220,38 +222,32 @@ export function StatsPageLayout({ players, availableYears }: Props) {
           <nav aria-label="통계 탐색" className="min-w-0">
             <div className="flex gap-1 overflow-x-auto border-b border-white/10 lg:flex-col lg:overflow-visible lg:border-b-0">
               {GROUPS.map((group) => (
-                <button
+                <Toggle
                   key={group.id}
-                  type="button"
-                  onClick={() => handleTabSelect(TABS.find((tab) => tab.group === group.id)!.id)}
-                  className={`shrink-0 whitespace-nowrap border-b-2 px-4 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 lg:border-b-0 lg:px-3 ${
-                    selectedTab.group === group.id
-                      ? "border-cyan-400 text-white lg:bg-white/10"
-                      : "border-transparent text-gray-400 hover:bg-white/5 hover:text-white"
-                  }`}
-                  aria-pressed={selectedTab.group === group.id}
+                  onPressedChange={() => handleTabSelect(TABS.find((tab) => tab.group === group.id)!.id)}
+                  variant="line"
+                  size="lg"
+                  className="px-4 py-3 hover:bg-white/5 lg:justify-start lg:border-b-0 lg:px-3 lg:data-pressed:bg-white/10"
+                  pressed={selectedTab.group === group.id}
                 >
                   {group.label}
-                </button>
+                </Toggle>
               ))}
             </div>
           </nav>
           <main className="min-w-0">
             <div className="flex gap-4 overflow-x-auto border-b border-white/10 sm:gap-6">
               {TABS.filter((tab) => tab.group === selectedTab.group).map((tab) => (
-                <button
+                <Toggle
                   key={tab.id}
-                  type="button"
-                  onClick={() => handleTabSelect(tab.id)}
-                  className={`min-h-11 shrink-0 whitespace-nowrap border-b-2 py-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                    activeTab === tab.id
-                      ? "border-cyan-400 font-semibold text-white"
-                      : "border-transparent text-gray-400 hover:text-white"
-                  }`}
-                  aria-pressed={activeTab === tab.id}
+                  onPressedChange={() => handleTabSelect(tab.id)}
+                  variant="line"
+                  size="lg"
+                  className="px-0 py-3 font-normal data-pressed:font-semibold"
+                  pressed={activeTab === tab.id}
                 >
                   {tab.label}
-                </button>
+                </Toggle>
               ))}
             </div>
             <div className="flex flex-wrap items-end justify-between gap-3 pb-4 pt-5 sm:pb-5 sm:pt-7">
@@ -268,23 +264,23 @@ export function StatsPageLayout({ players, availableYears }: Props) {
                 </p>
               </div>
               {SHOW_PLAYER_SELECT_TABS.has(activeTab) && (
-                <select
+                <NativeSelect
                   value={selectedPlayer?.id ?? ""}
                   onChange={(event) => handleSelectPlayer(event.target.value)}
                   aria-label="플레이어 선택"
-                  className="min-h-11 max-w-52 rounded-lg border border-white/15 bg-[#0a0a12] px-3 py-2.5 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                  className="max-w-52"
                 >
                   {isSelectedPlayerHiddenFromDropdown && selectedPlayer && (
-                    <option value={selectedPlayer.id} hidden>
+                    <NativeSelectOption value={selectedPlayer.id} hidden>
                       {selectedPlayer.name} ({selectedPlayer.nickname}) · 탈퇴
-                    </option>
+                    </NativeSelectOption>
                   )}
                   {visiblePlayers.map((player) => (
-                    <option key={player.id} value={player.id}>
+                    <NativeSelectOption key={player.id} value={player.id}>
                       {player.name} ({player.nickname})
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               )}
             </div>
 
@@ -293,19 +289,15 @@ export function StatsPageLayout({ players, availableYears }: Props) {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="mr-2 text-xs font-semibold text-gray-400">기준 연도</span>
                   {statsYear.availableYears.map((year) => (
-                    <button
+                    <Toggle
                       key={year}
-                      type="button"
-                      onClick={() => statsYear.setSelectedYear(year)}
-                      className={`min-h-11 min-w-11 rounded-md px-3 py-1.5 text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                        statsYear.selectedYear === year
-                          ? "bg-cyan-500 text-black"
-                          : "text-gray-400 hover:bg-white/10 hover:text-white"
-                      }`}
-                      aria-pressed={statsYear.selectedYear === year}
+                      onPressedChange={() => statsYear.setSelectedYear(year)}
+                      size="lg"
+                      className="min-w-11 rounded-md px-3 py-1.5 font-medium tabular-nums"
+                      pressed={statsYear.selectedYear === year}
                     >
                       {year}
-                    </button>
+                    </Toggle>
                   ))}
                 </div>
               </div>

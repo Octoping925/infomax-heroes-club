@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { TopBar } from "@/components/TopBar";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
 
 interface Routine {
   readonly cadence: string;
@@ -123,16 +125,10 @@ export default function Home() {
                 격주 점심마다 5대5 내전을 하고, 경기 기록을 이 사이트에 남깁니다. 활동 멤버는 13명 이상입니다.
               </p>
               <div className="landing-sequence mt-8 flex flex-wrap gap-3" style={{ animationDelay: "280ms" }}>
-                <Link
-                  href="/stats"
-                  className={`inline-flex min-h-11 items-center rounded-lg bg-cyan-500 px-5 text-sm font-semibold text-black transition hover:bg-cyan-400 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-px ${focusRing}`}
-                >
+                <Link href="/stats" className={cn(buttonVariants({ size: "lg" }), "px-5")}>
                   통계 보기
                 </Link>
-                <Link
-                  href="/guide"
-                  className={`inline-flex min-h-11 items-center rounded-lg bg-white/5 px-5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/10 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-px ${focusRing}`}
-                >
+                <Link href="/guide" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "px-5")}>
                   입문 가이드 읽기
                 </Link>
               </div>

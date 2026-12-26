@@ -2,6 +2,8 @@ import { Loading } from "@/components/Loading";
 import { MAP_CATALOG } from "@/domain/hots/constants";
 import type { HeroMapRow } from "../rank-hero-maps";
 import { formatRate, type PageResult, SnapshotMeta, TierBadge } from "./tier-shared";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 interface HeroMapRankingSectionProps {
   readonly result: PageResult<HeroMapRow> | null;
@@ -33,45 +35,51 @@ export function HeroMapRankingSection({ result }: HeroMapRankingSectionProps) {
         </p>
       )}
       {result?.status === "ready" && result.rows.length > 0 && (
-        <div className="rounded-[14px] border border-white/10 bg-white/3 px-2 py-3 sm:px-4">
-          <table className="w-full text-sm lg:text-base">
-            <thead className="text-xs text-gray-400 lg:text-sm">
-              <tr>
-                <th className="w-8 px-1 py-2 text-right font-medium sm:px-2">#</th>
-                <th className="w-12 px-1 py-2 text-center font-medium">티어</th>
-                <th className="px-1 py-2 text-left font-medium sm:px-2">맵</th>
-                <th className="px-1 py-2 text-right font-medium sm:px-2">승률</th>
-                <th className="px-1 py-2 text-right font-medium sm:px-2">픽률</th>
-                <th className="px-1 py-2 text-right font-medium sm:px-2">밴률</th>
-                <th className="px-1 py-2 text-right font-medium max-sm:hidden sm:px-2">티어 점수</th>
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
+        <Card className="px-2 py-3 sm:px-4">
+          <Table className="lg:text-base">
+            <TableHeader className="lg:text-sm">
+              <TableRow>
+                <TableHead className="w-8 px-1 py-2 text-right sm:px-2">#</TableHead>
+                <TableHead className="w-12 px-1 py-2 text-center">티어</TableHead>
+                <TableHead className="px-1 py-2 sm:px-2">맵</TableHead>
+                <TableHead className="px-1 py-2 text-right sm:px-2">승률</TableHead>
+                <TableHead className="px-1 py-2 text-right sm:px-2">픽률</TableHead>
+                <TableHead className="px-1 py-2 text-right sm:px-2">밴률</TableHead>
+                <TableHead className="px-1 py-2 text-right max-sm:hidden sm:px-2">티어 점수</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {result.rows.map((row, index) => (
-                <tr key={row.map} className="border-t border-white/6">
-                  <td className="px-1 py-2 text-right text-gray-400 sm:px-2">{index + 1}</td>
-                  <td className="px-1 py-2">
+                <TableRow key={row.map} className="border-t border-white/6">
+                  <TableCell className="px-1 py-2 text-right text-gray-400 sm:px-2">{index + 1}</TableCell>
+                  <TableCell className="px-1 py-2">
                     <div className="flex justify-center whitespace-nowrap text-xs text-gray-400">
                       <TierBadge tier={row.tier} games={row.games} />
                     </div>
-                  </td>
-                  <td className="px-1 py-2 font-semibold text-white sm:px-2">{MAP_CATALOG[row.map].nameKo}</td>
-                  <td className="whitespace-nowrap px-1 py-2 text-right sm:px-2">
+                  </TableCell>
+                  <TableCell className="px-1 py-2 font-semibold text-white sm:px-2">
+                    {MAP_CATALOG[row.map].nameKo}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-1 py-2 text-right sm:px-2">
                     <div className={`font-semibold ${row.winRate >= 50 ? "text-emerald-200" : "text-rose-200"}`}>
                       {formatRate(row.winRate)}
                     </div>
                     <div className="text-xs text-gray-400 lg:text-sm">{row.games.toLocaleString("ko-KR")}경기</div>
-                  </td>
-                  <td className="px-1 py-2 text-right text-gray-200 sm:px-2">{formatRate(row.pickRate)}</td>
-                  <td className="px-1 py-2 text-right text-gray-200 sm:px-2">{formatRate(row.banRate)}</td>
-                  <td className="px-1 py-2 text-right text-gray-200 max-sm:hidden sm:px-2">
+                  </TableCell>
+                  <TableCell className="px-1 py-2 text-right text-gray-200 sm:px-2">
+                    {formatRate(row.pickRate)}
+                  </TableCell>
+                  <TableCell className="px-1 py-2 text-right text-gray-200 sm:px-2">
+                    {formatRate(row.banRate)}
+                  </TableCell>
+                  <TableCell className="px-1 py-2 text-right text-gray-200 max-sm:hidden sm:px-2">
                     {row.tierScore?.toFixed(1) ?? "-"}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
       )}
     </section>
   );

@@ -11,6 +11,13 @@ import type { MatchStatsResponse } from "@/app/api/matches/[matchId]/stats/route
 import type { PlayerListItem } from "@/app/api/players/route";
 import dayjs from "dayjs";
 import { diffFields, type FieldChange, formatChangeMessage } from "../change-summary";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useConfirm } from "@/components/ConfirmProvider";
+import { Spinner } from "@/components/ui/spinner";
 
 type EditableStatValue = number | "";
 
@@ -104,6 +111,7 @@ export default function MatchStatsPage() {
   const [baselineStats, setBaselineStats] = useState<Record<string, MemberStatInput>>({});
   const [baselineOrder, setBaselineOrder] = useState<ReadonlyArray<string>>([]);
   const [players, setPlayers] = useState<PlayerListItem[]>([]);
+  const confirm = useConfirm();
   const [saveResult, setSaveResult] = useState<SaveResult>({ status: "idle" });
   const [isLoadingMatches, setIsLoadingMatches] = useState<boolean>(false);
   const [isLoadingStats, setIsLoadingStats] = useState<boolean>(false);
@@ -269,12 +277,12 @@ export default function MatchStatsPage() {
       const numberOf = (ids: ReadonlyArray<string>) => ids.map((id) => baselineOrder.indexOf(id) + 1).join(",");
       changes.push({ label: "경기 순서", from: numberOf(baselineOrder), to: numberOf(currentOrder) });
     }
-    const message = formatChangeMessage(changes);
-    if (!message) {
+    const changeSummary = formatChangeMessage(changes);
+    if (!changeSummary) {
       setSaveResult({ status: "error", message: "변경 사항이 없습니다." });
       return;
     }
-    if (!window.confirm(message)) return;
+    if (!(await confirm({ ...changeSummary, confirmLabel: "저장" }))) return;
 
     setSaveResult({ status: "saving" });
 
@@ -327,40 +335,39 @@ export default function MatchStatsPage() {
 
       <main className="w-full px-6 py-8">
         <div className="mx-auto space-y-6">
-          <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-4">
+          <Card className="p-6 space-y-4">
             <div className="flex flex-col md:flex-row gap-4 md:items-end md:justify-between">
               <div className="space-y-2 w-full">
                 <label htmlFor="stats-match-select" className="text-sm font-medium text-gray-400">
                   내전 선택
                 </label>
-                <select
+                <NativeSelect
                   id="stats-match-select"
                   value={selectedMatchId}
                   onChange={(e) => setSelectedMatchId(e.target.value)}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
+                  className="w-full"
                   disabled={isLoadingMatches}
                 >
-                  <option value="" className="bg-[#1a1a2e]">
+                  <NativeSelectOption value="">
                     {isLoadingMatches ? "불러오는 중..." : "내전을 선택하세요"}
-                  </option>
+                  </NativeSelectOption>
                   {filteredMatches.map((m) => (
-                    <option key={m.id} value={m.id} className="bg-[#1a1a2e]">
+                    <NativeSelectOption key={m.id} value={m.id}>
                       {getMatchLabel(m)}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
 
               <div className="space-y-2 w-full md:max-w-sm">
                 <label htmlFor="stats-match-search" className="text-sm font-medium text-gray-400">
                   검색(라벨)
                 </label>
-                <input
+                <Input
                   id="stats-match-search"
                   value={matchSearchText}
                   onChange={(e) => setMatchSearchText(e.target.value)}
                   placeholder="예) 2025-12-12 / 점심 / 3경기"
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
                 />
               </div>
             </div>
@@ -374,36 +381,36 @@ export default function MatchStatsPage() {
 
             {(isLoadingStats || isLoadingMatches) && selectedMatchId && (
               <div className="text-sm text-gray-400 flex items-center gap-2">
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <Spinner className="size-4" />
                 전적 정보를 불러오는 중...
               </div>
             )}
-          </div>
+          </Card>
 
           {statsData?.games.map((game, index) => (
-            <div key={game.id} className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-6">
+            <Card key={game.id} className="p-6 space-y-6">
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center gap-3">
                   <h2 className="text-xl font-bold">{game.gameNumber}번째 경기</h2>
                   <div className="flex gap-2">
-                    <button
-                      type="button"
+                    <Button
                       onClick={() => moveGame(index, -1)}
                       disabled={index === 0 || saveResult.status === "saving"}
                       aria-label={`${game.gameNumber}번째 경기 위로 이동`}
-                      className="px-3 py-1 rounded-lg border border-white/20 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
+                      variant="outline"
+                      size="xs"
                     >
                       ↑
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
                       onClick={() => moveGame(index, 1)}
                       disabled={index === statsData.games.length - 1 || saveResult.status === "saving"}
                       aria-label={`${game.gameNumber}번째 경기 아래로 이동`}
-                      className="px-3 py-1 rounded-lg border border-white/20 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
+                      variant="outline"
+                      size="xs"
                     >
                       ↓
-                    </button>
+                    </Button>
                   </div>
                   <Chip textSize="sm" className="px-3 py-1 bg-cyan-500/20 border border-cyan-500/30 rounded-full">
                     {game.map}
@@ -434,120 +441,123 @@ export default function MatchStatsPage() {
                     </div>
 
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm min-w-[520px]">
-                        <thead>
-                          <tr className="text-xs text-gray-300 tracking-tight border-b border-white/5">
-                            <th className="pb-2 text-left font-semibold">플레이어</th>
-                            <th className="pb-2 text-left font-semibold">영웅</th>
-                            <th className="pb-2 text-left font-semibold">포지션</th>
-                            <th className="pb-2 text-center font-semibold">가한 피해량</th>
-                            <th className="pb-2 text-center font-semibold">공성 피해량</th>
-                            <th className="pb-2 text-center font-semibold">받은 피해량</th>
-                            <th className="pb-2 text-center font-semibold">힐량</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/5">
+                      <Table className="min-w-[520px]">
+                        <TableHeader>
+                          <TableRow className="text-xs text-gray-300 tracking-tight border-b border-white/5">
+                            <TableHead className="pb-2 font-semibold">플레이어</TableHead>
+                            <TableHead className="pb-2 font-semibold">영웅</TableHead>
+                            <TableHead className="pb-2 font-semibold">포지션</TableHead>
+                            <TableHead className="pb-2 text-center font-semibold">가한 피해량</TableHead>
+                            <TableHead className="pb-2 text-center font-semibold">공성 피해량</TableHead>
+                            <TableHead className="pb-2 text-center font-semibold">받은 피해량</TableHead>
+                            <TableHead className="pb-2 text-center font-semibold">힐량</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody className="divide-y divide-white/5">
                           {team.members.map((member) => {
                             const stats = statsByMemberId[member.id] ?? DEFAULT_MEMBER_STATS;
                             const hasCurrentPlayerOption = players.some((player) => player.id === member.player.id);
                             return (
-                              <tr key={member.id}>
-                                <td className="py-2.5">
-                                  <select
+                              <TableRow key={member.id}>
+                                <TableCell className="py-2.5">
+                                  <NativeSelect
                                     value={stats.playerId}
                                     onChange={(e) => handleStatChange(member.id, "playerId", e.target.value)}
                                     disabled={isLoadingPlayers}
-                                    className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 disabled:opacity-60 disabled:cursor-not-allowed"
+                                    size="sm"
+                                    className="w-full"
                                   >
                                     {players.length === 0 && !hasCurrentPlayerOption && (
-                                      <option value="" className="bg-[#1a1a2e]">
+                                      <NativeSelectOption value="">
                                         {isLoadingPlayers ? "불러오는 중..." : "플레이어 없음"}
-                                      </option>
+                                      </NativeSelectOption>
                                     )}
                                     {!hasCurrentPlayerOption && (
-                                      <option value={member.player.id} className="bg-[#1a1a2e]">
+                                      <NativeSelectOption value={member.player.id}>
                                         {member.player.nickname} ({member.player.name} · 탈퇴)
-                                      </option>
+                                      </NativeSelectOption>
                                     )}
                                     {players.map((player) => (
-                                      <option key={player.id} value={player.id} className="bg-[#1a1a2e]">
+                                      <NativeSelectOption key={player.id} value={player.id}>
                                         {player.nickname} ({player.name})
-                                      </option>
+                                      </NativeSelectOption>
                                     ))}
-                                  </select>
-                                </td>
-                                <td className="py-2.5">
-                                  <select
+                                  </NativeSelect>
+                                </TableCell>
+                                <TableCell className="py-2.5">
+                                  <NativeSelect
                                     value={stats.hero}
                                     onChange={(e) => handleStatChange(member.id, "hero", e.target.value)}
-                                    className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50"
+                                    size="sm"
+                                    className="w-full"
                                   >
                                     {heroOptions.map((hero) => (
-                                      <option key={hero} value={hero} className="bg-[#1a1a2e]">
+                                      <NativeSelectOption key={hero} value={hero}>
                                         {HERO_CATALOG[hero as Hero]!.nameKo}
-                                      </option>
+                                      </NativeSelectOption>
                                     ))}
-                                  </select>
-                                </td>
-                                <td className="py-2.5">
-                                  <select
+                                  </NativeSelect>
+                                </TableCell>
+                                <TableCell className="py-2.5">
+                                  <NativeSelect
                                     value={stats.position}
                                     onChange={(e) => handleStatChange(member.id, "position", e.target.value)}
-                                    className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50"
+                                    size="sm"
+                                    className="w-full"
                                   >
                                     {positionOptions.map((position) => (
-                                      <option key={position} value={position} className="bg-[#1a1a2e]">
+                                      <NativeSelectOption key={position} value={position}>
                                         {HeroRoleLabelMap[position]}
-                                      </option>
+                                      </NativeSelectOption>
                                     ))}
-                                  </select>
-                                </td>
-                                <td className="py-2.5">
-                                  <input
+                                  </NativeSelect>
+                                </TableCell>
+                                <TableCell className="py-2.5">
+                                  <Input
                                     type="number"
                                     min={0}
                                     value={stats.heroDamage}
                                     onChange={(e) => handleStatChange(member.id, "heroDamage", e.target.value)}
-                                    className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50"
+                                    className="min-h-10"
                                   />
-                                </td>
-                                <td className="py-2.5">
-                                  <input
+                                </TableCell>
+                                <TableCell className="py-2.5">
+                                  <Input
                                     type="number"
                                     min={0}
                                     value={stats.siegeDamage}
                                     onChange={(e) => handleStatChange(member.id, "siegeDamage", e.target.value)}
-                                    className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50"
+                                    className="min-h-10"
                                   />
-                                </td>
-                                <td className="py-2.5">
-                                  <input
+                                </TableCell>
+                                <TableCell className="py-2.5">
+                                  <Input
                                     type="number"
                                     min={0}
                                     value={stats.damageTaken}
                                     onChange={(e) => handleStatChange(member.id, "damageTaken", e.target.value)}
-                                    className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50"
+                                    className="min-h-10"
                                   />
-                                </td>
-                                <td className="py-2.5">
-                                  <input
+                                </TableCell>
+                                <TableCell className="py-2.5">
+                                  <Input
                                     type="number"
                                     min={0}
                                     value={stats.healingDone}
                                     onChange={(e) => handleStatChange(member.id, "healingDone", e.target.value)}
-                                    className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50"
+                                    className="min-h-10"
                                   />
-                                </td>
-                              </tr>
+                                </TableCell>
+                              </TableRow>
                             );
                           })}
-                        </tbody>
-                      </table>
+                        </TableBody>
+                      </Table>
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
+            </Card>
           ))}
 
           {selectedMatch && (
@@ -567,25 +577,16 @@ export default function MatchStatsPage() {
                 </div>
               )}
 
-              <button
-                onClick={handleSave}
-                disabled={saveResult.status === "saving" || isLoadingStats}
-                className={`w-full px-6 py-4 rounded-xl text-white font-bold text-lg transition-all shadow-lg ${
-                  saveResult.status === "saving" || isLoadingStats
-                    ? "bg-gray-600 cursor-not-allowed"
-                    : "bg-linear-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 shadow-cyan-500/25"
-                }`}
-                type="button"
-              >
+              <Button onClick={handleSave} disabled={saveResult.status === "saving" || isLoadingStats} size="xl">
                 {saveResult.status === "saving" ? (
                   <span className="flex items-center justify-center gap-2">
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <Spinner className="size-5" />
                     저장 중...
                   </span>
                 ) : (
                   "전적 저장하기"
                 )}
-              </button>
+              </Button>
             </div>
           )}
         </div>

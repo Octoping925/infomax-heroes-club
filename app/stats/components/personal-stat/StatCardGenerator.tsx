@@ -7,6 +7,7 @@ import { HeroRoleLabelMap } from "@/domain/hots/models";
 import dayjs from "dayjs";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { formatStatsYear, useStatsYear } from "../../hooks/useStatsYearFilter";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   readonly overview: PlayerOverviewResponse;
@@ -133,8 +134,7 @@ export function StatCardGenerator({ overview }: Props) {
           <h3 className="text-base font-semibold text-white">전적 카드 미리보기</h3>
           <p className="text-sm text-gray-400">카드가 로드된 뒤 다운로드를 눌러주세요.</p>
         </div>
-        <button
-          type="button"
+        <Button
           onClick={() => {
             try {
               downloadCanvas(canvasRef.current, cardData.playerNickname);
@@ -144,12 +144,10 @@ export function StatCardGenerator({ overview }: Props) {
             }
           }}
           disabled={isPending}
-          className={`min-h-11 rounded-lg px-4 py-2 text-sm font-semibold transition ${
-            isPending ? "cursor-not-allowed bg-white/10 text-gray-400" : "bg-cyan-500 text-black hover:bg-cyan-400"
-          }`}
+          size="lg"
         >
           PNG 다운로드
-        </button>
+        </Button>
       </div>
       {downloadError && <p className="text-sm text-rose-200">{downloadError}</p>}
       <div className="overflow-hidden rounded-xl border border-white/10 bg-[#05070b]">

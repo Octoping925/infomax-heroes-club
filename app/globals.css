@@ -1,19 +1,119 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @source not "../vendor";
 @source not "../generated";
+
+/* components/ui가 쓰는 Base UI 상태 variant. shadcn/tailwind.css에서 필요한 것만 옮겼다. */
+@custom-variant data-open {
+  &:where([data-state="open"]),
+  &:where([data-open]:not([data-open="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-closed {
+  &:where([data-state="closed"]),
+  &:where([data-closed]:not([data-closed="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-checked {
+  &:where([data-state="checked"]),
+  &:where([data-checked]:not([data-checked="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-unchecked {
+  &:where([data-state="unchecked"]),
+  &:where([data-unchecked]:not([data-unchecked="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-selected {
+  &:where([data-selected="true"]) {
+    @slot;
+  }
+}
+
+@custom-variant data-disabled {
+  &:where([data-disabled="true"]),
+  &:where([data-disabled]:not([data-disabled="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-active {
+  &:where([data-state="active"]),
+  &:where([data-active]:not([data-active="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-horizontal {
+  &:where([data-orientation="horizontal"]) {
+    @slot;
+  }
+}
+
+@custom-variant data-vertical {
+  &:where([data-orientation="vertical"]) {
+    @slot;
+  }
+}
+
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-sans: var(--font-pretendard), "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-mono: "Geist Mono", "SFMono-Regular", "SF Mono", "Consolas", monospace;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-field: var(--field);
 }
 
 :root {
   --font-pretendard: "Pretendard Variable";
   --background: #05070b;
   --foreground: #f4f7fb;
-  --primary: #7de3f2;
-  --secondary: #f5b971;
-  --accent: #9cd3ff;
+  /* 다크 전용 사이트라 라이트 값 없이 DESIGN.md 색을 shadcn 토큰에 바로 연결한다. */
+  --card: rgb(255 255 255 / 3%);
+  --card-foreground: #ffffff;
+  --popover: #121622;
+  --popover-foreground: #ffffff;
+  --primary: #06b6d4;
+  --primary-foreground: #000000;
+  --secondary: rgb(255 255 255 / 5%);
+  --secondary-foreground: #e5e7eb;
+  --muted: rgb(255 255 255 / 10%);
+  --muted-foreground: #9ca3af;
+  --accent: rgb(103 232 249 / 15%);
+  --accent-foreground: #cffafe;
+  --destructive: #fca5a5;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #67e8f9;
+  --field: #0a0a12;
+  --radius: 0.5rem;
 }
 
 body {

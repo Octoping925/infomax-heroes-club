@@ -6,6 +6,10 @@ import type { GameMap } from "@/domain/hots/models";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { formatStatsYear, useStatsYear } from "../../hooks/useStatsYearFilter";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Toggle } from "@/components/ui/toggle";
 
 type MapSort = "conservative" | "games" | "winRate";
 
@@ -41,15 +45,15 @@ export function MapRecordSection({ overview, selectedMap, onSelectMap }: Props) 
 
   if (sortedMaps.length === 0) {
     return (
-      <section className="rounded-[14px] border border-white/10 bg-white/3 px-4 py-4 sm:px-5">
+      <Card render={<section />} className="px-4 py-4 sm:px-5">
         <h3 className="text-base font-bold text-white lg:text-lg">맵별 전적</h3>
         <p className="mt-3 text-sm text-gray-400">{formatStatsYear(selectedYear)} 맵별 전적이 없습니다.</p>
-      </section>
+      </Card>
     );
   }
 
   return (
-    <section className="rounded-[14px] border border-white/10 bg-white/3 px-4 py-4 sm:px-5">
+    <Card render={<section />} className="px-4 py-4 sm:px-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-bold text-white lg:text-lg">맵별 전적</h3>
@@ -60,79 +64,75 @@ export function MapRecordSection({ overview, selectedMap, onSelectMap }: Props) 
           {SORT_OPTIONS.map((option) => {
             const active = sortBy === option.value;
             return (
-              <button
+              <Toggle
                 key={option.value}
-                type="button"
-                onClick={() => setSortBy(option.value)}
-                aria-pressed={active}
-                className={`min-h-9 rounded-md px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                  active
-                    ? "border border-cyan-400/60 bg-cyan-500/20 text-white"
-                    : "border border-transparent text-gray-400 hover:text-white"
-                }`}
+                onPressedChange={() => setSortBy(option.value)}
+                pressed={active}
+                variant="outline"
+                size="sm"
+                className="border-transparent bg-transparent"
               >
                 {option.label}
-              </button>
+              </Toggle>
             );
           })}
         </div>
       </div>
 
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-xs text-gray-400">
-            <tr>
-              <th scope="col" className="pb-2 text-left font-medium">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col" className="pb-2">
                 맵
-              </th>
-              <th scope="col" className="pb-2 text-right font-medium">
+              </TableHead>
+              <TableHead scope="col" className="pb-2 text-right">
                 경기 수
-              </th>
-              <th scope="col" className="pb-2 text-right font-medium">
+              </TableHead>
+              <TableHead scope="col" className="pb-2 text-right">
                 승률
-              </th>
-              <th scope="col" className="pb-2 text-right font-medium max-sm:hidden">
+              </TableHead>
+              <TableHead scope="col" className="pb-2 text-right max-sm:hidden">
                 보수적 승률
-              </th>
-              <th scope="col" className="pb-2 text-right font-medium">
+              </TableHead>
+              <TableHead scope="col" className="pb-2 text-right">
                 대표 영웅
-              </th>
-            </tr>
-          </thead>
-          <tbody className="tabular-nums">
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {sortedMaps.map((entry) => {
               const mapInfo = MAP_CATALOG[entry.map];
               const isSelected = selectedMap === entry.map;
               const isLowSample = entry.totalGames < MIN_MAP_SAMPLE;
 
               return (
-                <tr
+                <TableRow
                   key={entry.map}
                   onClick={() => onSelectMap(entry.map)}
                   className={`cursor-pointer border-t border-white/6 transition-colors hover:bg-white/5 ${
                     isSelected ? "bg-cyan-500/10" : ""
                   }`}
                 >
-                  <td className="py-2.5 pr-2 text-left">
-                    <button
-                      type="button"
+                  <TableCell className="py-2.5 pr-2 text-left">
+                    <Button
                       onClick={(event) => {
                         event.stopPropagation();
                         onSelectMap(entry.map);
                       }}
-                      className={`rounded-sm text-left font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
-                        isSelected ? "text-cyan-200" : isLowSample ? "text-gray-300" : "text-white"
-                      }`}
+                      variant="text"
+                      size="inline"
+                      className={`font-semibold ${isSelected ? "text-cyan-200" : isLowSample ? "text-gray-300" : "text-white"}`}
                     >
                       {mapInfo.nameKo}
-                    </button>
+                    </Button>
                     {isLowSample && <span className="ml-2 text-[11px] text-gray-500">표본 부족</span>}
-                  </td>
-                  <td className="py-2.5 text-right text-gray-200">
+                  </TableCell>
+                  <TableCell className="py-2.5 text-right text-gray-200">
                     {entry.totalGames}
                     <span className="ml-0.5 text-xs text-gray-400">경기</span>
-                  </td>
-                  <td className="py-2.5 text-right">
+                  </TableCell>
+                  <TableCell className="py-2.5 text-right">
                     <div
                       className={`font-semibold ${
                         isLowSample ? "text-gray-300" : entry.winRate >= 50 ? "text-emerald-200" : "text-rose-200"
@@ -143,11 +143,11 @@ export function MapRecordSection({ overview, selectedMap, onSelectMap }: Props) 
                     <div className="text-xs text-gray-400">
                       {entry.wins}승 {entry.losses}패{entry.draws > 0 ? ` ${entry.draws}무` : ""}
                     </div>
-                  </td>
-                  <td className="py-2.5 text-right text-gray-300 max-sm:hidden">
+                  </TableCell>
+                  <TableCell className="py-2.5 text-right text-gray-300 max-sm:hidden">
                     {entry.conservativeWinRate.toFixed(1)}%
-                  </td>
-                  <td className="py-2.5 text-right">
+                  </TableCell>
+                  <TableCell className="py-2.5 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       {entry.topHeroes.map((heroEntry) => {
                         const hero = HERO_CATALOG[heroEntry.hero];
@@ -168,17 +168,17 @@ export function MapRecordSection({ overview, selectedMap, onSelectMap }: Props) 
                         );
                       })}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       <p className="mt-3 border-t border-white/6 pt-2.5 text-xs text-gray-400">
         보수적 승률은 경기 수가 적을수록 50%에 가깝게 보정해 한두 판 전적으로 순위가 튀지 않도록 합니다.
       </p>
-    </section>
+    </Card>
   );
 }

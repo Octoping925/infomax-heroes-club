@@ -12,6 +12,9 @@ import {
 } from "./feedback/blocks/parse-blocks";
 import { type InlineHighlightContext, type InlineToken, tokenizeFeedbackInline } from "./feedback/inline-highlight";
 import { splitMarkdownSections } from "./feedback/sections";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
 
 export interface FeedbackMarkdownProps {
   readonly markdown: string;
@@ -180,16 +183,16 @@ function createComponents(context: InlineHighlightContext, showParseWarnings: bo
     },
     table: ({ children }) => (
       <div className="my-3 overflow-x-auto rounded-lg border border-white/10">
-        <table className="w-full border-collapse text-sm">{children}</table>
+        <Table className="border-collapse">{children}</Table>
       </div>
     ),
-    thead: ({ children }) => <thead className="bg-white/[0.07]">{children}</thead>,
-    tbody: ({ children }) => <tbody className="divide-y divide-white/10">{children}</tbody>,
-    tr: ({ children }) => <tr className="even:bg-white/[0.02]">{children}</tr>,
+    thead: ({ children }) => <TableHeader className="text-sm bg-white/[0.07]">{children}</TableHeader>,
+    tbody: ({ children }) => <TableBody className="divide-y divide-white/10">{children}</TableBody>,
+    tr: ({ children }) => <TableRow className="even:bg-white/[0.02]">{children}</TableRow>,
     th: ({ children }) => (
-      <th className="border-b border-white/15 px-3 py-2 text-left font-bold text-gray-100">{hl(children)}</th>
+      <TableHead className="border-b border-white/15 px-3 py-2 font-bold text-gray-100">{hl(children)}</TableHead>
     ),
-    td: ({ children }) => <td className="px-3 py-2 align-top text-gray-200">{hl(children)}</td>,
+    td: ({ children }) => <TableCell className="px-3 py-2 align-top text-gray-200">{hl(children)}</TableCell>,
     hr: () => <hr className="my-3 border-white/10" />,
   };
 }
@@ -226,7 +229,7 @@ export function FeedbackMarkdown({
             <a
               key={section.id}
               href={`#${section.id}`}
-              className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-gray-300 transition-colors hover:border-cyan-400/40 hover:bg-cyan-400/10 hover:text-white"
+              className={cn(buttonVariants({ variant: "outline", size: "xs" }), "rounded-full")}
             >
               {section.title}
             </a>

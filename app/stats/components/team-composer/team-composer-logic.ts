@@ -443,7 +443,13 @@ function buildTeamWinProbabilityInputs(
     }
   }
 
-  const averageSynergyWinRate = synergyRates.length > 0 ? round(meanBy(synergyRates, (v) => v), 1) : null;
+  const averageSynergyWinRate =
+    synergyRates.length > 0
+      ? round(
+          meanBy(synergyRates, (v) => v),
+          1,
+        )
+      : null;
 
   return {
     averageRecentWinRate,
@@ -477,8 +483,7 @@ function computeCrossTeamMetrics(
     }
   }
 
-  const headToHeadEdge =
-    qualifiedRates.length > 0 ? round(meanBy(qualifiedRates, (rate) => rate - 50) * 2, 1) : 0;
+  const headToHeadEdge = qualifiedRates.length > 0 ? round(meanBy(qualifiedRates, (rate) => rate - 50) * 2, 1) : 0;
 
   return { headToHeadEdge, rivalryCount };
 }

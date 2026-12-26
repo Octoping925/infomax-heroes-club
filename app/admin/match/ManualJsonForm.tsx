@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { PlayerListItem } from "@/app/api/players/route";
 import { fetchWithTimeout } from "@/utils/fetch-with-timeout";
 import { SelectField, isRecord, readApiMessage, toSelectOption } from "./form-shared";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
 type ManualSaveState =
   | { readonly status: "idle" }
@@ -74,11 +76,11 @@ export default function ManualJsonForm({ players }: { readonly players: Readonly
         </div>
         <label className="block space-y-2 text-sm font-medium text-gray-300">
           <span>매치 JSON 데이터</span>
-          <textarea
+          <Textarea
             value={jsonText}
             onChange={(event) => setJsonText(event.target.value)}
             placeholder={'{\n  "20260213": [ ... ]\n}'}
-            className="h-72 w-full resize-y rounded-xl border border-white/10 bg-[#10101b] px-4 py-3 font-mono text-sm text-white outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30"
+            className="h-72 resize-y"
           />
         </label>
         {result.status === "success" || result.status === "error" ? (
@@ -89,14 +91,15 @@ export default function ManualJsonForm({ players }: { readonly players: Readonly
             {result.message}
           </p>
         ) : null}
-        <button
-          type="button"
+        <Button
           onClick={() => void save()}
           disabled={result.status === "saving"}
-          className="rounded-xl bg-white/10 px-5 py-3 text-sm font-bold text-white hover:bg-white/15 disabled:opacity-50"
+          variant="outline"
+          size="lg"
+          className="w-fit"
         >
           {result.status === "saving" ? "저장 중…" : "JSON으로 저장"}
-        </button>
+        </Button>
       </div>
     </details>
   );

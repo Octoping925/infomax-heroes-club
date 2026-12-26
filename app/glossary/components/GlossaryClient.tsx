@@ -3,6 +3,9 @@
 import { useMemo, useState, type ChangeEvent, type ReactElement } from "react";
 import { GLOSSARY_ENTRIES, GLOSSARY_TAGS, type GlossaryEntry, type GlossaryTag } from "../glossary-data";
 import { Chip } from "@/components/Chip";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Toggle } from "@/components/ui/toggle";
 
 const ALL_TAG = "전체";
 type TagFilter = GlossaryTag | typeof ALL_TAG;
@@ -69,18 +72,17 @@ export default function GlossaryClient(): ReactElement {
           <p className="text-sm text-gray-400">게임 중 자주 나오는 용어/콜을 빠르게 찾아보세요.</p>
         </div>
 
-        <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 space-y-4">
+        <Card className="p-6 space-y-4">
           <div className="flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
             <div className="flex-1">
               <label className="sr-only" htmlFor="glossary-search">
                 용어 검색
               </label>
-              <input
+              <Input
                 id="glossary-search"
                 value={query}
                 onChange={handleQueryChange}
                 placeholder="예) 로테, 소크, 오브, CC, 필…"
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
               />
             </div>
 
@@ -88,41 +90,21 @@ export default function GlossaryClient(): ReactElement {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setTag(ALL_TAG)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                tag === ALL_TAG
-                  ? "bg-cyan-500 text-white border-cyan-500/40 shadow-lg shadow-cyan-500/20"
-                  : "bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white"
-              }`}
-            >
+            <Toggle onPressedChange={() => setTag(ALL_TAG)} variant="chip" size="xs" pressed={tag === ALL_TAG}>
               전체
-            </button>
+            </Toggle>
             {GLOSSARY_TAGS.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTag(t)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                  tag === t
-                    ? "bg-cyan-500 text-white border-cyan-500/40 shadow-lg shadow-cyan-500/20"
-                    : "bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white"
-                }`}
-              >
+              <Toggle key={t} onPressedChange={() => setTag(t)} variant="chip" size="xs" pressed={tag === t}>
                 {t}
-              </button>
+              </Toggle>
             ))}
           </div>
-        </div>
+        </Card>
       </section>
 
       <section className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredEntries.map((entry) => (
-          <article
-            key={entry.id}
-            className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all"
-          >
+          <Card render={<article />} key={entry.id} className="p-6 hover:border-white/20 transition-all">
             <header className="space-y-2">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
@@ -167,14 +149,14 @@ export default function GlossaryClient(): ReactElement {
                 </div>
               )}
             </div>
-          </article>
+          </Card>
         ))}
 
         {filteredEntries.length === 0 && (
-          <div className="md:col-span-2 bg-white/5 backdrop-blur-xl rounded-2xl p-10 border border-white/10 text-center">
+          <Card className="md:col-span-2 p-10 text-center">
             <p className="text-gray-300 font-medium">검색 결과가 없어요.</p>
             <p className="text-sm text-gray-500 mt-2">다른 키워드로 검색하거나 태그를 바꿔보세요.</p>
-          </div>
+          </Card>
         )}
       </section>
     </main>
