@@ -2,6 +2,42 @@ import { HERO_CATALOG } from "@/domain/hots/constants";
 import { TALENT_FILE_NAMES_BY_HERO_FOLDER } from "@/domain/hots/constants/talent-manifest.generated";
 import { isTalentTier, type Hero, Talent } from "@/domain/hots/models";
 
+/**
+ * 문자열 매칭으로 풀 수 없는 특성들.
+ * 코드에 이미지 파일명(정식 특성명)이 없거나, 끝에 붙은 궁극기 이름으로 잘못 매칭되는 경우다.
+ */
+const TALENT_KEY_BY_RAW_CODE: Readonly<Record<string, string>> = {
+  AbathurMasteryLocustMaster: "LocustNest",
+  AnaDetachableBoxMagazine: "ActiveReload",
+  AnaHeroicAbilityNanaBoost: "NanoBoost",
+  ArthasMasteryAbsoluteZeroSummonSindragosa: "AbsoluteZero",
+  CrusaderHeroicMasteryIndestructable: "Indestructible",
+  DemonHunterMasterySiphoningArrow: "SiphoningArrows",
+  DiabloMasteryHellstormLightningBreath: "Hellstorm",
+  FalstadMasteryCalloftheWildhammerHinterlandBlast: "CallOfTheWildhammer",
+  GenericTalentFlashoftheStorms: "BoltOfTheStorm",
+  HanzoPOTG: "PlayOfTheGame",
+  IllidanMasteryNowhereToHideTheHunt: "NowhereToHide",
+  KelThuzadArchlichArmor: "ArmorOfTheArchlich",
+  KelThuzadFrozenTomb: "FrostBlast",
+  KelThuzadPhylactery: "PhylacteryOfKelThuzad",
+  LeoricMasteryBuriedAliveEntomb: "BuriedAlive",
+  MedicHeroicAbilityMedivacDropship: "MedivacDropships",
+  MonkElevenSidedStrikeSevenSidedStrike: "Transgression",
+  MuradinExtraCharges: "MountainKing",
+  NovaMasteryExplosiveShot: "ExplosiveRound",
+  ProbiusConstructAdditionalPylonsPylonOvercharge: "ConstructAdditionalPylons",
+  ProbiusGateKeeperNullGate: "GateKeeper",
+  SamuroCrushingBlow: "CrushingBlows",
+  SgtHammerMasteryOrbitalBFGBluntForceGun: "OrbitalBfg",
+  StitchesHungryHungryStitchesGorge: "HungryHungryStitches",
+  UtherMasteryBulwarkOfLightDivineShield: "BulwarkOfLight",
+  UtherMasteryDivineHurricaneDivineStorm: "DivineHurricane",
+  XalatathFrozenMark: "ColdFeet",
+  XalatathOrbitalEruption: "Harbinger'sConsumption",
+  ZagaraHeroicAbilityNydusAssault: "NydusNetwork",
+};
+
 export type TalentPickInput = {
   readonly tier: number;
   readonly rawCode: string;
@@ -14,7 +50,9 @@ export function resolveTalentPick(hero: Hero, input: TalentPickInput): Talent {
   }
 
   const folder = HERO_CATALOG[hero].icyVeinKey;
-  const talentKey = input.talentKey?.trim() || resolveTalentKey(hero, input.rawCode);
+  // 과거에 잘못 매칭된 키가 DB에 저장돼 있을 수 있어 별칭을 저장된 키보다 우선한다.
+  const talentKey =
+    resolveTalentAlias(hero, input.rawCode) || input.talentKey?.trim() || resolveTalentKey(hero, input.rawCode);
   const imagePath = talentKey ? buildTalentImagePath(folder, talentKey) : null;
 
   return {
@@ -36,6 +74,11 @@ export function resolveTalentKey(hero: Hero, rawCode: string): string | null {
   const normalizedRaw = normalizeTalentToken(rawCode);
   if (!normalizedRaw) {
     return null;
+  }
+
+  const alias = resolveTalentAlias(hero, rawCode);
+  if (alias) {
+    return alias;
   }
 
   const candidates = getTalentFileNames(HERO_CATALOG[hero].icyVeinKey)
@@ -107,6 +150,11 @@ export function resolveTalentImagePath(
   return null;
 }
 
+function resolveTalentAlias(hero: Hero, rawCode: string): string | null {
+  const alias = TALENT_KEY_BY_RAW_CODE[rawCode];
+  return alias && getTalentFileNames(HERO_CATALOG[hero].icyVeinKey).includes(alias) ? alias : null;
+}
+
 function getTalentFileNames(heroFolder: string): ReadonlyArray<string> {
   return TALENT_FILE_NAMES_BY_HERO_FOLDER[heroFolder] ?? [];
 }
@@ -121,5 +169,9 @@ function buildTalentImagePath(heroFolder: string, talentKey: string): string | n
 }
 
 function normalizeTalentToken(value: string): string {
-  return value.replace(/[^a-z0-9]/gi, "").toLowerCase();
+  // 리플레이 코드는 "Judgement", 이미지 파일명은 "Judgment"로 철자가 달라 통일한다.
+  return value
+    .replace(/[^a-z0-9]/gi, "")
+    .toLowerCase()
+    .replaceAll("judgement", "judgment");
 }

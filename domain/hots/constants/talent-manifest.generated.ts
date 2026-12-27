@@ -509,6 +509,7 @@ export const TALENT_FILE_NAMES_BY_HERO_FOLDER: Readonly<Record<string, ReadonlyA
     "ShowStopper",
     "SpeedMetal",
     "StageDive",
+    "StormShield",
     "TourBus",
   ],
   falstad: [
@@ -1271,6 +1272,7 @@ export const TALENT_FILE_NAMES_BY_HERO_FOLDER: Readonly<Record<string, ReadonlyA
     "MountainKing",
     "PerfectStorm",
     "Reverberation",
+    "Rewind",
     "Skullcracker",
     "Sledgehammer",
     "Stoneform",
