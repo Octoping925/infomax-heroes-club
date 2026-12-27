@@ -1,9 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Loading } from "@/components/Loading";
-import { HOTS_TALENT_TIERS } from "@/domain/hots/models";
 import {
   rankHeroTalentBuilds,
   type HeroMetaTalentSlotWithImage,
@@ -59,7 +58,8 @@ export function HeroTalentBuildsSection({ result }: HeroTalentBuildsSectionProps
         <div>
           <h3 className="text-xl font-bold">특성 빌드 순위</h3>
           <p className="mt-1 text-sm text-slate-400">
-            20경기 이상 빌드를 보수적 승률순으로 정렬합니다. 특성을 눌러 영문 이름과 설명을 확인하세요.
+            16레벨까지 같은 빌드를 묶어 20경기 이상이면 순위를 매깁니다. 특성을 눌러 설명을, 20레벨 특성을 눌러 선택지별
+            승률을 확인하세요.
           </p>
         </div>
         {result?.status === "ready" && result.builds.length > 1 && (
@@ -107,9 +107,10 @@ export function HeroTalentBuildsSection({ result }: HeroTalentBuildsSectionProps
       {result?.status === "ready" && rankedBuilds.length > 0 && (
         <Card className="divide-y divide-white/8">
           {rankedBuilds.map((build, index) => {
-            const buildKey = build.buildCopyCode ?? build.talents.map((t) => t.talentName).join("-") ?? String(index);
-            const slotByTier = new Map(build.talents.map((slot) => [slot.tier, slot] as const));
-            const isCopied = build.buildCopyCode !== null && copiedCode === build.buildCopyCode;
+            const buildKey = build.talents.map((t) => t.talentName).join("-") || String(index);
+            // finalTalents는 경기수 내림차순이라 첫 항목이 가장 많이 쓰인 완성 빌드다.
+            const mainCode = build.finalTalents[0]?.buildCopyCode ?? null;
+            const isCopied = mainCode !== null && copiedCode === mainCode;
 
             return (
               <div key={buildKey} className={`p-3.5 sm:px-5 sm:py-4 ${build.isLowSample ? "bg-white/1.5" : ""}`}>
@@ -126,41 +127,39 @@ export function HeroTalentBuildsSection({ result }: HeroTalentBuildsSectionProps
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                      {HOTS_TALENT_TIERS.map((tier) => {
-                        const slot = slotByTier.get(tier);
-
-                        return (
-                          <Popover key={tier}>
-                            <PopoverTrigger
-                              openOnHover
-                              delay={100}
-                              disabled={!slot}
-                              aria-label={`${tier}레벨 특성 ${slot?.title ?? "정보 없음"}`}
-                              className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-input bg-secondary transition-colors outline-none hover:border-cyan-300/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default data-popup-open:border-cyan-300 data-popup-open:ring-2 data-popup-open:ring-cyan-300/30 sm:size-10"
+                      {build.talents.map((slot) => (
+                        <TalentPopover key={slot.tier} slot={slot} label={`${slot.tier}레벨 특성 ${slot.title}`} />
+                      ))}
+                      {build.finalTalents.length > 0 && (
+                        <div
+                          className="flex flex-wrap items-center gap-1.5 border-l border-white/15 pl-1.5 sm:gap-2 sm:pl-2"
+                          role="group"
+                          aria-label="20레벨 특성 선택지"
+                        >
+                          {build.finalTalents.map(({ talent, games, winRate, buildCopyCode }) => (
+                            <TalentPopover
+                              key={talent.talentName}
+                              slot={talent}
+                              label={`20레벨 특성 ${talent.title}, ${games.toLocaleString("ko-KR")}경기`}
                             >
-                              {slot?.imagePath ? (
-                                <Image
-                                  src={slot.imagePath}
-                                  alt={slot.title}
-                                  fill
-                                  sizes="40px"
-                                  className="object-cover"
-                                />
-                              ) : (
-                                <span className="text-xs font-black text-slate-400">{tier}</span>
-                              )}
-                              <span className="pointer-events-none absolute right-0.5 bottom-0 rounded bg-black/75 px-1 text-[9px] font-bold leading-tight text-slate-200">
-                                {tier}
-                              </span>
-                            </PopoverTrigger>
-                            {slot && (
-                              <PopoverContent aria-label={`${slot.title} 상세`} className="p-3.5">
-                                <TalentDetailCard slot={slot} />
-                              </PopoverContent>
-                            )}
-                          </Popover>
-                        );
-                      })}
+                              <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2">
+                                <span className="text-xs tabular-nums text-slate-300">
+                                  {formatRate(winRate)} · {games.toLocaleString("ko-KR")}경기
+                                </span>
+                                {buildCopyCode && (
+                                  <Button
+                                    onClick={() => void handleCopyBuildCode(buildCopyCode)}
+                                    variant="outline"
+                                    size="sm"
+                                  >
+                                    {copiedCode === buildCopyCode ? "복사됨 ✓" : "이 빌드 복사"}
+                                  </Button>
+                                )}
+                              </div>
+                            </TalentPopover>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -180,11 +179,11 @@ export function HeroTalentBuildsSection({ result }: HeroTalentBuildsSectionProps
                       <div className="text-xs text-slate-400">{build.games.toLocaleString("ko-KR")}경기</div>
                     </div>
 
-                    {build.buildCopyCode && (
+                    {mainCode && (
                       <Button
-                        onClick={() => void handleCopyBuildCode(build.buildCopyCode!)}
-                        title={build.buildCopyCode}
-                        aria-label={`인게임 특성 복사 코드 ${build.buildCopyCode} 복사`}
+                        onClick={() => void handleCopyBuildCode(mainCode)}
+                        title={`가장 많이 쓰인 20레벨 특성 포함: ${mainCode}`}
+                        aria-label={`인게임 특성 복사 코드 ${mainCode} 복사`}
                         variant="outline"
                         size="sm"
                         className={isCopied ? "border-emerald-300/50 bg-emerald-300/15 text-emerald-100" : undefined}
@@ -200,6 +199,40 @@ export function HeroTalentBuildsSection({ result }: HeroTalentBuildsSectionProps
         </Card>
       )}
     </section>
+  );
+}
+
+function TalentPopover({
+  slot,
+  label,
+  children,
+}: {
+  readonly slot: HeroMetaTalentSlotWithImage;
+  readonly label: string;
+  readonly children?: ReactNode;
+}) {
+  return (
+    <Popover>
+      <PopoverTrigger
+        openOnHover
+        delay={100}
+        aria-label={label}
+        className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-input bg-secondary transition-colors outline-none hover:border-cyan-300/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-popup-open:border-cyan-300 data-popup-open:ring-2 data-popup-open:ring-cyan-300/30 sm:size-10"
+      >
+        {slot.imagePath ? (
+          <Image src={slot.imagePath} alt={slot.title} fill sizes="40px" className="object-cover" />
+        ) : (
+          <span className="text-xs font-black text-slate-400">{slot.tier}</span>
+        )}
+        <span className="pointer-events-none absolute right-0.5 bottom-0 rounded bg-black/75 px-1 text-[9px] font-bold leading-tight text-slate-200">
+          {slot.tier}
+        </span>
+      </PopoverTrigger>
+      <PopoverContent aria-label={`${slot.title} 상세`} className="p-3.5">
+        <TalentDetailCard slot={slot} />
+        {children}
+      </PopoverContent>
+    </Popover>
   );
 }
 

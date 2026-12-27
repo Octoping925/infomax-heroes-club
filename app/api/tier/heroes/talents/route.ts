@@ -5,6 +5,7 @@ import type { Hero } from "@/domain/hots/models";
 import { createHeroTalentBuildStore } from "@/domain/hots/repositories/hero-talent-build-snapshot";
 import { parseHeroMetaAudience } from "@/domain/hots/service/hero-meta/hero-meta-filters";
 import {
+  mergeBuildsByFinalTalent,
   rankHeroTalentBuilds,
   TALENT_BUILD_STALE_MS,
   type HeroTalentBuildRow,
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest) {
       })),
     }));
 
-    const ranked: HeroTalentBuildRow[] = rankHeroTalentBuilds(withImages, "winRate");
+    const ranked: HeroTalentBuildRow[] = rankHeroTalentBuilds(mergeBuildsByFinalTalent(withImages), "winRate");
 
     return NextResponse.json(
       {

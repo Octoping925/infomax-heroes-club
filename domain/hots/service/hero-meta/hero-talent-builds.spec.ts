@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseAllHeroTalentBuilds, rankHeroTalentBuilds, type HeroTalentBuildRecord } from "./hero-talent-builds";
+import {
+  mergeBuildsByFinalTalent,
+  parseAllHeroTalentBuilds,
+  rankHeroTalentBuilds,
+  type HeroTalentBuildRecord,
+} from "./hero-talent-builds";
 
 function makeRawSlot(tierTitle: string, talentName: string, sort: number) {
   return {
@@ -37,16 +42,11 @@ function makeRawBuild(
 }
 
 describe("parseAllHeroTalentBuilds", () => {
-  it("parses complete builds, generates in-game copy codes, and caps at 5 builds per hero", () => {
+  it("parses complete builds, generates in-game copy codes, and caps at 10 builds per hero", () => {
     const raw = {
-      Abathur: [
-        makeRawBuild({ suffix: "1", games: 100, wins: 55 }),
-        makeRawBuild({ suffix: "2", games: 90, wins: 54 }),
-        makeRawBuild({ suffix: "3", games: 80, wins: 44 }),
-        makeRawBuild({ suffix: "4", games: 70, wins: 35 }),
-        makeRawBuild({ suffix: "5", games: 60, wins: 30 }),
-        makeRawBuild({ suffix: "6", games: 50, wins: 25 }),
-      ],
+      Abathur: Array.from({ length: 12 }, (_, index) =>
+        makeRawBuild({ suffix: String(index + 1), games: 100 - index }),
+      ),
       Lúcio: [makeRawBuild({ suffix: "Lucio", games: 40, wins: 22 })],
       Anduin: { error: "Query timed out" },
       UnknownHero: [makeRawBuild()],
@@ -54,7 +54,7 @@ describe("parseAllHeroTalentBuilds", () => {
 
     const parsed = parseAllHeroTalentBuilds(raw);
 
-    expect(parsed.buildsByHero.Abathur).toHaveLength(5);
+    expect(parsed.buildsByHero.Abathur).toHaveLength(10);
     expect(parsed.buildsByHero.Abathur?.[0]?.buildCopyCode).toBe("[T1231234,Abathur]");
     expect(parsed.buildsByHero.Lucio).toHaveLength(1);
     expect(parsed.buildsByHero.Anduin).toBeUndefined();
@@ -137,5 +137,32 @@ describe("rankHeroTalentBuilds", () => {
 
     expect(ranked.map((b) => b.games)).toEqual([200, 30, 10]);
     expect(ranked.map((b) => b.rank)).toEqual([1, 2, null]);
+  });
+});
+
+describe("mergeBuildsByFinalTalent", () => {
+  it("merges builds that differ only at level 20 and keeps each final talent's own stats and copy code", () => {
+    const withFinal = (final: string, sort: number, games: number, wins: number) => ({
+      ...makeRawBuild({ suffix: "A", games, wins }),
+      level_twenty: makeRawSlot(final, final, sort),
+    });
+    const { buildsByHero } = parseAllHeroTalentBuilds({
+      Abathur: [
+        withFinal("X", 1, 15, 9),
+        withFinal("Y", 2, 45, 18),
+        makeRawBuild({ suffix: "B", games: 30, wins: 15 }),
+      ],
+    });
+
+    const merged = mergeBuildsByFinalTalent(buildsByHero.Abathur ?? []);
+
+    expect(merged).toHaveLength(2);
+    expect(merged[0]).toMatchObject({ games: 60, wins: 27, losses: 33, winRate: 45 });
+    expect(merged[0].talents.map((slot) => slot.tier)).toEqual([1, 4, 7, 10, 13, 16]);
+    expect(merged[0].finalTalents.map((option) => [option.talent.title, option.games, option.buildCopyCode])).toEqual([
+      ["Y", 45, "[T1231232,Abathur]"],
+      ["X", 15, "[T1231231,Abathur]"],
+    ]);
+    expect(merged[1].finalTalents).toHaveLength(1);
   });
 });

@@ -167,7 +167,7 @@ describe("heroesProfileDailySource", () => {
     expect(url).toContain("timeframe=2.55.17");
   });
 
-  it("requests up to 5 popular talent builds for quick_match without league_tier", async () => {
+  it("requests up to 10 popular talent builds for quick_match without league_tier", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({})));
     const source = heroesProfileDailySource("test-key", fetcher);
 
@@ -177,7 +177,7 @@ describe("heroesProfileDailySource", () => {
     expect(url).toContain("/heroes/talents/builds/all?");
     expect(url).toContain("game_type=qm");
     expect(url).toContain("talentbuildtype=Popular");
-    expect(url).toContain("total_builds=5");
+    expect(url).toContain("total_builds=10");
     expect(url).not.toContain("league_tier=");
   });
 });

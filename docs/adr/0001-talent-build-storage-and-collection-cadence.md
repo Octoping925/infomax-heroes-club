@@ -1,6 +1,6 @@
 # 특성 빌드 전용 스냅샷 테이블·API 분리 및 주 2회 수집
 
-Heroes Profile v1 API의 전 영웅 특성 빌드 엔드포인트(`/heroes/talents/builds/all`)는 Basic 플랜 기준 주간 허용량이 7회뿐이며(영웅·맵 통계 `/heroes/stats`는 주 70회), 91명 영웅 × 최대 5개 빌드 × 7단계 특성(설명 포함) payload가 기존 영웅·맵 스냅샷보다 크고 영웅별 부분 오류(`{"error": "..."}`)를 허용한다. 이에 따라 특성 빌드는 `HeroMetaSnapshot`에 합치지 않고 **메타 구간별 수집 상태 테이블 + `(audience, hero)`별 빌드 테이블** 및 전용 조회 API(`/api/tier/heroes/talents`)로 분리하며, 3개 메타 구간(`폭풍 리그 · 전체`, `폭풍 리그 · 플래티넘 이상`, `빠른 대전`)을 Basic 한도 안에서 안정적으로 수집하기 위해 **주 2회(KST 월·목, 총 주 6회)** 신규 수집과 쿼터 무차감 후속 `/jobs/{id}` 폴링으로 운영한다.
+Heroes Profile v1 API의 전 영웅 특성 빌드 엔드포인트(`/heroes/talents/builds/all`)는 Basic 플랜 기준 주간 허용량이 7회뿐이며(영웅·맵 통계 `/heroes/stats`는 주 70회), 91명 영웅 × 최대 10개 빌드 × 7단계 특성(설명 포함) payload가 기존 영웅·맵 스냅샷보다 크고 영웅별 부분 오류(`{"error": "..."}`)를 허용한다. 이에 따라 특성 빌드는 `HeroMetaSnapshot`에 합치지 않고 **메타 구간별 수집 상태 테이블 + `(audience, hero)`별 빌드 테이블** 및 전용 조회 API(`/api/tier/heroes/talents`)로 분리하며, 3개 메타 구간(`폭풍 리그 · 전체`, `폭풍 리그 · 플래티넘 이상`, `빠른 대전`)을 Basic 한도 안에서 안정적으로 수집하기 위해 **주 2회(KST 월·목, 총 주 6회)** 신규 수집과 쿼터 무차감 후속 `/jobs/{id}` 폴링으로 운영한다.
 
 ## Considered Options
 

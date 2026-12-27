@@ -5,6 +5,7 @@ import {
   type HeroMetaFilters,
 } from "@/domain/hots/service/hero-meta/hero-meta-filters";
 import type { HeroMetaSource, HeroMetaSourceResult } from "@/domain/hots/service/hero-meta/hero-meta-loader";
+import { MAX_TALENT_BUILDS_PER_HERO } from "@/domain/hots/service/hero-meta/hero-talent-builds";
 import { uniq } from "es-toolkit";
 
 const BASE_URL = "https://www.heroesprofile.com/api/external/v1";
@@ -193,7 +194,7 @@ export function heroesProfileSource(
         timeframe: filters.patch,
         game_type: filters.mode,
         talentbuildtype: filters.talentBuildType ?? "Popular",
-        total_builds: String(filters.totalBuilds ?? 5),
+        total_builds: String(filters.totalBuilds ?? MAX_TALENT_BUILDS_PER_HERO),
       });
 
       if (filters.region !== "ALL") params.set("region", filters.region);
@@ -260,7 +261,6 @@ export function heroesProfileDailySource(
         map: null,
         leagueTier,
         talentBuildType: "Popular",
-        totalBuilds: 5,
       });
     },
     pollJob: (path) => source.pollJob(path),
