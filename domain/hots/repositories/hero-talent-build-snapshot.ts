@@ -191,23 +191,17 @@ export function createHeroTalentBuildStore(client: TalentBuildPrismaClient): Her
             lastError: null,
           },
         }),
-        ...entries.map(([hero, builds]) =>
-          heroBuilds.upsert({
-            where: { audience_hero: { audience, hero } },
-            create: {
-              audience,
-              hero,
-              patch,
-              builds: builds as unknown as Prisma.InputJsonValue,
-              fetchedAt,
-            },
-            update: {
-              patch,
-              builds: builds as unknown as Prisma.InputJsonValue,
-              fetchedAt,
-            },
-          }),
-        ),
+        // 영웅별 upsert(약 90회 왕복)는 트랜잭션 제한 시간 5초를 넘긴다. 이번에 받은 영웅만 한 번에 교체한다.
+        heroBuilds.deleteMany({ where: { audience, hero: { in: entries.map(([hero]) => hero) } } }),
+        heroBuilds.createMany({
+          data: entries.map(([hero, builds]) => ({
+            audience,
+            hero,
+            patch,
+            builds: builds as unknown as Prisma.InputJsonValue,
+            fetchedAt,
+          })),
+        }),
       ]);
     },
 
