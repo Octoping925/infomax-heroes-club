@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import { prisma } from "@/config/prisma";
 import { fetchPlayerMap } from "@/app/api/stats/utils/player";
+import { HERO_CATALOG } from "@/domain/hots/constants";
 import { Hero, HOTS_TALENT_TIERS, isTalentTier, TalentTier } from "@/domain/hots/models";
 import { resolveTalentKey } from "@/domain/hots/service/talent-resolver";
 import { deleteGameTeamMemberTalents, insertGameTeamMemberTalents } from "./talent-sql";
@@ -148,15 +149,24 @@ export async function updateMatchTalentsFromJson(input: unknown): Promise<Update
             continue;
           }
 
+          const hero = member.hero as Hero;
+          const memberTalentRows = player.talents.map((talent) => ({
+            gameTeamMemberId: member.id,
+            tier: talent.tier,
+            rawCode: talent.rawCode,
+            talentKey: resolveTalentKey(hero, talent.rawCode),
+          }));
+
+          // 닉네임이 뒤바뀐 JSON이면 다른 영웅의 특성이 들어온다. 일부 실패는 미등록 특성일 수 있어 허용한다.
+          if (memberTalentRows.length > 0 && memberTalentRows.every((row) => row.talentKey === null)) {
+            skippedReasons.push(
+              `${dateKey}#${game.idx} ${dbTeam.teamNumber}팀: ${player.nickname}의 특성이 영웅(${HERO_CATALOG[hero].nameKo})과 하나도 맞지 않아 저장하지 않았습니다.`,
+            );
+            continue;
+          }
+
           affectedMemberIds.add(member.id);
-          talentRows.push(
-            ...player.talents.map((talent) => ({
-              gameTeamMemberId: member.id,
-              tier: talent.tier,
-              rawCode: talent.rawCode,
-              talentKey: resolveTalentKey(member.hero as Hero, talent.rawCode),
-            })),
-          );
+          talentRows.push(...memberTalentRows);
         }
       }
 
