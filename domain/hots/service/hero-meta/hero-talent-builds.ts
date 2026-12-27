@@ -1,5 +1,4 @@
 import { calculateConservativeWinRateScore } from "@/app/stats/utils/conservative-win-rate";
-import { groupBy, sumBy } from "es-toolkit";
 import { HERO_CATALOG } from "../../constants";
 import type { Hero, TalentTier } from "../../models";
 
@@ -33,26 +32,11 @@ export interface HeroTalentBuildRecord {
   readonly talents: ReadonlyArray<HeroMetaTalentSlot>;
 }
 
-/** 같은 1~16레벨 빌드에서 갈라지는 20레벨 특성 선택지 */
-export interface FinalTalentOption<Slot extends HeroMetaTalentSlot = HeroMetaTalentSlot> {
-  readonly talent: Slot;
-  readonly games: number;
-  readonly winRate: number;
-  readonly buildCopyCode: string | null;
-}
-
-export interface MergedTalentBuild<Slot extends HeroMetaTalentSlot = HeroMetaTalentSlot>
-  extends Omit<HeroTalentBuildRecord, "talents" | "buildCopyCode"> {
-  /** 1~16레벨 특성 */
-  readonly talents: ReadonlyArray<Slot>;
-  /** 경기수 내림차순 */
-  readonly finalTalents: ReadonlyArray<FinalTalentOption<Slot>>;
-}
-
-export interface HeroTalentBuildRow extends MergedTalentBuild<HeroMetaTalentSlotWithImage> {
+export interface HeroTalentBuildRow extends Omit<HeroTalentBuildRecord, "talents"> {
   readonly conservativeWinRate: number;
   readonly isLowSample: boolean;
   readonly rank: number | null;
+  readonly talents: ReadonlyArray<HeroMetaTalentSlotWithImage>;
 }
 
 export interface ParsedAllHeroTalentBuilds {
@@ -171,7 +155,7 @@ function parseBuildRecord(rawBuild: unknown): HeroTalentBuildRecord | null {
   };
 }
 
-function buildSignature(build: Pick<HeroTalentBuildRecord, "talents">): string {
+function buildSignature(build: HeroTalentBuildRecord): string {
   return build.talents.map((slot) => `${slot.tier}:${slot.talentName}`).join("|");
 }
 
@@ -229,35 +213,7 @@ export function parseAllHeroTalentBuilds(raw: unknown): ParsedAllHeroTalentBuild
   return { buildsByHero, erroredHeroes, unknownHeroes };
 }
 
-/** 20레벨 특성만 다른 빌드를 합친다. 승률은 원본 승률의 경기수 가중 평균이다. */
-export function mergeBuildsByFinalTalent<Slot extends HeroMetaTalentSlot>(
-  builds: ReadonlyArray<Omit<HeroTalentBuildRecord, "talents"> & { readonly talents: ReadonlyArray<Slot> }>,
-): MergedTalentBuild<Slot>[] {
-  const groups = groupBy(builds, (build) =>
-    buildSignature({ talents: build.talents.filter((slot) => slot.tier !== 20) }),
-  );
-
-  return Object.values(groups).map((group) => {
-    const games = sumBy(group, (build) => build.games);
-    return {
-      games,
-      wins: sumBy(group, (build) => build.wins),
-      losses: sumBy(group, (build) => build.losses),
-      winRate: games === 0 ? 0 : Number((sumBy(group, (build) => build.winRate * build.games) / games).toFixed(2)),
-      talents: group[0].talents.filter((slot) => slot.tier !== 20),
-      finalTalents: group
-        .flatMap((build) => {
-          const talent = build.talents.find((slot) => slot.tier === 20);
-          return talent
-            ? [{ talent, games: build.games, winRate: build.winRate, buildCopyCode: build.buildCopyCode }]
-            : [];
-        })
-        .sort((a, b) => b.games - a.games),
-    };
-  });
-}
-
-export function rankHeroTalentBuilds<T extends Omit<HeroTalentBuildRecord, "buildCopyCode">>(
+export function rankHeroTalentBuilds<T extends HeroTalentBuildRecord>(
   builds: ReadonlyArray<T>,
   sort: TalentBuildSort = "winRate",
 ): Array<T & { readonly conservativeWinRate: number; readonly isLowSample: boolean; readonly rank: number | null }> {

@@ -121,7 +121,7 @@ describe("GET /api/tier/heroes/talents", () => {
     expect(body.stale).toBe(false);
     expect(body.builds).toHaveLength(1);
     expect(body.builds[0].rank).toBe(1);
-    expect(body.builds[0].finalTalents[0].buildCopyCode).toBe("[T1221123,Abathur]");
+    expect(body.builds[0].buildCopyCode).toBe("[T1221123,Abathur]");
     expect(body.builds[0].talents[0].imagePath).toBe("/talents/abathur/PressurizedGlands.png");
   });
 

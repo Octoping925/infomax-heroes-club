@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  mergeBuildsByFinalTalent,
-  parseAllHeroTalentBuilds,
-  rankHeroTalentBuilds,
-  type HeroTalentBuildRecord,
-} from "./hero-talent-builds";
+import { parseAllHeroTalentBuilds, rankHeroTalentBuilds, type HeroTalentBuildRecord } from "./hero-talent-builds";
 
 function makeRawSlot(tierTitle: string, talentName: string, sort: number) {
   return {
@@ -140,29 +135,21 @@ describe("rankHeroTalentBuilds", () => {
   });
 });
 
-describe("mergeBuildsByFinalTalent", () => {
-  it("merges builds that differ only at level 20 and keeps each final talent's own stats and copy code", () => {
+describe("builds that differ only at level 20", () => {
+  it("ranks each one separately with its own stats and copy code", () => {
     const withFinal = (final: string, sort: number, games: number, wins: number) => ({
       ...makeRawBuild({ suffix: "A", games, wins }),
       level_twenty: makeRawSlot(final, final, sort),
     });
     const { buildsByHero } = parseAllHeroTalentBuilds({
-      Abathur: [
-        withFinal("X", 1, 15, 9),
-        withFinal("Y", 2, 45, 18),
-        makeRawBuild({ suffix: "B", games: 30, wins: 15 }),
-      ],
+      Abathur: [withFinal("X", 1, 624, 312), withFinal("Y", 2, 569, 341)],
     });
 
-    const merged = mergeBuildsByFinalTalent(buildsByHero.Abathur ?? []);
+    const ranked = rankHeroTalentBuilds(buildsByHero.Abathur ?? []);
 
-    expect(merged).toHaveLength(2);
-    expect(merged[0]).toMatchObject({ games: 60, wins: 27, losses: 33, winRate: 45 });
-    expect(merged[0].talents.map((slot) => slot.tier)).toEqual([1, 4, 7, 10, 13, 16]);
-    expect(merged[0].finalTalents.map((option) => [option.talent.title, option.games, option.buildCopyCode])).toEqual([
-      ["Y", 45, "[T1231232,Abathur]"],
-      ["X", 15, "[T1231231,Abathur]"],
+    expect(ranked.map((build) => [build.rank, build.talents.at(-1)?.title, build.games, build.buildCopyCode])).toEqual([
+      [1, "Y", 569, "[T1231232,Abathur]"],
+      [2, "X", 624, "[T1231231,Abathur]"],
     ]);
-    expect(merged[1].finalTalents).toHaveLength(1);
   });
 });

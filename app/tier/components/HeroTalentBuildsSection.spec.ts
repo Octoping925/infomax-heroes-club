@@ -1,27 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { TalentTier } from "@/domain/hots/models";
 import type { HeroTalentBuildRow } from "@/domain/hots/service/hero-meta/hero-talent-builds";
 import { HeroTalentBuildsSection } from "./HeroTalentBuildsSection";
-
-function makeSlot(tier: TalentTier) {
-  return {
-    tier,
-    title: `Talent ${tier}`,
-    talentName: `AbathurTalent${tier}`,
-    description: `Description ${tier}`,
-    hotkey: "Q",
-    cooldown: "10",
-    sort: 1,
-    icon: null,
-    imagePath: null,
-  };
-}
-
-function makeFinal(buildCopyCode: string, games: number) {
-  return { talent: makeSlot(20), games, winRate: 60, buildCopyCode };
-}
 
 function makeBuild(overrides: Partial<HeroTalentBuildRow> = {}): HeroTalentBuildRow {
   return {
@@ -32,8 +13,18 @@ function makeBuild(overrides: Partial<HeroTalentBuildRow> = {}): HeroTalentBuild
     conservativeWinRate: 53.1,
     isLowSample: false,
     rank: 1,
-    talents: ([1, 4, 7, 10, 13, 16] as const).map(makeSlot),
-    finalTalents: [makeFinal("[T1221123,Abathur]", 80), makeFinal("[T1221124,Abathur]", 40)],
+    buildCopyCode: "[T1221123,Abathur]",
+    talents: [1, 4, 7, 10, 13, 16, 20].map((tier) => ({
+      tier: tier as 1 | 4 | 7 | 10 | 13 | 16 | 20,
+      title: `Talent ${tier}`,
+      talentName: `AbathurTalent${tier}`,
+      description: `Description ${tier}`,
+      hotkey: "Q",
+      cooldown: "10",
+      sort: 1,
+      icon: null,
+      imagePath: null,
+    })),
     ...overrides,
   };
 }
@@ -55,7 +46,7 @@ describe("HeroTalentBuildsSection", () => {
               winRate: 90,
               isLowSample: true,
               rank: null,
-              finalTalents: [makeFinal("[T2222222,Abathur]", 10)],
+              buildCopyCode: "[T2222222,Abathur]",
             }),
             makeBuild({
               games: 120,
@@ -64,6 +55,7 @@ describe("HeroTalentBuildsSection", () => {
               winRate: 60,
               isLowSample: false,
               rank: 1,
+              buildCopyCode: "[T1221123,Abathur]",
             }),
           ],
         },
@@ -77,7 +69,6 @@ describe("HeroTalentBuildsSection", () => {
     expect(html).toContain("표본 부족");
     expect(html).toContain("빌드 복사");
     expect(html).toContain("[T1221123,Abathur]");
-    expect(html).toContain("20레벨 특성 Talent 20, 40경기");
     expect(html.indexOf("#1")).toBeLessThan(html.indexOf("표본 부족"));
   });
 
