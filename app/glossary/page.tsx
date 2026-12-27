@@ -1,10 +1,10 @@
-import { TopBar } from "@/components/TopBar";
 import type { Metadata } from "next";
+import { TopBar } from "@/components/TopBar";
 import GlossaryClient from "./components/GlossaryClient";
 
 export const metadata: Metadata = {
   title: "단어장",
-  description: "히오스를 처음 하는 사람들을 위한 단어장",
+  description: "점심 내전 필수 콜, 롤과 다른 개념, 헷갈리는 판정 비교와 히오스 실전 팁 모음",
 };
 
 export default function GlossaryPage() {
