@@ -784,7 +784,9 @@ export function TeamComposerTab({ onSelectPlayer }: TeamComposerTabProps) {
                                       </span>
                                       <span className="shrink-0 text-[11px] tabular-nums text-gray-400">
                                         {player?.primaryRole ? ROLE_SHORT_LABEL[player.primaryRole] : "-"} ·{" "}
-                                        {player ? `${round(getPlayerTrendWinRate(player), 0)}%` : "-"}
+                                        {player && player.allTimeWinRate !== null
+                                          ? `${round(getPlayerTrendWinRate(player), 0)}%`
+                                          : "-"}
                                       </span>
                                     </button>
                                   </li>
