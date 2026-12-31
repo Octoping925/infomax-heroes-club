@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWinRate } from "@/utils/format-win-rate";
 import type { PlayerOverviewResponse } from "@/app/api/stats/types";
 import { resolveScrimTierByScore } from "@/app/stats/utils/scrim-tier";
 import { HERO_CATALOG, type HeroCatalogEntry } from "@/domain/hots/constants";
@@ -22,10 +23,10 @@ type CardData = {
   readonly standingText: string;
   readonly primaryRoleLabel: string | null;
   readonly styleTagLabels: ReadonlyArray<string>;
-  readonly matchWinRate: number;
+  readonly matchWinRate: number | null;
   readonly matchRecord: string;
   readonly matchGames: number;
-  readonly gameWinRate: number;
+  readonly gameWinRate: number | null;
   readonly gameRecord: string;
   readonly gameGames: number;
   readonly kdtText: string;
@@ -35,7 +36,7 @@ type CardData = {
   readonly topHeroes: ReadonlyArray<{
     readonly hero: HeroCatalogEntry;
     readonly totalGames: number;
-    readonly winRate: number;
+    readonly winRate: number | null;
   }>;
 };
 
@@ -67,8 +68,8 @@ export function StatCardGenerator({ overview }: Props) {
     const kdtText = `${performance.averageKills} / ${performance.averageDeaths} / ${performance.averageTakedowns}`;
     const kdaKpSubText =
       performance.killParticipation !== null
-        ? `KDA ${performance.kda.toFixed(2)} · 킬 관여 ${performance.killParticipation}%`
-        : `KDA ${performance.kda.toFixed(2)}`;
+        ? `KDA ${performance.kda?.toFixed(2) ?? "-"} · 킬 관여 ${performance.killParticipation}%`
+        : `KDA ${performance.kda?.toFixed(2) ?? "-"}`;
 
     const opRankText = overview.gameStats.totalGames > 0 ? `${performance.averageOpRank.toFixed(1)}위` : "-";
     const mvpAceSubText = `MVP ${performance.mvpCount}회 · ACE ${performance.aceCount}회`;
@@ -222,8 +223,8 @@ async function drawStatCard(ctx: CanvasRenderingContext2D, data: CardData) {
     width: blockWidth,
     height: blockHeight,
     label: "내전 승률",
-    value: `${data.matchWinRate}%`,
-    accent: data.matchWinRate >= 50 ? "#a7f3d0" : "#fecdd3",
+    value: formatWinRate(data.matchWinRate),
+    accent: (data.matchWinRate ?? 0) >= 50 ? "#a7f3d0" : "#fecdd3",
     subText: `${data.matchRecord} (${data.matchGames}회)`,
   });
 
@@ -233,8 +234,8 @@ async function drawStatCard(ctx: CanvasRenderingContext2D, data: CardData) {
     width: blockWidth,
     height: blockHeight,
     label: "경기 승률",
-    value: `${data.gameWinRate}%`,
-    accent: data.gameWinRate >= 50 ? "#a7f3d0" : "#fecdd3",
+    value: formatWinRate(data.gameWinRate),
+    accent: (data.gameWinRate ?? 0) >= 50 ? "#a7f3d0" : "#fecdd3",
     subText: `${data.gameRecord} (${data.gameGames}경기)`,
   });
 
@@ -363,7 +364,7 @@ function drawTopHeroesBlock(
     readonly heroes: ReadonlyArray<{
       readonly hero: HeroCatalogEntry;
       readonly totalGames: number;
-      readonly winRate: number;
+      readonly winRate: number | null;
     }>;
     readonly heroImages: ReadonlyArray<HTMLImageElement | null>;
   },
@@ -402,11 +403,11 @@ function drawTopHeroesBlock(
     ctx.font = "600 20px Pretendard, sans-serif";
     ctx.fillText(hero.hero.nameKo, slotX + imageSize + 14, imageY + 21);
 
-    ctx.fillStyle = hero.winRate >= 50 ? "#a7f3d0" : "#fecdd3";
+    ctx.fillStyle = (hero.winRate ?? 0) >= 50 ? "#a7f3d0" : "#fecdd3";
     ctx.font = "600 17px Pretendard, sans-serif";
-    ctx.fillText(`${hero.winRate}%`, slotX + imageSize + 14, imageY + 44);
+    ctx.fillText(formatWinRate(hero.winRate), slotX + imageSize + 14, imageY + 44);
 
-    const wrWidth = ctx.measureText(`${hero.winRate}%`).width;
+    const wrWidth = ctx.measureText(formatWinRate(hero.winRate)).width;
     ctx.fillStyle = "#9ca3af";
     ctx.font = "500 16px Pretendard, sans-serif";
     ctx.fillText(` · ${hero.totalGames}경기`, slotX + imageSize + 14 + wrWidth, imageY + 44);

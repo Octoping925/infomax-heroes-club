@@ -5,7 +5,13 @@ import type {
   RivalryTopMap,
 } from "@/app/api/stats/types";
 import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
-import { buildWinRateStatsFromCounts, createResultCounts, updateCountsByResult } from "@/app/api/stats/utils/stats";
+import {
+  buildWinRateStatsFromCounts,
+  calculateHeadToHeadRate,
+  createResultCounts,
+  NEUTRAL_WIN_RATE,
+  updateCountsByResult,
+} from "@/domain/hots/service/record-stats";
 import { prisma } from "@/config/prisma";
 import { GameMap, GameResult } from "@/domain/hots/models";
 import { calculateGameResult } from "@/domain/hots/service/match/common";
@@ -148,14 +154,13 @@ export async function GET(request: Request): Promise<NextResponse<PlayerCompareR
   }
 
   const sameStats = buildWinRateStatsFromCounts(sameTeamCounts);
-  const winRateIndA = buildWinRateStatsFromCounts(individualA).winRate || 50;
-  const winRateIndB = buildWinRateStatsFromCounts(individualB).winRate || 50;
+  const winRateIndA = buildWinRateStatsFromCounts(individualA).winRate ?? NEUTRAL_WIN_RATE;
+  const winRateIndB = buildWinRateStatsFromCounts(individualB).winRate ?? NEUTRAL_WIN_RATE;
   const expectedWinRate = round((winRateIndA + winRateIndB) / 2, 1);
-  const synergyLift = sameStats.totalGames > 0 ? round(sameStats.winRate - expectedWinRate, 1) : 0;
+  const synergyLift = sameStats.winRate !== null ? round(sameStats.winRate - expectedWinRate, 1) : 0;
 
-  const decisions = winsA + winsB;
-  const winRateA = decisions > 0 ? round((winsA / decisions) * 100, 1) : 50;
-  const winRateB = decisions > 0 ? round((winsB / decisions) * 100, 1) : 50;
+  const winRateA = calculateHeadToHeadRate(winsA, winsB);
+  const winRateB = calculateHeadToHeadRate(winsB, winsA);
 
   let topOpponentMap: RivalryTopMap | null = null;
   for (const [map, entry] of opponentMapCounts.entries()) {

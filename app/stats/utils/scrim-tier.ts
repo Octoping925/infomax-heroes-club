@@ -1,4 +1,4 @@
-import type { WinRateStats } from "@/app/api/stats/types";
+import type { WinRateStats } from "@/domain/hots/service/record-stats";
 import { calculateCompositeConservativeScore } from "./conservative-win-rate";
 
 export type ScrimTierKey = "challenger" | "diamond" | "platinum" | "gold" | "silver" | "bronze";

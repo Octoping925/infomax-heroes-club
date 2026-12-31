@@ -6,10 +6,11 @@ import type {
 import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 import {
   buildWinRateStatsFromCounts,
+  calculateKda,
   createResultCounts,
   type ResultCounts,
   updateCountsByResult,
-} from "@/app/api/stats/utils/stats";
+} from "@/domain/hots/service/record-stats";
 import { prisma } from "@/config/prisma";
 import { GameResult, type Hero, HeroRole } from "@/domain/hots/models";
 import { calculatePlayerRankings } from "@/domain/hots/service/match/score";
@@ -299,7 +300,7 @@ function finalizePerfMetrics(acc: PerfAccumulator): PlayerPerformanceMetrics {
     averageKills: avg(acc.kills, 2),
     averageDeaths: avg(acc.deaths, 2),
     averageTakedowns: avg(acc.takedowns, 2),
-    kda: games > 0 ? round(acc.takedowns / Math.max(1, acc.deaths), 2) : 0,
+    kda: calculateKda({ games, takedowns: acc.takedowns, deaths: acc.deaths }),
     killParticipation: acc.kpGames > 0 ? round(acc.kpSum / acc.kpGames, 1) : null,
     averageOpRank: games > 0 ? round(acc.opRankSum / games, 2) : 0,
     mvpCount: acc.mvpCount,

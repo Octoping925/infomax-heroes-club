@@ -1,3 +1,4 @@
+import { NEUTRAL_WIN_RATE, calculateHeadToHeadRate } from "@/domain/hots/service/record-stats";
 import type { TeamingPairStatResponse, TeamingPlayerProfileResponse, TeamingWindowStats } from "@/app/api/stats/types";
 import { HeroRole, HeroRoleLabelMap, type MatchType } from "@/domain/hots/models";
 import { calculateMatchupWinProbability, type WinProbabilityResult } from "@/domain/hots/utils/win-probability";
@@ -129,18 +130,13 @@ export function emptyWindowStats(): TeamingWindowStats {
     sameTeamWins: 0,
     sameTeamLosses: 0,
     sameTeamDraws: 0,
-    sameTeamWinRate: 0,
+    sameTeamWinRate: null,
   };
 }
 
 export function getPlayerTrendWinRate(player: TeamingPlayerProfileResponse): number {
-  if (player.recentGames >= 2) {
-    return player.recentWinRate;
-  }
-  if (player.totalMatches > 0) {
-    return player.allTimeWinRate;
-  }
-  return 50;
+  const recentWinRate = player.recentGames >= 2 ? player.recentWinRate : null;
+  return recentWinRate ?? player.allTimeWinRate ?? NEUTRAL_WIN_RATE;
 }
 
 export function swapPlayersBetweenTeams(
@@ -416,20 +412,18 @@ function buildTeamWinProbabilityInputs(
   }
 
   const averageRecentWinRate = round(
-    meanBy(players, (p) => (p.recentGames > 0 ? p.recentWinRate : p.totalMatches > 0 ? p.allTimeWinRate : 50)),
+    meanBy(players, (p) => p.recentWinRate ?? p.allTimeWinRate ?? NEUTRAL_WIN_RATE),
     1,
   );
   const averageOverallWinRate = round(
-    meanBy(players, (p) => (p.totalMatches > 0 ? p.allTimeWinRate : 50)),
+    meanBy(players, (p) => p.allTimeWinRate ?? NEUTRAL_WIN_RATE),
     1,
   );
   const averageMatchTypeWinRate = round(
-    meanBy(players, (p) => {
-      if (matchType === "LUNCH") {
-        return p.lunchMatches > 0 ? p.lunchWinRate : p.totalMatches > 0 ? p.allTimeWinRate : 50;
-      }
-      return p.dinnerMatches > 0 ? p.dinnerWinRate : p.totalMatches > 0 ? p.allTimeWinRate : 50;
-    }),
+    meanBy(
+      players,
+      (p) => (matchType === "LUNCH" ? p.lunchWinRate : p.dinnerWinRate) ?? p.allTimeWinRate ?? NEUTRAL_WIN_RATE,
+    ),
     1,
   );
 
@@ -438,7 +432,7 @@ function buildTeamWinProbabilityInputs(
     for (let j = i + 1; j < team.length; j += 1) {
       const pair = pairByKey.get(toPairKey(team[i], team[j]));
       if (pair && pair.allTime.sameTeamMatches >= 2) {
-        synergyRates.push(pair.allTime.sameTeamWinRate);
+        synergyRates.push(pair.allTime.sameTeamWinRate ?? NEUTRAL_WIN_RATE);
       }
     }
   }
@@ -477,7 +471,8 @@ function computeCrossTeamMetrics(
       }
       if (pair.headToHead.matches >= 2) {
         const aWins = pair.playerAId === idA ? pair.headToHead.playerAWins : pair.headToHead.playerBWins;
-        const winRate = round((aWins / pair.headToHead.matches) * 100, 1);
+        const bWins = pair.headToHead.playerAWins + pair.headToHead.playerBWins - aWins;
+        const winRate = calculateHeadToHeadRate(aWins, bWins);
         qualifiedRates.push(winRate);
       }
     }
@@ -525,18 +520,19 @@ function collectTeamDuoHighlights(
       for (let j = i + 1; j < team.length; j += 1) {
         const pair = pairByKey.get(toPairKey(team[i], team[j]));
         if (!pair || pair.allTime.sameTeamMatches < 3) continue;
+        const winRate = pair.allTime.sameTeamWinRate ?? NEUTRAL_WIN_RATE;
 
         const highlight: TeamDuoHighlight = {
           team: teamLabel,
           playerANickname: playerById.get(team[i])?.playerNickname ?? team[i],
           playerBNickname: playerById.get(team[j])?.playerNickname ?? team[j],
-          winRate: pair.allTime.sameTeamWinRate,
+          winRate,
           matches: pair.allTime.sameTeamMatches,
         };
 
-        if (pair.allTime.sameTeamWinRate >= 58) {
+        if (winRate >= 58) {
           hotDuos.push(highlight);
-        } else if (pair.allTime.sameTeamWinRate <= 42) {
+        } else if (winRate <= 42) {
           jinxDuos.push(highlight);
         }
       }

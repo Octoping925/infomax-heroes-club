@@ -117,8 +117,10 @@ export function HeroTierList() {
                     </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap px-2 py-2 text-right">
-                    <div className={`font-semibold ${row.pickWinRate >= 50 ? "text-emerald-200" : "text-rose-200"}`}>
-                      {formatNumber(row.pickWinRate)}%
+                    <div
+                      className={`font-semibold ${(row.pickWinRate ?? 0) >= 50 ? "text-emerald-200" : "text-rose-200"}`}
+                    >
+                      {row.pickWinRate === null ? "-" : `${formatNumber(row.pickWinRate)}%`}
                     </div>
                     <div className="text-xs lg:text-sm text-gray-400">
                       {row.wins}승 {row.losses}패

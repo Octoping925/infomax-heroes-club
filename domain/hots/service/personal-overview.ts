@@ -13,18 +13,22 @@ import type {
   PlayerStandingInfo,
   PlayerStyleTag,
   PlayerTargetBanItem,
-  WinRateStats,
 } from "@/app/api/stats/types";
+import type { WinRateStats } from "@/domain/hots/service/record-stats";
 import { buildPlayedAtYearFilter } from "@/app/api/stats/utils/query";
 import {
   buildWinRateStatsFromCounts,
+  calculateKda,
+  compareRateAsc,
+  compareRateDesc,
   createResultCounts,
   createResultStreak,
+  NEUTRAL_WIN_RATE,
   type ResultCounts,
   type ResultStreak,
   updateCountsByResult,
   updateStreakByResult,
-} from "@/app/api/stats/utils/stats";
+} from "@/domain/hots/service/record-stats";
 import {
   calculateCompositeConservativeScore,
   calculateConservativeWinRateScore,
@@ -548,8 +552,8 @@ export function buildPlayerOverview(dataset: PersonalOverviewDataset): PlayerOve
   // 3. Build standings
   const rankedStandings = Array.from(standingsByPlayer.entries())
     .map(([playerId, acc]) => {
-      const mStats = safeWinRateStats(acc.matchCounts);
-      const gStats = safeWinRateStats(acc.gameCounts);
+      const mStats = buildRoundedWinRateStats(acc.matchCounts);
+      const gStats = buildRoundedWinRateStats(acc.gameCounts);
       return {
         playerId,
         total: mStats.totalGames + gStats.totalGames,
@@ -559,8 +563,8 @@ export function buildPlayerOverview(dataset: PersonalOverviewDataset): PlayerOve
     .filter((entry) => entry.total > 0)
     .toSorted((a, b) => b.score - a.score || a.playerId.localeCompare(b.playerId));
 
-  const targetMatchStats = safeWinRateStats(targetMatchCounts);
-  const targetGameStats = safeWinRateStats(targetGameCounts);
+  const targetMatchStats = buildRoundedWinRateStats(targetMatchCounts);
+  const targetGameStats = buildRoundedWinRateStats(targetGameCounts);
   const targetScore = round(calculateCompositeConservativeScore(targetMatchStats, targetGameStats), 1);
   const targetRankIndex = rankedStandings.findIndex((entry) => entry.playerId === targetId);
   const nextTier = resolveNextScrimTier(targetScore);
@@ -577,13 +581,13 @@ export function buildPlayerOverview(dataset: PersonalOverviewDataset): PlayerOve
   const totalTargetGames = targetGameStats.totalGames;
   const roleStats: PlayerRoleSummary[] = ROLE_ORDER.map((role) => {
     const acc = roleAccMap.get(role)!;
-    const stats = safeWinRateStats(acc.counts);
+    const stats = buildRoundedWinRateStats(acc.counts);
     return {
       role,
       ...stats,
       share: totalTargetGames > 0 ? round((stats.totalGames / totalTargetGames) * 100, 1) : 0,
       averageOpRank: stats.totalGames > 0 ? round(acc.opRankSum / stats.totalGames, 1) : 0,
-      kda: calculateKda(acc.kills, acc.deaths, acc.takedowns),
+      kda: calculateKda({ games: stats.totalGames, takedowns: acc.takedowns, deaths: acc.deaths }),
     };
   });
 
@@ -614,7 +618,7 @@ export function buildPlayerOverview(dataset: PersonalOverviewDataset): PlayerOve
 
   // 7. Map records with top 2 representative heroes
   const mapStats: PlayerMapRecordItem[] = Array.from(mapCounts.entries(), ([map, counts]) => {
-    const stats = safeWinRateStats(counts);
+    const stats = buildRoundedWinRateStats(counts);
     const mapHeroes = finalizeHeroMasteryList(heroByMapAcc.get(map) ?? new Map());
     return {
       map,
@@ -626,7 +630,7 @@ export function buildPlayerOverview(dataset: PersonalOverviewDataset): PlayerOve
         winRate: h.winRate,
       })),
     };
-  }).toSorted((a, b) => b.conservativeWinRate - a.conservativeWinRate || b.totalGames - a.totalGames);
+  }).toSorted((a, b) => compareRateDesc(a.conservativeWinRate, b.conservativeWinRate) || b.totalGames - a.totalGames);
 
   // 8. Recent games (newest first, capped at 30)
   const recentGames = recentGameCandidates
@@ -645,20 +649,20 @@ export function buildPlayerOverview(dataset: PersonalOverviewDataset): PlayerOve
     games.length,
   );
 
-  const earlyDraftStats = safeWinRateStats(earlyDraftCounts);
-  const lateDraftStats = safeWinRateStats(lateDraftCounts);
+  const earlyDraftStats = buildRoundedWinRateStats(earlyDraftCounts);
+  const lateDraftStats = buildRoundedWinRateStats(lateDraftCounts);
   const draftOrder =
     earlyDraftStats.totalGames + lateDraftStats.totalGames > 0
       ? { early: earlyDraftStats, late: lateDraftStats }
       : null;
 
   const situationStats = {
-    lunch: safeWinRateStats(lunchCounts),
-    dinner: safeWinRateStats(dinnerCounts),
-    leader: safeWinRateStats(leaderCounts),
-    member: safeWinRateStats(memberCounts),
-    switchedTeam: safeWinRateStats(switchedTeamCounts),
-    originalTeam: safeWinRateStats(originalTeamCounts),
+    lunch: buildRoundedWinRateStats(lunchCounts),
+    dinner: buildRoundedWinRateStats(dinnerCounts),
+    leader: buildRoundedWinRateStats(leaderCounts),
+    member: buildRoundedWinRateStats(memberCounts),
+    switchedTeam: buildRoundedWinRateStats(switchedTeamCounts),
+    originalTeam: buildRoundedWinRateStats(originalTeamCounts),
   };
 
   // 10. Auto style tags (max 3 positive/friendly tags)
@@ -848,7 +852,7 @@ export function buildPlayerHeroTalents(input: {
   }
 
   const builds: PlayerHeroTalentBuildItem[] = Array.from(buildMap.values(), (acc) => {
-    const stats = safeWinRateStats(acc.counts);
+    const stats = buildRoundedWinRateStats(acc.counts);
     const matchesGlobalMeta =
       acc.talents.length >= 4 &&
       metaSignatures.some((metaMap) => {
@@ -877,7 +881,7 @@ export function buildPlayerHeroTalents(input: {
     .toSorted(
       (a, b) =>
         b.totalGames - a.totalGames ||
-        b.winRate - a.winRate ||
+        compareRateDesc(a.winRate, b.winRate) ||
         new Date(b.lastPlayedAt).getTime() - new Date(a.lastPlayedAt).getTime(),
     )
     .slice(0, 5);
@@ -990,7 +994,7 @@ function finalizePerf(acc: PerformanceAccumulator): PlayerPerformanceMetrics {
     averageKills: g > 0 ? round(acc.kills / g, 1) : 0,
     averageDeaths: g > 0 ? round(acc.deaths / g, 1) : 0,
     averageTakedowns: g > 0 ? round(acc.takedowns / g, 1) : 0,
-    kda: calculateKda(acc.kills, acc.deaths, acc.takedowns),
+    kda: calculateKda({ games: g, takedowns: acc.takedowns, deaths: acc.deaths }),
     killParticipation: acc.kpSamples > 0 ? round(acc.kpSum / acc.kpSamples, 1) : null,
     averageOpRank: g > 0 ? round(acc.opRankSum / g, 1) : 0,
     mvpCount: acc.mvpCount,
@@ -1184,7 +1188,7 @@ function accumulateHero(
 
 function finalizeHeroMasteryList(map: Map<Hero, HeroAccumulator>): PlayerHeroMasteryItem[] {
   return Array.from(map.values(), (acc) => {
-    const stats = safeWinRateStats(acc.counts);
+    const stats = buildRoundedWinRateStats(acc.counts);
     const g = stats.totalGames;
     const primaryRole = Array.from(acc.roleCounts.entries()).toSorted((a, b) => b[1] - a[1])[0]?.[0] ?? HeroRole.TANKER;
 
@@ -1196,7 +1200,7 @@ function finalizeHeroMasteryList(map: Map<Hero, HeroAccumulator>): PlayerHeroMas
       averageKills: g > 0 ? round(acc.kills / g, 1) : 0,
       averageDeaths: g > 0 ? round(acc.deaths / g, 1) : 0,
       averageTakedowns: g > 0 ? round(acc.takedowns / g, 1) : 0,
-      kda: calculateKda(acc.kills, acc.deaths, acc.takedowns),
+      kda: calculateKda({ games: g, takedowns: acc.takedowns, deaths: acc.deaths }),
       averageOpRank: g > 0 ? round(acc.opRankSum / g, 1) : 0,
       averageHeroDamage: g > 0 ? Math.round(acc.heroDamage / g) : 0,
       averageHealingDone: g > 0 ? Math.round(acc.healingDone / g) : 0,
@@ -1208,7 +1212,7 @@ function finalizeHeroMasteryList(map: Map<Hero, HeroAccumulator>): PlayerHeroMas
   }).toSorted(
     (a, b) =>
       b.totalGames - a.totalGames ||
-      b.winRate - a.winRate ||
+      compareRateDesc(a.winRate, b.winRate) ||
       (HeroMap[a.hero] ?? a.hero).localeCompare(HeroMap[b.hero] ?? b.hero, "ko"),
   );
 }
@@ -1223,9 +1227,9 @@ function buildRelationList(
   for (const [playerId, counts] of countsByPlayer.entries()) {
     const player = playerMap.get(playerId);
     if (!player) continue;
-    const stats = safeWinRateStats(counts);
+    const stats = buildRoundedWinRateStats(counts);
     if (stats.totalGames < MIN_RELATION_MATCHES) continue;
-    if (mode === "tough" && stats.winRate >= 50) continue;
+    if (mode === "tough" && stats.winRate !== null && stats.winRate >= 50) continue;
 
     items.push({
       playerId: player.id,
@@ -1241,9 +1245,17 @@ function buildRelationList(
 
   return items.toSorted((a, b) => {
     if (mode === "best") {
-      return b.winRate - a.winRate || b.totalMatches - a.totalMatches || a.playerName.localeCompare(b.playerName, "ko");
+      return (
+        compareRateDesc(a.winRate, b.winRate) ||
+        b.totalMatches - a.totalMatches ||
+        a.playerName.localeCompare(b.playerName, "ko")
+      );
     }
-    return a.winRate - b.winRate || b.totalMatches - a.totalMatches || a.playerName.localeCompare(b.playerName, "ko");
+    return (
+      compareRateAsc(a.winRate, b.winRate) ||
+      b.totalMatches - a.totalMatches ||
+      a.playerName.localeCompare(b.playerName, "ko")
+    );
   });
 }
 
@@ -1303,7 +1315,7 @@ function deriveStyleTags(input: {
   readonly roleStats: ReadonlyArray<PlayerRoleSummary>;
   readonly heroStats: ReadonlyArray<PlayerHeroMasteryItem>;
   readonly situationStats: PlayerOverviewResponse["situationStats"];
-  readonly matchWinRate: number;
+  readonly matchWinRate: number | null;
   readonly opponentBansWhenPlaying: Map<string, Map<Hero, number>>;
   readonly heroPlaysByPlayer: Map<string, Map<Hero, number>>;
   readonly gamesPlayedByPlayer: Map<string, number>;
@@ -1409,7 +1421,7 @@ function deriveStyleTags(input: {
 
   // 5. 원챔 장인: 단일 영웅 비중 35%+ & 승률 55%+
   const topHero = heroStats[0];
-  if (topHero && topHero.totalGames >= 5 && topHero.totalGames / totalGames >= 0.35 && topHero.winRate >= 55) {
+  if (topHero && topHero.totalGames >= 5 && topHero.totalGames / totalGames >= 0.35 && (topHero.winRate ?? 0) >= 55) {
     candidates.push({
       priority: 72,
       tag: {
@@ -1446,7 +1458,10 @@ function deriveStyleTags(input: {
   }
 
   // 7. 팀장 버프
-  if (situationStats.leader.totalGames >= 3 && situationStats.leader.winRate >= matchWinRate + 10) {
+  if (
+    situationStats.leader.totalGames >= 3 &&
+    (situationStats.leader.winRate ?? 0) >= (matchWinRate ?? NEUTRAL_WIN_RATE) + 10
+  ) {
     candidates.push({
       priority: 65,
       tag: {
@@ -1459,7 +1474,8 @@ function deriveStyleTags(input: {
 
   // 8. 점심/저녁 특화
   if (situationStats.lunch.totalGames >= 3 && situationStats.dinner.totalGames >= 3) {
-    const diff = situationStats.lunch.winRate - situationStats.dinner.winRate;
+    const diff =
+      (situationStats.lunch.winRate ?? NEUTRAL_WIN_RATE) - (situationStats.dinner.winRate ?? NEUTRAL_WIN_RATE);
     if (diff >= 15) {
       candidates.push({
         priority: 60,
@@ -1487,16 +1503,12 @@ function deriveStyleTags(input: {
     .map((entry) => entry.tag);
 }
 
-function safeWinRateStats(counts: ResultCounts): WinRateStats {
+function buildRoundedWinRateStats(counts: ResultCounts): WinRateStats {
   const stats = buildWinRateStatsFromCounts(counts);
   return {
     ...stats,
-    winRate: stats.totalGames > 0 && Number.isFinite(stats.winRate) ? round(stats.winRate, 1) : 0,
+    winRate: stats.winRate === null ? null : round(stats.winRate, 1),
   };
-}
-
-function calculateKda(kills: number, deaths: number, takedowns: number): number {
-  return round((kills + takedowns) / Math.max(deaths, 1), 2);
 }
 
 function normalizeToken(value: string): string {

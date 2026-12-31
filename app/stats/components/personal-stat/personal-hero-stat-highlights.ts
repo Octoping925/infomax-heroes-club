@@ -1,4 +1,5 @@
-import type { HeroWinRateResponse, WinRateStats } from "@/app/api/stats/types";
+import type { HeroWinRateResponse } from "@/app/api/stats/types";
+import type { WinRateStats } from "@/domain/hots/service/record-stats";
 import { HeroMap } from "@/domain/hots/constants";
 import { calculateConservativeWinRateScore } from "../../utils/conservative-win-rate";
 

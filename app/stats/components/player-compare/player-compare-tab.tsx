@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWinRate } from "@/utils/format-win-rate";
 import type { PlayerListItem } from "@/app/api/players/route";
 import type { PlayerCompareRelationResponse } from "@/app/api/stats/types";
 import { resolveScrimTierByScore } from "@/app/stats/utils/scrim-tier";
@@ -192,8 +193,8 @@ function PlayerCompareBody({
                 {overview.primaryRole ? HeroRoleLabelMap[overview.primaryRole] : "-"}
               </p>
               <p className="text-xs tabular-nums text-gray-400">
-                내전 {overview.matchStats.wins}승 {overview.matchStats.losses}패 ({overview.matchStats.winRate}%) · 경기{" "}
-                {overview.gameStats.totalGames}판
+                내전 {overview.matchStats.wins}승 {overview.matchStats.losses}패 (
+                {formatWinRate(overview.matchStats.winRate)}) · 경기 {overview.gameStats.totalGames}판
               </p>
             </div>
           </Card>
@@ -263,10 +264,10 @@ function PlayerCompareBody({
               <div className="flex items-baseline justify-between tabular-nums">
                 <span
                   className={`text-xl font-bold ${
-                    relation.sameTeam.winRate >= 50 ? "text-emerald-300" : "text-rose-300"
+                    (relation.sameTeam.winRate ?? 0) >= 50 ? "text-emerald-300" : "text-rose-300"
                   }`}
                 >
-                  {relation.sameTeam.winRate}%
+                  {formatWinRate(relation.sameTeam.winRate)}
                 </span>
                 <span
                   className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
@@ -281,8 +282,8 @@ function PlayerCompareBody({
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
                 <div
-                  className={`h-full rounded-full ${relation.sameTeam.winRate >= 50 ? "bg-emerald-400" : "bg-rose-400"}`}
-                  style={{ width: `${Math.min(100, relation.sameTeam.winRate)}%` }}
+                  className={`h-full rounded-full ${(relation.sameTeam.winRate ?? 0) >= 50 ? "bg-emerald-400" : "bg-rose-400"}`}
+                  style={{ width: `${Math.min(100, relation.sameTeam.winRate ?? 0)}%` }}
                 />
               </div>
               <div className="flex items-center justify-between text-[11px] tabular-nums text-gray-400">
@@ -366,10 +367,11 @@ function PlayerCompareBody({
                     <li key={item.hero} className="flex items-center justify-between gap-2 py-2.5">
                       <span
                         className={`w-20 font-semibold ${
-                          item.winRateA > item.winRateB ? "text-cyan-300" : "text-gray-300"
+                          (item.winRateA ?? 0) > (item.winRateB ?? 0) ? "text-cyan-300" : "text-gray-300"
                         }`}
                       >
-                        {item.winRateA}% <span className="font-normal text-gray-500">({item.gamesA})</span>
+                        {formatWinRate(item.winRateA)}{" "}
+                        <span className="font-normal text-gray-500">({item.gamesA})</span>
                       </span>
                       <div className="flex items-center gap-1.5">
                         <Image
@@ -383,10 +385,11 @@ function PlayerCompareBody({
                       </div>
                       <span
                         className={`w-20 text-right font-semibold ${
-                          item.winRateB > item.winRateA ? "text-purple-300" : "text-gray-300"
+                          (item.winRateB ?? 0) > (item.winRateA ?? 0) ? "text-purple-300" : "text-gray-300"
                         }`}
                       >
-                        <span className="font-normal text-gray-500">({item.gamesB})</span> {item.winRateB}%
+                        <span className="font-normal text-gray-500">({item.gamesB})</span>{" "}
+                        {formatWinRate(item.winRateB)}
                       </span>
                     </li>
                   );
@@ -403,18 +406,18 @@ function PlayerCompareBody({
                   <li key={item.map} className="flex items-center justify-between gap-2 py-2.5">
                     <span
                       className={`w-20 font-semibold ${
-                        item.winRateA > item.winRateB ? "text-cyan-300" : "text-gray-300"
+                        (item.winRateA ?? 0) > (item.winRateB ?? 0) ? "text-cyan-300" : "text-gray-300"
                       }`}
                     >
-                      {item.winRateA}% <span className="font-normal text-gray-500">({item.gamesA})</span>
+                      {formatWinRate(item.winRateA)} <span className="font-normal text-gray-500">({item.gamesA})</span>
                     </span>
                     <span className="truncate font-semibold text-white">{MAP_CATALOG[item.map].nameKo}</span>
                     <span
                       className={`w-20 text-right font-semibold ${
-                        item.winRateB > item.winRateA ? "text-purple-300" : "text-gray-300"
+                        (item.winRateB ?? 0) > (item.winRateA ?? 0) ? "text-purple-300" : "text-gray-300"
                       }`}
                     >
-                      <span className="font-normal text-gray-500">({item.gamesB})</span> {item.winRateB}%
+                      <span className="font-normal text-gray-500">({item.gamesB})</span> {formatWinRate(item.winRateB)}
                     </span>
                   </li>
                 ))}

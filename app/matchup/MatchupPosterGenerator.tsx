@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWinRate } from "@/utils/format-win-rate";
 import { useEffect, useRef, useState, useTransition } from "react";
 import dayjs from "dayjs";
 import type { MatchupPreviewResponse } from "@/domain/hots/service/matchup-preview";
@@ -202,10 +203,10 @@ function drawTeamBox(
     ctx.font = "500 15px sans-serif";
     ctx.fillText(role, x + 240, rowY);
 
-    ctx.fillStyle = member.recentStats.winRate >= 50 ? "#a7f3d0" : "#fecdd3";
+    ctx.fillStyle = (member.recentStats.winRate ?? 0) >= 50 ? "#a7f3d0" : "#fecdd3";
     ctx.font = "600 16px sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText(`최근 ${member.recentStats.winRate}%`, x + w - 20, rowY);
+    ctx.fillText(`최근 ${formatWinRate(member.recentStats.winRate)}`, x + w - 20, rowY);
     ctx.textAlign = "left";
   });
 }

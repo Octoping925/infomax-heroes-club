@@ -1,12 +1,14 @@
+import { round } from "es-toolkit";
 import { NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
 import { TeamSwitchWinRateResponse } from "@/app/api/stats/types";
 import {
   buildWinRateStatsFromCounts,
+  compareRateDesc,
   createResultCounts,
   ResultCounts,
   updateCountsByResult,
-} from "@/app/api/stats/utils/stats";
+} from "@/domain/hots/service/record-stats";
 import { GameResult } from "@/domain/hots/models";
 import { fetchPlayerMap } from "../utils/player";
 import { buildPlayedAtYearFilter, parseYearParam } from "@/app/api/stats/utils/query";
@@ -94,13 +96,16 @@ export async function GET(request: Request): Promise<NextResponse<TeamSwitchWinR
       playerNickname: player.nickname,
       originalTeamStats,
       switchedTeamStats,
-      switchedWinRateDiff: switchedTeamStats.winRate - originalTeamStats.winRate,
+      switchedWinRateDiff:
+        switchedTeamStats.winRate === null || originalTeamStats.winRate === null
+          ? null
+          : round(switchedTeamStats.winRate - originalTeamStats.winRate, 2),
     });
   }
 
   // 팀 변경 시 승률 차이가 높은 순으로 정렬
   return NextResponse.json(
-    results.toSorted((a, b) => b.switchedWinRateDiff - a.switchedWinRateDiff),
+    results.toSorted((a, b) => compareRateDesc(a.switchedWinRateDiff, b.switchedWinRateDiff)),
     {
       headers: {
         "Cache-Control": "public, max-age=86400",

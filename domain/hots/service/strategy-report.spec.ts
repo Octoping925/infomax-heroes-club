@@ -134,7 +134,15 @@ describe("buildStrategyReport (admin strategy upgrades)", () => {
     const report = await buildStrategyReport(prisma, {
       allyNicknames: ["ally1"],
       enemyNicknames: ["enemy1"],
-      selectedMaps: ["InfernalShrines"],
+      selectedMaps: ["InfernalShrines", "CursedHollow"],
+    });
+
+    // ally1은 저주받은 골짜기 기록이 없다: 0%로 보고 상대 홈으로 판정하면 안 된다
+    expect(report.matchup.selectedMapPlans[1]).toMatchObject({
+      map: "CursedHollow",
+      allyAverageWinRate: null,
+      edge: null,
+      advantage: "EVEN",
     });
 
     expect(report.metaPatch).toBe("2.55.14");

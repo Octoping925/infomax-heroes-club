@@ -1,3 +1,4 @@
+import { formatWinRate } from "@/utils/format-win-rate";
 import type { HeroWinRateResponse } from "@/app/api/stats/types";
 import { HERO_CATALOG } from "@/domain/hots/constants";
 import type { Hero } from "@/domain/hots/models";
@@ -33,7 +34,7 @@ export default function HeroStatHighlights({ stats, onViewRecord }: Props) {
         {highlights.map(({ stat, kind, title, numberStyle }) => {
           if (!stat) return null;
           const { nameKo, image } = HERO_CATALOG[stat.hero];
-          const winRate = `${stat.winRate.toFixed(1)}%`;
+          const winRate = formatWinRate(stat.winRate, 1);
           const games = `${stat.totalGames}경기`;
           const primary = kind === "strong";
           const frequent = kind === "frequent";

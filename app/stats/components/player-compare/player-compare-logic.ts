@@ -17,17 +17,17 @@ export interface CompareMetricRow {
 export interface CommonHeroComparison {
   readonly hero: Hero;
   readonly gamesA: number;
-  readonly winRateA: number;
+  readonly winRateA: number | null;
   readonly gamesB: number;
-  readonly winRateB: number;
+  readonly winRateB: number | null;
 }
 
 export interface CommonMapComparison {
   readonly map: GameMap;
   readonly gamesA: number;
-  readonly winRateA: number;
+  readonly winRateA: number | null;
   readonly gamesB: number;
-  readonly winRateB: number;
+  readonly winRateB: number | null;
 }
 
 type MetricDef = {

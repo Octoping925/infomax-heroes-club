@@ -1,6 +1,8 @@
 "use client";
 
-import type { PlayerOverviewResponse, WinRateStats } from "@/app/api/stats/types";
+import { formatWinRate } from "@/utils/format-win-rate";
+import type { PlayerOverviewResponse } from "@/app/api/stats/types";
+import type { WinRateStats } from "@/domain/hots/service/record-stats";
 import { HeroRoleLabelMap } from "@/domain/hots/models";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -41,7 +43,7 @@ export function SummaryAndRoleSection({ overview }: Props) {
           <div className="pr-3">
             <p className="text-xs font-medium text-gray-400">내전 승률</p>
             <p className={`mt-1 text-2xl font-bold tabular-nums sm:text-3xl ${winRateColor(matchStats)}`}>
-              {matchStats.totalGames > 0 ? `${matchStats.winRate}%` : "-"}
+              {matchStats.totalGames > 0 ? formatWinRate(matchStats.winRate) : "-"}
             </p>
             <p className="mt-1 text-xs text-gray-400 tabular-nums">
               {formatRecord(matchStats)}
@@ -56,7 +58,7 @@ export function SummaryAndRoleSection({ overview }: Props) {
           <div className="pl-4">
             <p className="text-xs font-medium text-gray-400">경기 승률</p>
             <p className={`mt-1 text-2xl font-bold tabular-nums sm:text-3xl ${winRateColor(gameStats)}`}>
-              {gameStats.totalGames > 0 ? `${gameStats.winRate}%` : "-"}
+              {gameStats.totalGames > 0 ? formatWinRate(gameStats.winRate) : "-"}
             </p>
             <p className="mt-1 text-xs text-gray-400 tabular-nums">
               {formatRecord(gameStats)} · {gameStats.totalGames}경기
@@ -87,7 +89,7 @@ export function SummaryAndRoleSection({ overview }: Props) {
                       : "기록 없음"}
                   </TableCell>
                   <TableCell className={`w-16 py-2.5 text-right font-semibold ${winRateColor(row.stats, isLowSample)}`}>
-                    {row.stats.totalGames > 0 ? `${row.stats.winRate}%` : "-"}
+                    {row.stats.totalGames > 0 ? formatWinRate(row.stats.winRate) : "-"}
                   </TableCell>
                 </TableRow>
               );
@@ -165,14 +167,14 @@ export function SummaryAndRoleSection({ overview }: Props) {
                   </TableCell>
                   <TableCell className="py-2.5 text-right">
                     <div className={`font-semibold ${winRateColor(role, isLowSample)}`}>
-                      {role.totalGames > 0 ? `${role.winRate}%` : "-"}
+                      {role.totalGames > 0 ? formatWinRate(role.winRate) : "-"}
                     </div>
                     {role.totalGames > 0 && (
                       <div className="text-[11px] text-gray-400 max-sm:hidden">{formatRecord(role)}</div>
                     )}
                   </TableCell>
                   <TableCell className="py-2.5 text-right text-gray-300 max-sm:hidden">
-                    {role.totalGames > 0 ? role.kda.toFixed(2) : "-"}
+                    {role.totalGames > 0 ? (role.kda?.toFixed(2) ?? "-") : "-"}
                   </TableCell>
                   <TableCell className="py-2.5 text-right text-gray-200">
                     {role.totalGames > 0 ? (
@@ -206,5 +208,5 @@ function formatRecord(stats: WinRateStats): string {
 function winRateColor(stats: WinRateStats, muted = false): string {
   if (stats.totalGames === 0) return "text-gray-500";
   if (muted) return "text-gray-300";
-  return stats.winRate >= 50 ? "text-emerald-200" : "text-rose-200";
+  return (stats.winRate ?? 0) >= 50 ? "text-emerald-200" : "text-rose-200";
 }

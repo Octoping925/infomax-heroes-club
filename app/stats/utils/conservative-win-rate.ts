@@ -1,4 +1,7 @@
-import { WinRateStats } from "@/app/api/stats/types";
+import type { WinRateStats } from "@/domain/hots/service/record-stats";
+
+/** 보수적 승률은 표시용 승률이 아니라 승·패·무 횟수만으로 계산한다 */
+type RecordCounts = Omit<WinRateStats, "winRate">;
 
 export type ConservativeWinRateOptions = {
   readonly priorGamesK?: number;
@@ -16,7 +19,7 @@ const DEFAULT_MATCH_WEIGHT = 0.7;
 const DEFAULT_GAME_WEIGHT = 0.35;
 
 export function calculateConservativeWinRateScore(
-  stats: WinRateStats,
+  stats: RecordCounts,
   options: ConservativeWinRateOptions = {},
 ): number {
   const priorGamesK = options.priorGamesK ?? DEFAULT_PRIOR_GAMES_K;
@@ -38,8 +41,8 @@ export function calculateConservativeWinRateScore(
 }
 
 export function calculateCompositeConservativeScore(
-  matchStats: WinRateStats,
-  gameStats: WinRateStats,
+  matchStats: RecordCounts,
+  gameStats: RecordCounts,
   options: CompositeConservativeScoreOptions = {},
 ): number {
   const matchWeight = options.matchWeight ?? DEFAULT_MATCH_WEIGHT;

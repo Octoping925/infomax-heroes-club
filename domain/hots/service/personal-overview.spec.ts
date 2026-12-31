@@ -308,6 +308,12 @@ describe("personal-overview service", () => {
     expect(overview.performance.mvpCount).toBe(2);
     expect(overview.performance.aceCount).toBe(1);
 
+    // KDA = 총 킬관여 / 총 데스 (킬을 따로 더하지 않는다)
+    const myMembers = games.flatMap((g) => g.teams.flatMap((t) => t.members)).filter((m) => m.playerId === "p1");
+    const takedowns = myMembers.reduce((sum, m) => sum + m.takedowns, 0);
+    const deaths = myMembers.reduce((sum, m) => sum + m.deaths, 0);
+    expect(overview.performance.kda).toBeCloseTo(takedowns / deaths, 2);
+
     // Hero mastery & maps
     expect(overview.heroStats[0]).toMatchObject({
       hero: "Jaina",
@@ -355,7 +361,8 @@ describe("personal-overview service", () => {
       games: [],
     });
 
-    expect(overview.matchStats.totalGames).toBe(0);
+    expect(overview.matchStats).toMatchObject({ totalGames: 0, winRate: null });
+    expect(overview.performance.kda).toBeNull();
     expect(overview.gameStats.totalGames).toBe(0);
     expect(overview.standing.rank).toBeNull();
     expect(overview.primaryRole).toBeNull();

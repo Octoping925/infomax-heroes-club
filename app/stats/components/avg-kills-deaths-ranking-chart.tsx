@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWinRate } from "@/utils/format-win-rate";
 import { HERO_CATALOG } from "@/domain/hots/constants";
 import { HeroRole, HeroRoleLabelMap } from "@/domain/hots/models";
 import Image from "next/image";
@@ -254,7 +255,7 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-gray-400">#{idx + 1}</span>
                       <span className="text-xs tabular-nums text-gray-400">
-                        {entry.player.totalGames}판 · 승률 {entry.player.winRate}%
+                        {entry.player.totalGames}판 · 승률 {formatWinRate(entry.player.winRate)}
                       </span>
                     </div>
 
@@ -292,7 +293,7 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                       <span className="text-xl font-bold text-white sm:text-2xl">
                         {activeMetric.formatValue(entry.value, effectivePerMinute)}
                       </span>
-                      <span className="text-xs text-gray-400">KDA {entry.player.kda.toFixed(2)}</span>
+                      <span className="text-xs text-gray-400">KDA {entry.player.kda?.toFixed(2) ?? "-"}</span>
                     </div>
                   </div>
                 </Card>
@@ -362,7 +363,7 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                               )}
                             </div>
                             <p className="text-[11px] tabular-nums text-gray-400">
-                              {entry.player.totalGames}판 · 승률 {entry.player.winRate}%
+                              {entry.player.totalGames}판 · 승률 {formatWinRate(entry.player.winRate)}
                             </p>
                           </div>
                         </div>
@@ -424,7 +425,7 @@ export function AvgStatsRankingChart({ onSelectPlayer }: AvgStatsRankingChartPro
                           )}
                         </div>
                         <p className="text-[11px] tabular-nums text-gray-400">
-                          {entry.player.totalGames}판 · 승률 {entry.player.winRate}%
+                          {entry.player.totalGames}판 · 승률 {formatWinRate(entry.player.winRate)}
                         </p>
                       </div>
                     </div>

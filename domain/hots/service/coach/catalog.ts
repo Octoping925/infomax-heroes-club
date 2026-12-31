@@ -1,5 +1,10 @@
 import { buildPlayedAtYearFilter } from "@/app/api/stats/utils/query";
-import { buildWinRateStatsFromCounts, createResultCounts, updateCountsByResult } from "@/app/api/stats/utils/stats";
+import {
+  buildWinRateStatsFromCounts,
+  compareRateDesc,
+  createResultCounts,
+  updateCountsByResult,
+} from "@/domain/hots/service/record-stats";
 import { HERO_CATALOG, MAP_CATALOG } from "@/domain/hots/constants";
 import { type GameMap, type GameResult, type Hero, HeroRole } from "@/domain/hots/models";
 import type { PrismaClient } from "@/generated/prisma/client";
@@ -84,7 +89,7 @@ export async function getCoachCatalog(prisma: PrismaClient, year?: number): Prom
         return {
           nickname: player.nickname,
           totalGames: 0,
-          winRate: 0,
+          winRate: null,
           primaryRole: null,
           primaryRoleNameKo: null,
           topHeroes: [],
@@ -104,7 +109,7 @@ export async function getCoachCatalog(prisma: PrismaClient, year?: number): Prom
           winRate: stats.winRate,
         };
       })
-        .toSorted((left, right) => right.games - left.games || right.winRate - left.winRate)
+        .toSorted((left, right) => right.games - left.games || compareRateDesc(left.winRate, right.winRate))
         .slice(0, TOP_HEROES_PER_PLAYER);
 
       return {

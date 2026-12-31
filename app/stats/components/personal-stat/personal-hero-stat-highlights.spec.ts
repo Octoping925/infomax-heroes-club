@@ -1,6 +1,6 @@
 import type { HeroWinRateResponse } from "@/app/api/stats/types";
 import type { Hero } from "@/domain/hots/models";
-import { calculateWinRate } from "@/utils/win-rate";
+import { calculateWinRate } from "@/domain/hots/service/record-stats";
 import { describe, expect, it } from "vitest";
 import { getPersonalHeroStatHighlights } from "./personal-hero-stat-highlights";
 
@@ -11,7 +11,7 @@ function record(hero: Hero, wins: number, losses: number, draws = 0): HeroWinRat
     losses,
     draws,
     totalGames: wins + losses + draws,
-    winRate: calculateWinRate(wins, losses, draws),
+    winRate: calculateWinRate({ wins, losses, draws }),
   };
 }
 

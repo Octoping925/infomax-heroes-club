@@ -1,4 +1,4 @@
-import type { WinRateStats } from "@/app/api/stats/types";
+import type { WinRateStats } from "@/domain/hots/service/record-stats";
 import type { GameMap, Hero, HeroRole } from "@/domain/hots/models";
 import type { HeroMetaGrade } from "@/domain/hots/service/hero-meta/hero-meta-tier";
 
@@ -25,7 +25,7 @@ export interface StrategyMapSummary extends WinRateStats {
   readonly topHeroes: ReadonlyArray<{
     readonly hero: Hero;
     readonly games: number;
-    readonly winRate: number;
+    readonly winRate: number | null;
   }>;
 }
 
@@ -90,8 +90,8 @@ export interface StrategyTeamSynergyPair {
 export interface StrategyTeamReport {
   readonly side: StrategySide;
   readonly roster: ReadonlyArray<StrategyPlayerReport>;
-  readonly averageOverallWinRate: number;
-  readonly averageRecentWinRate: number;
+  readonly averageOverallWinRate: number | null;
+  readonly averageRecentWinRate: number | null;
   readonly roleCoverage: ReadonlyArray<StrategyTeamRoleCoverage>;
   readonly preferredMaps: ReadonlyArray<StrategyTeamMapFocus>;
   readonly weakMaps: ReadonlyArray<StrategyTeamMapFocus>;
@@ -119,9 +119,9 @@ export type StrategyMapAdvantage = "ALLY_HOME" | "EVEN" | "ENEMY_HOME";
 
 export interface StrategySelectedMapPlan {
   readonly map: GameMap;
-  readonly allyAverageWinRate: number;
-  readonly enemyAverageWinRate: number;
-  readonly edge: number;
+  readonly allyAverageWinRate: number | null;
+  readonly enemyAverageWinRate: number | null;
+  readonly edge: number | null;
   readonly advantage: StrategyMapAdvantage;
   readonly metaSource: "MAP" | "OVERALL" | "NONE";
   readonly allyStandouts: ReadonlyArray<string>;

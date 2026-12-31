@@ -1,4 +1,4 @@
-import type { WinRateStats } from "@/app/api/stats/types";
+import type { WinRateStats } from "@/domain/hots/service/record-stats";
 import type { GameMap, GameResult, Hero, HeroRole, MatchType } from "@/domain/hots/models";
 import type { HeroMetaGrade } from "@/domain/hots/service/hero-meta/hero-meta-tier";
 import type { CoachDraftStep } from "./resolvers";
@@ -11,13 +11,13 @@ export interface CoachCatalogPlayerHero {
   readonly hero: Hero;
   readonly nameKo: string;
   readonly games: number;
-  readonly winRate: number;
+  readonly winRate: number | null;
 }
 
 export interface CoachCatalogPlayer {
   readonly nickname: string;
   readonly totalGames: number;
-  readonly winRate: number;
+  readonly winRate: number | null;
   readonly primaryRole: HeroRole | null;
   readonly primaryRoleNameKo: string | null;
   readonly topHeroes: ReadonlyArray<CoachCatalogPlayerHero>;
@@ -76,7 +76,7 @@ export interface CoachPlayerMapHeroPool {
   readonly games: number;
   readonly wins: number;
   readonly losses: number;
-  readonly winRate: number;
+  readonly winRate: number | null;
   readonly heroes: ReadonlyArray<CoachHeroStatSummary>;
 }
 
@@ -107,8 +107,8 @@ export interface CoachMatchupPlayerBrief {
 export interface CoachMatchupTeamBrief {
   readonly side: "ALLY" | "ENEMY";
   readonly roster: ReadonlyArray<CoachMatchupPlayerBrief>;
-  readonly averageOverallWinRate: number;
-  readonly averageRecentWinRate: number;
+  readonly averageOverallWinRate: number | null;
+  readonly averageRecentWinRate: number | null;
   readonly roleCoverage: ReadonlyArray<{
     readonly role: HeroRole;
     readonly roleNameKo: string;
@@ -136,7 +136,7 @@ export interface CoachMatchupTeamBrief {
     readonly encounterMatches: number;
     readonly sameTeamMatches: number;
     readonly sameTeamRate: number;
-    readonly sameTeamWinRate: number;
+    readonly sameTeamWinRate: number | null;
   }>;
   readonly summaryLines: ReadonlyArray<string>;
 }
@@ -181,9 +181,9 @@ export interface CoachMapFeedbackSnippet {
 export interface CoachSelectedMapPlan {
   readonly map: GameMap;
   readonly mapNameKo: string;
-  readonly allyAverageWinRate: number;
-  readonly enemyAverageWinRate: number;
-  readonly edge: number;
+  readonly allyAverageWinRate: number | null;
+  readonly enemyAverageWinRate: number | null;
+  readonly edge: number | null;
   readonly advantage: "ALLY_HOME" | "EVEN" | "ENEMY_HOME";
   readonly metaSource: "MAP" | "OVERALL" | "NONE";
   readonly allyStandouts: ReadonlyArray<string>;
@@ -225,7 +225,7 @@ export interface CoachPlayerHeroDetail extends WinRateStats {
   readonly heroNameKo: string;
   readonly role: HeroRole;
   readonly roleNameKo: string;
-  readonly avgKda: number;
+  readonly avgKda: number | null;
   readonly avgDeaths: number;
   readonly avgDpm: number;
   readonly avgHeroDamage: number;
@@ -243,7 +243,7 @@ export interface CoachPlayerMapRecord extends WinRateStats {
     readonly heroNameKo: string;
     readonly games: number;
     readonly wins: number;
-    readonly winRate: number;
+    readonly winRate: number | null;
   }>;
 }
 
@@ -253,7 +253,7 @@ export interface CoachPlayerTargetBanDetail {
   readonly totalBans: number;
   readonly mapBans: number | null;
   readonly playerGamesOnHero: number;
-  readonly playerWinRateOnHero: number;
+  readonly playerWinRateOnHero: number | null;
 }
 
 export interface CoachPlayerRecentGame {
@@ -321,7 +321,7 @@ export interface CoachMapScrimHeroStat extends WinRateStats {
     readonly nickname: string;
     readonly games: number;
     readonly wins: number;
-    readonly winRate: number;
+    readonly winRate: number | null;
   }>;
 }
 
@@ -333,7 +333,7 @@ export interface CoachMapScrimDuoStat {
   readonly games: number;
   readonly wins: number;
   readonly losses: number;
-  readonly winRate: number;
+  readonly winRate: number | null;
   readonly synergyLift: number;
 }
 
@@ -343,7 +343,7 @@ export interface CoachMapPublicMetaHero {
   readonly role: HeroRole;
   readonly roleNameKo: string;
   readonly tier: HeroMetaGrade | null;
-  readonly winRate: number;
+  readonly winRate: number | null;
   readonly pickRate: number;
   readonly banRate: number | null;
   readonly isHoneyPick: boolean;
@@ -424,7 +424,7 @@ export interface CoachHeroSynergyStat {
   readonly games: number;
   readonly wins: number;
   readonly losses: number;
-  readonly winRate: number;
+  readonly winRate: number | null;
   readonly synergyLift: number;
 }
 
@@ -434,7 +434,7 @@ export interface CoachHeroMatchupStat {
   readonly games: number;
   readonly wins: number;
   readonly losses: number;
-  readonly winRate: number;
+  readonly winRate: number | null;
   readonly deltaPercentPoint: number;
 }
 
@@ -466,7 +466,7 @@ export interface CoachHeroIntelResponse {
       readonly map: GameMap;
       readonly mapNameKo: string;
       readonly tier: HeroMetaGrade | null;
-      readonly winRate: number;
+      readonly winRate: number | null;
     }>;
   };
 }

@@ -1,6 +1,11 @@
 import { round, uniq } from "es-toolkit";
 import type { StrategyHeroRecommendation, StrategyTeamReport } from "@/app/admin/strategy/types";
-import { buildWinRateStatsFromCounts, createResultCounts, updateCountsByResult } from "@/app/api/stats/utils/stats";
+import {
+  buildWinRateStatsFromCounts,
+  compareRateDesc,
+  createResultCounts,
+  updateCountsByResult,
+} from "@/domain/hots/service/record-stats";
 import { HERO_CATALOG } from "@/domain/hots/constants";
 import type { GameMap, GameResult, Hero, HeroRole } from "@/domain/hots/models";
 import { buildStrategyReport, StrategyReportError } from "@/domain/hots/service/strategy-report";
@@ -380,7 +385,7 @@ function buildMapPoolsByPlayer(
           ...stats,
         };
       })
-        .toSorted((left, right) => right.totalGames - left.totalGames || right.winRate - left.winRate)
+        .toSorted((left, right) => right.totalGames - left.totalGames || compareRateDesc(left.winRate, right.winRate))
         .slice(0, MAX_MAP_HERO_POOL_ITEMS);
 
       pools.push({

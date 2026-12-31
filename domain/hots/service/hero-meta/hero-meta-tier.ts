@@ -159,7 +159,6 @@ export function gradeHeroStats(stats: HeroMetaStat[]): HeroMetaRow[] {
         wins: row.wins,
         losses: row.losses,
         draws: 0,
-        winRate: row.winRate,
       }),
     );
     const picks = group.map((row) => row.pickRate);

@@ -224,7 +224,6 @@ export function rankHeroTalentBuilds<T extends HeroTalentBuildRecord>(
         wins: build.wins,
         losses: build.losses,
         draws: 0,
-        winRate: build.winRate,
       }).toFixed(2),
     );
     const isLowSample = build.games < MIN_TALENT_BUILD_GAMES;

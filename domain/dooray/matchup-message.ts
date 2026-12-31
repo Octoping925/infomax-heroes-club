@@ -1,3 +1,4 @@
+import { formatWinRate } from "@/utils/format-win-rate";
 import type { DoorayBotMessage } from "@/domain/dooray/types";
 import type { MatchupPreviewResponse } from "@/domain/hots/service/matchup-preview";
 import { HeroRoleLabelMap } from "@/domain/hots/models";
@@ -7,7 +8,7 @@ function formatMemberList(roster: MatchupPreviewResponse["teamA"]["roster"]): st
     .map((member) => {
       const role = member.primaryRole ? HeroRoleLabelMap[member.primaryRole] : "-";
       const leaderMark = member.isLeader ? "👑 " : "";
-      return `${leaderMark}${member.playerNickname} (${role}, 최근 ${member.recentStats.winRate}%)`;
+      return `${leaderMark}${member.playerNickname} (${role}, 최근 ${formatWinRate(member.recentStats.winRate)})`;
     })
     .join("\n");
 }

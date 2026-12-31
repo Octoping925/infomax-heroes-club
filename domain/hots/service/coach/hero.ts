@@ -1,6 +1,13 @@
 import { round } from "es-toolkit";
 import { buildPlayedAtYearFilter } from "@/app/api/stats/utils/query";
-import { buildWinRateStatsFromCounts, createResultCounts, updateCountsByResult } from "@/app/api/stats/utils/stats";
+import {
+  buildWinRateStatsFromCounts,
+  calculateWinRate,
+  compareRateDesc,
+  createResultCounts,
+  NEUTRAL_WIN_RATE,
+  updateCountsByResult,
+} from "@/domain/hots/service/record-stats";
 import { rankHeroMaps } from "@/app/tier/rank-hero-maps";
 import type { GameMap, GameResult, Hero } from "@/domain/hots/models";
 import { createHeroMetaDailyStore } from "@/domain/hots/repositories/hero-meta-snapshot";
@@ -169,7 +176,7 @@ export async function getCoachHeroIntel(
   }
 
   const overallStats = buildWinRateStatsFromCounts(overallCounts);
-  const baseWinRate = overallStats.totalGames > 0 ? overallStats.winRate : 50;
+  const baseWinRate = overallStats.winRate ?? NEUTRAL_WIN_RATE;
 
   const players: CoachHeroPlayerStat[] = Array.from(playerAccMap.entries(), ([nickname, acc]) => {
     const stats = buildWinRateStatsFromCounts(acc.counts);
@@ -181,21 +188,20 @@ export async function getCoachHeroIntel(
       ...stats,
     };
   })
-    .toSorted((left, right) => right.totalGames - left.totalGames || right.winRate - left.winRate)
+    .toSorted((left, right) => right.totalGames - left.totalGames || compareRateDesc(left.winRate, right.winRate))
     .slice(0, MAX_PLAYERS);
 
   const mapPerformance: CoachHeroMapStat[] = Array.from(mapCounts.entries(), ([map, counts]) => ({
     map,
     mapNameKo: getMapNameKo(map),
     ...buildWinRateStatsFromCounts(counts),
-  })).toSorted((left, right) => right.totalGames - left.totalGames || right.winRate - left.winRate);
+  })).toSorted((left, right) => right.totalGames - left.totalGames || compareRateDesc(left.winRate, right.winRate));
 
   const synergyRows: CoachHeroSynergyStat[] = Array.from(allyCounts.entries(), ([allyHero, counts]) => {
     const stats = buildWinRateStatsFromCounts(counts);
-    const allyBase = overallByHero.has(allyHero)
-      ? buildWinRateStatsFromCounts(overallByHero.get(allyHero)!).winRate
-      : 50;
-    const synergyLift = round(stats.winRate - (baseWinRate + allyBase) / 2, 1);
+    const allyCountsOverall = overallByHero.get(allyHero);
+    const allyBase = (allyCountsOverall && calculateWinRate(allyCountsOverall)) ?? NEUTRAL_WIN_RATE;
+    const synergyLift = round((stats.winRate ?? NEUTRAL_WIN_RATE) - (baseWinRate + allyBase) / 2, 1);
     return {
       allyHero,
       allyHeroNameKo: getHeroNameKo(allyHero),
@@ -226,7 +232,7 @@ export async function getCoachHeroIntel(
       wins: stats.wins,
       losses: stats.losses,
       winRate: stats.winRate,
-      deltaPercentPoint: round(stats.winRate - baseWinRate, 1),
+      deltaPercentPoint: round((stats.winRate ?? NEUTRAL_WIN_RATE) - baseWinRate, 1),
     };
   }).filter((item) => item.games >= minGames);
 

@@ -9,10 +9,13 @@ import {
 import {
   buildWinRateStatsFromCounts,
   calculateTotalGames,
+  compareRateAsc,
+  compareRateDesc,
   createResultCounts,
+  NEUTRAL_WIN_RATE,
   type ResultCounts,
   updateCountsByResult,
-} from "@/app/api/stats/utils/stats";
+} from "@/domain/hots/service/record-stats";
 import { calculateConservativeWinRateScore } from "@/app/stats/utils/conservative-win-rate";
 import { prisma } from "@/config/prisma";
 import { GameMap, type Hero } from "@/domain/hots/models";
@@ -131,7 +134,7 @@ export async function GET(req: Request): Promise<NextResponse<HeroDuoWinRateResp
       const heroABaseWinRate = getHeroWinRate(heroBaseMap.get(acc.heroA));
       const heroBBaseWinRate = getHeroWinRate(heroBaseMap.get(acc.heroB));
       const expectedWinRate = round((heroABaseWinRate + heroBBaseWinRate) / 2, 1);
-      const synergyLift = round(stats.winRate - expectedWinRate, 1);
+      const synergyLift = round((stats.winRate ?? NEUTRAL_WIN_RATE) - expectedWinRate, 1);
 
       const conservativeScore = round(
         order === "worst"
@@ -141,7 +144,6 @@ export async function GET(req: Request): Promise<NextResponse<HeroDuoWinRateResp
                 wins: stats.losses,
                 losses: stats.wins,
                 draws: stats.draws,
-                winRate: 100 - stats.winRate,
               },
               { priorGamesK: 8 },
             )
@@ -211,22 +213,22 @@ function compareHeroDuos(
   order: DuoOrderMode,
 ): number {
   const dir = order === "worst" ? -1 : 1;
+  const compareWinRate = (order === "worst" ? compareRateAsc : compareRateDesc)(a.winRate, b.winRate);
 
   if (sort === "games") {
-    return b.totalGames - a.totalGames || (b.winRate - a.winRate) * dir;
+    return b.totalGames - a.totalGames || compareWinRate;
   }
   if (sort === "synergy") {
     return (b.synergyLift - a.synergyLift) * dir || b.totalGames - a.totalGames;
   }
   if (sort === "winRate") {
-    return (b.winRate - a.winRate) * dir || b.totalGames - a.totalGames;
+    return compareWinRate || b.totalGames - a.totalGames;
   }
-  return b.conservativeScore - a.conservativeScore || (b.winRate - a.winRate) * dir || b.totalGames - a.totalGames;
+  return b.conservativeScore - a.conservativeScore || compareWinRate || b.totalGames - a.totalGames;
 }
 
 function getHeroWinRate(counts: ResultCounts | undefined): number {
-  if (!counts) return 50;
-  return buildWinRateStatsFromCounts(counts).winRate;
+  return (counts && buildWinRateStatsFromCounts(counts).winRate) ?? NEUTRAL_WIN_RATE;
 }
 
 function resolveSignaturePair(

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWinRate } from "@/utils/format-win-rate";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -734,7 +735,7 @@ function TeamSummaryPanel({
                           {player.topHeroes.map((heroItem) => (
                             <span
                               key={heroItem.hero}
-                              title={`${HERO_CATALOG[heroItem.hero].nameKo} (${heroItem.games}경기 · ${heroItem.winRate}%)`}
+                              title={`${HERO_CATALOG[heroItem.hero].nameKo} (${heroItem.games}경기 · ${formatWinRate(heroItem.winRate)})`}
                               className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.03] px-1.5 py-0.5 text-[11px] text-gray-200"
                             >
                               <Image
@@ -757,18 +758,18 @@ function TeamSummaryPanel({
                         className={`font-semibold ${
                           player.recentStats.totalGames === 0
                             ? "text-gray-500"
-                            : player.recentStats.winRate >= 50
+                            : (player.recentStats.winRate ?? 0) >= 50
                               ? "text-emerald-200"
                               : "text-rose-200"
                         }`}
                       >
-                        {player.recentStats.totalGames > 0 ? `${player.recentStats.winRate}%` : "-"}
+                        {player.recentStats.totalGames > 0 ? formatWinRate(player.recentStats.winRate) : "-"}
                       </span>
                       <p className="text-[11px] text-gray-500">{player.recentStats.totalGames}전</p>
                     </TableCell>
                     <TableCell className="py-2.5 pl-2 text-right">
                       <span className="font-semibold text-gray-100">
-                        {player.overallStats.totalGames > 0 ? `${player.overallStats.winRate}%` : "-"}
+                        {player.overallStats.totalGames > 0 ? formatWinRate(player.overallStats.winRate) : "-"}
                       </span>
                       <p className="text-[11px] text-gray-500">{player.overallStats.totalGames}전</p>
                     </TableCell>

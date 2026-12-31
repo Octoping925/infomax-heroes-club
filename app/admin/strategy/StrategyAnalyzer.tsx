@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWinRate } from "@/utils/format-win-rate";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useDeferredValue, useState } from "react";
@@ -692,7 +693,7 @@ function MatchupHeadline({
           value={`${report.enteredRosterStats.wins}-${report.enteredRosterStats.losses}-${report.enteredRosterStats.draws}`}
           sub={`${report.enteredRosterMatchCount}매치`}
         />
-        <MetricBox label="승률" value={`${report.enteredRosterStats.winRate}%`} sub="우리 팀 기준" />
+        <MetricBox label="승률" value={formatWinRate(report.enteredRosterStats.winRate)} sub="우리 팀 기준" />
       </div>
 
       <ul className="mt-6 list-disc list-inside space-y-3">
@@ -732,7 +733,7 @@ function SelectedMapPlanBoard({ plans }: { plans: ReadonlyArray<StrategySelected
                     <AdvantageBadge advantage={plan.advantage} />
                   </div>
                   <p className="mt-1 text-sm text-slate-300">
-                    우리 팀 {plan.allyAverageWinRate}% / 상대 {plan.enemyAverageWinRate}%
+                    우리 팀 {formatWinRate(plan.allyAverageWinRate)} / 상대 {formatWinRate(plan.enemyAverageWinRate)}
                     {plan.metaSource !== "NONE" && (
                       <span className="ml-2 text-xs text-slate-400">
                         · {plan.metaSource === "MAP" ? "맵 메타 반영" : "전체 메타 반영"}
@@ -744,7 +745,7 @@ function SelectedMapPlanBoard({ plans }: { plans: ReadonlyArray<StrategySelected
                   textSize="xs"
                   className="rounded-full border border-white/10 bg-white/5 px-3 py-1 font-semibold text-slate-100"
                 >
-                  {plan.edge > 0 ? `+${plan.edge}` : plan.edge}%p
+                  {formatEdge(plan.edge)}
                 </Chip>
               </div>
 
@@ -870,7 +871,7 @@ function PlayerMatchupCard({ rows }: { rows: ReadonlyArray<StrategyPlayerMatchup
                 </p>
               </div>
               <p className="mt-2 text-sm text-slate-300">
-                {row.allyWins}승 {row.enemyWins}패 {row.draws}무 · 승률 {row.allyWinRate}%
+                {row.allyWins}승 {row.enemyWins}패 {row.draws}무 · 우열 {row.allyWinRate}%
               </p>
             </div>
           ))
@@ -904,8 +905,8 @@ function TeamReportColumn({
           <h3 className="mt-2 text-3xl font-bold text-white">{tone === "ally" ? "ALLY" : "ENEMY"} TEAM</h3>
         </div>
         <div className="grid gap-2 text-right">
-          <span className="text-xs text-slate-400">통산 평균 승률 {team.averageOverallWinRate}%</span>
-          <span className="text-xs text-slate-400">최근 평균 승률 {team.averageRecentWinRate}%</span>
+          <span className="text-xs text-slate-400">통산 평균 승률 {formatWinRate(team.averageOverallWinRate)}</span>
+          <span className="text-xs text-slate-400">최근 평균 승률 {formatWinRate(team.averageRecentWinRate)}</span>
         </div>
       </div>
 
@@ -1049,8 +1050,8 @@ function PlayerCard({ player, tone }: { player: StrategyPlayerReport; tone: "all
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="text-2xl font-bold text-white">{player.playerNickname}</div>
         <div className="flex flex-wrap gap-2">
-          <StatBadge label="통산" value={`${player.overallStats.winRate}%`} />
-          <StatBadge label="최근" value={`${player.recentStats.winRate}%`} />
+          <StatBadge label="통산" value={formatWinRate(player.overallStats.winRate)} />
+          <StatBadge label="최근" value={formatWinRate(player.recentStats.winRate)} />
           <StatBadge label="주 역할" value={player.primaryRole ? getRoleLabel(player.primaryRole) : "-"} />
         </div>
       </div>
@@ -1064,7 +1065,7 @@ function PlayerCard({ player, tone }: { player: StrategyPlayerReport; tone: "all
                 className="rounded-2xl border border-white/10 bg-white/5 px-3 py-3"
               >
                 <HeroIcon hero={hero.hero} />
-                <p className="mt-1 text-xs text-slate-400">{`${hero.totalGames}경기 · ${hero.winRate}% · 평균 DPM ${hero.averageDpm}`}</p>
+                <p className="mt-1 text-xs text-slate-400">{`${hero.totalGames}경기 · ${formatWinRate(hero.winRate)} · 평균 DPM ${hero.averageDpm}`}</p>
               </div>
             ))
           ) : (
@@ -1079,14 +1080,14 @@ function PlayerCard({ player, tone }: { player: StrategyPlayerReport; tone: "all
                 <PlayerLine
                   key={`${player.playerId}-strong-${map.map}`}
                   title={`강: ${getMapName(map.map)}`}
-                  meta={`${map.totalGames}경기 · ${map.winRate}%`}
+                  meta={`${map.totalGames}경기 · ${formatWinRate(map.winRate)}`}
                 />
               ))}
               {player.weakMaps.map((map) => (
                 <PlayerLine
                   key={`${player.playerId}-weak-${map.map}`}
                   title={`약: ${getMapName(map.map)}`}
-                  meta={`${map.totalGames}경기 · ${map.winRate}%`}
+                  meta={`${map.totalGames}경기 · ${formatWinRate(map.winRate)}`}
                 />
               ))}
             </>
@@ -1228,8 +1229,8 @@ function formatAdminStrategyBriefing(report: StrategyReportResponse): string {
   const enemyNames = report.enemyTeam.roster.map((p) => p.playerNickname).join(", ");
   const lines: string[] = [
     `[내전 전략 브리핑 · 우리 팀 시점]`,
-    `우리 팀: ${allyNames} (최근 ${report.allyTeam.averageRecentWinRate}%)`,
-    `상대 팀: ${enemyNames} (최근 ${report.enemyTeam.averageRecentWinRate}%)`,
+    `우리 팀: ${allyNames} (최근 ${formatWinRate(report.allyTeam.averageRecentWinRate)})`,
+    `상대 팀: ${enemyNames} (최근 ${formatWinRate(report.enemyTeam.averageRecentWinRate)})`,
     "",
   ];
 
@@ -1246,11 +1247,16 @@ function formatAdminStrategyBriefing(report: StrategyReportResponse): string {
     const picks = plan.recommendedPicks.map((item) => getHeroName(item.hero)).join(", ");
 
     lines.push(
-      `🗺️ ${getMapName(plan.map)} [${tag}, ${plan.edge > 0 ? `+${plan.edge}` : plan.edge}%p]`,
+      `🗺️ ${getMapName(plan.map)} [${tag}, ${formatEdge(plan.edge)}]`,
       `  - 우선 밴: ${bans || "표본 부족"}`,
       `  - 추천 픽: ${picks || "표본 부족"}`,
     );
   }
 
   return lines.join("\n");
+}
+
+function formatEdge(edge: number | null): string {
+  if (edge === null) return "표본 부족";
+  return `${edge > 0 ? "+" : ""}${edge}%p`;
 }

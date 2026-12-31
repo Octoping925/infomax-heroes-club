@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWinRate } from "@/utils/format-win-rate";
 import {
   BarChart,
   Bar,
@@ -16,7 +17,7 @@ import { useMapPlayerWinRate } from "../../hooks/useMapPlayerWinRate";
 type ChartData = {
   name: string;
   totalGames: number;
-  winRate: number;
+  winRate: number | null;
   wins: number;
   draws: number;
   losses: number;
@@ -71,7 +72,7 @@ export function MapPlayerWinRateChart({ map }: { map: string }) {
           <Tooltip content={WinRateTooltip} />
           <Bar dataKey="winRate" name="승률" fill="#22c55e">
             {chartData.map((entry) => (
-              <Cell key={`cell-${entry.name}`} fill={entry.winRate >= 50 ? "#22c55e" : "#ef4444"} />
+              <Cell key={`cell-${entry.name}`} fill={(entry.winRate ?? 0) >= 50 ? "#22c55e" : "#ef4444"} />
             ))}
           </Bar>
         </BarChart>
@@ -102,7 +103,7 @@ function WinRateTooltip({ active, payload, label }: TooltipContentProps<number, 
     >
       <div style={{ fontWeight: 700, marginBottom: 4 }}>{label}</div>
       <div>
-        승률: <b>{data.winRate}%</b>
+        승률: <b>{formatWinRate(data.winRate)}</b>
       </div>
       <div>경기 수: {data.totalGames}경기</div>
       <div>

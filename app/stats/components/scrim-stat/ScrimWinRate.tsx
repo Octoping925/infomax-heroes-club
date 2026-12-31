@@ -1,5 +1,5 @@
 "use client";
-import { WinRateStats } from "@/app/api/stats/types";
+import type { WinRateStats } from "@/domain/hots/service/record-stats";
 import { useOverallWinRate } from "../../hooks/useOverallWinRate";
 import { TIER_RULES, useScrimWinRateTier } from "../../hooks/useScrimWinRateTier";
 import { useMemo } from "react";
@@ -137,7 +137,9 @@ function TierLegend() {
 function WinRateCell({ stats, unit }: { readonly stats: WinRateStats; readonly unit: "회" | "경기" }) {
   return (
     <div className="whitespace-nowrap">
-      <div className="font-semibold text-gray-100">{formatRate(stats.winRate ?? 0)}%</div>
+      <div className="font-semibold text-gray-100">
+        {stats.winRate === null ? "-" : `${formatRate(stats.winRate)}%`}
+      </div>
       <div className="text-xs lg:text-sm text-gray-400">
         <span className="max-sm:hidden">{formatRecord(stats)} · </span>
         {stats.totalGames}

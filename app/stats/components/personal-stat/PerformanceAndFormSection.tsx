@@ -203,8 +203,8 @@ export function PerformanceAndFormSection({ overview }: Props) {
             value={`${perf.averageKills}/${perf.averageDeaths}/${perf.averageTakedowns}`}
             sub={
               perf.killParticipation !== null
-                ? `KDA ${perf.kda.toFixed(2)} · KP ${perf.killParticipation}%`
-                : `KDA ${perf.kda.toFixed(2)}`
+                ? `KDA ${perf.kda?.toFixed(2) ?? "-"} · KP ${perf.killParticipation}%`
+                : `KDA ${perf.kda?.toFixed(2) ?? "-"}`
             }
             percentile={comparison.percentiles.killParticipation}
           />

@@ -18,13 +18,22 @@ import type {
   StrategyTeamRoleCoverage,
   StrategyTeamSynergyPair,
 } from "@/app/admin/strategy/types";
-import { buildWinRateStatsFromCounts, createResultCounts, updateCountsByResult } from "@/app/api/stats/utils/stats";
+import {
+  averageWinRate,
+  buildWinRateStatsFromCounts,
+  calculateHeadToHeadRate,
+  compareRateAsc,
+  compareRateDesc,
+  createResultCounts,
+  NEUTRAL_WIN_RATE,
+  updateCountsByResult,
+} from "@/domain/hots/service/record-stats";
 import { HERO_CATALOG, MAP_CATALOG } from "@/domain/hots/constants";
 import { GameMap, GameResult, Hero, HeroRole } from "@/domain/hots/models";
 import { createHeroMetaDailyStore } from "@/domain/hots/repositories/hero-meta-snapshot";
 import { gradeHeroStats, type HeroMetaGrade, type HeroMetaRow } from "@/domain/hots/service/hero-meta/hero-meta-tier";
 import type { PrismaClient } from "@/generated/prisma/client";
-import { groupBy, meanBy, round, uniq } from "es-toolkit";
+import { groupBy, round, uniq } from "es-toolkit";
 
 const MAX_TEAM_SIZE = 5;
 const MAX_SELECTED_MAPS = 5;
@@ -495,7 +504,7 @@ function buildPlayerAnalysis(player: SelectedPlayer, rows: ReadonlyArray<PlayerG
           winRate: winRateStats.winRate,
         };
       })
-        .toSorted((left, right) => right.games - left.games || right.winRate - left.winRate)
+        .toSorted((left, right) => right.games - left.games || compareRateDesc(left.winRate, right.winRate))
         .slice(0, 2),
       ...counts,
     } satisfies StrategyMapSummary;
@@ -558,20 +567,8 @@ function buildTeamAnalysis(
   playerAnalyses: ReadonlyArray<PlayerAnalysis>,
   matches: ReadonlyArray<MatchRow>,
 ): TeamAnalysis {
-  const averageOverallWinRate =
-    playerAnalyses.length > 0
-      ? round(
-          meanBy(playerAnalyses, (analysis) => analysis.report.overallStats.winRate),
-          1,
-        )
-      : 0;
-  const averageRecentWinRate =
-    playerAnalyses.length > 0
-      ? round(
-          meanBy(playerAnalyses, (analysis) => analysis.report.recentStats.winRate),
-          1,
-        )
-      : 0;
+  const averageOverallWinRate = averageWinRate(playerAnalyses.map((analysis) => analysis.report.overallStats.winRate));
+  const averageRecentWinRate = averageWinRate(playerAnalyses.map((analysis) => analysis.report.recentStats.winRate));
 
   const roleCoverage = ROLE_ORDER.map((role) => {
     const specialists = playerAnalyses
@@ -587,10 +584,10 @@ function buildTeamAnalysis(
 
   const mapMetrics = buildTeamMapMetrics(playerAnalyses);
   const preferredMaps = Array.from(mapMetrics.values())
-    .toSorted((left, right) => right.averageWinRate - left.averageWinRate)
+    .toSorted((left, right) => compareRateDesc(left.averageWinRate, right.averageWinRate))
     .slice(0, 3);
   const weakMaps = Array.from(mapMetrics.values())
-    .toSorted((left, right) => left.averageWinRate - right.averageWinRate)
+    .toSorted((left, right) => compareRateAsc(left.averageWinRate, right.averageWinRate))
     .slice(0, 3);
   const signatureHeroes = buildTeamHeroFocuses(playerAnalyses);
   const synergyPairs = buildSynergyPairs(
@@ -648,7 +645,7 @@ function buildTeamMapMetrics(playerAnalyses: ReadonlyArray<PlayerAnalysis>): Map
 
   for (const analysis of playerAnalyses) {
     for (const mapStat of analysis.allMapStats) {
-      if (mapStat.totalGames < 2) {
+      if (mapStat.totalGames < 2 || mapStat.winRate === null) {
         continue;
       }
 
@@ -676,7 +673,7 @@ function buildTeamMapMetrics(playerAnalyses: ReadonlyArray<PlayerAnalysis>): Map
         averageWinRate: value.qualifiedPlayerCount > 0 ? round(value.totalWinRate / value.qualifiedPlayerCount, 1) : 0,
         qualifiedPlayerCount: value.qualifiedPlayerCount,
         standoutPlayers: value.standoutPlayers
-          .toSorted((left, right) => right.winRate - left.winRate)
+          .toSorted((left, right) => compareRateDesc(left.winRate, right.winRate))
           .slice(0, 2)
           .map((item) => item.nickname),
       } satisfies TeamMapMetric,
@@ -704,7 +701,7 @@ function buildTeamHeroFocuses(playerAnalyses: ReadonlyArray<PlayerAnalysis>): St
 
       current.players.add(analysis.player.nickname);
       current.totalGames += heroStat.totalGames;
-      current.weightedWinRate += heroStat.winRate * heroStat.totalGames;
+      current.weightedWinRate += (heroStat.winRate ?? 0) * heroStat.totalGames;
       heroAccumulator.set(heroStat.hero, current);
     }
   }
@@ -781,13 +778,13 @@ function buildSynergyPairs(
       encounterMatches: pair.encounterMatches,
       sameTeamMatches: pair.sameTeamMatches,
       sameTeamRate: pair.encounterMatches > 0 ? round((pair.sameTeamMatches / pair.encounterMatches) * 100, 1) : 0,
-      sameTeamWinRate: stats.winRate,
+      sameTeamWinRate: stats.winRate ?? NEUTRAL_WIN_RATE,
     } satisfies StrategyTeamSynergyPair;
   })
     .filter((pair) => pair.sameTeamMatches > 0)
     .toSorted(
       (left, right) =>
-        right.sameTeamWinRate - left.sameTeamWinRate ||
+        compareRateDesc(left.sameTeamWinRate, right.sameTeamWinRate) ||
         right.sameTeamMatches - left.sameTeamMatches ||
         right.sameTeamRate - left.sameTeamRate,
     )
@@ -885,7 +882,7 @@ function buildMatchupReport(input: {
       allyWins: value.allyWins,
       enemyWins: value.enemyWins,
       draws: value.draws,
-      allyWinRate: totalMatches > 0 ? round((value.allyWins / totalMatches) * 100, 1) : 0,
+      allyWinRate: calculateHeadToHeadRate(value.allyWins, value.enemyWins),
     } satisfies StrategyPlayerMatchup;
   })
     .filter((row) => row.matches > 0)
@@ -918,10 +915,15 @@ function buildSelectedMapPlan(input: {
   targetBanIndex: ScrimTargetBanIndex;
   resolvedMeta: ResolvedMapMeta;
 }): StrategySelectedMapPlan {
-  const allyAverageWinRate = input.allyMetric?.averageWinRate ?? 0;
-  const enemyAverageWinRate = input.enemyMetric?.averageWinRate ?? 0;
-  const edge = round(allyAverageWinRate - enemyAverageWinRate, 1);
-  const advantage: StrategyMapAdvantage = edge >= 8 ? "ALLY_HOME" : edge <= -8 ? "ENEMY_HOME" : "EVEN";
+  const allyAverageWinRate = input.allyMetric?.averageWinRate ?? null;
+  const enemyAverageWinRate = input.enemyMetric?.averageWinRate ?? null;
+  // 한쪽이라도 맵 기록이 없으면 우열을 판정하지 않는다
+  const edge =
+    allyAverageWinRate === null || enemyAverageWinRate === null
+      ? null
+      : round(allyAverageWinRate - enemyAverageWinRate, 1);
+  const advantage: StrategyMapAdvantage =
+    edge === null ? "EVEN" : edge >= 8 ? "ALLY_HOME" : edge <= -8 ? "ENEMY_HOME" : "EVEN";
 
   const recommendedPicks = buildHeroRecommendationsForMap({
     playerAnalyses: input.allyPlayerAnalyses,
@@ -951,14 +953,11 @@ function buildSelectedMapPlan(input: {
     recommendedBans,
     summaryLines: buildSelectedMapPlanSummaryLines({
       map: input.map,
-      allyAverageWinRate,
-      enemyAverageWinRate,
+      edge,
       allyStandouts: input.allyMetric?.standoutPlayers ?? [],
       enemyStandouts: input.enemyMetric?.standoutPlayers ?? [],
       recommendedPicks,
       recommendedBans,
-      allyQualifiedPlayers: input.allyMetric?.qualifiedPlayerCount ?? 0,
-      enemyQualifiedPlayers: input.enemyMetric?.qualifiedPlayerCount ?? 0,
     }),
   };
 }
@@ -1025,7 +1024,7 @@ function buildHeroRecommendationsForMap(input: {
 
       current.players.add(analysis.player.nickname);
       current.totalGames += candidate.totalGames;
-      current.weightedWinRate += candidate.winRate * candidate.totalGames;
+      current.weightedWinRate += (candidate.winRate ?? 0) * candidate.totalGames;
       current.mapBackedPlayers += candidateSource === "MAP" ? 1 : 0;
       current.scrimBanCount += playerOverallBans?.get(candidate.hero) ?? 0;
       current.scrimMapBanCount += playerMapBans?.get(candidate.hero) ?? 0;
@@ -1090,7 +1089,7 @@ function buildTeamSummaryLines(input: {
   signatureHeroes: ReadonlyArray<StrategyTeamHeroFocus>;
   synergyPairs: ReadonlyArray<StrategyTeamSynergyPair>;
   roleCoverage: ReadonlyArray<StrategyTeamRoleCoverage>;
-  averageRecentWinRate: number;
+  averageRecentWinRate: number | null;
 }): string[] {
   const lines: string[] = [];
   const teamLabel = input.side === "ALLY" ? "우리 팀" : "상대 팀";
@@ -1118,7 +1117,7 @@ function buildTeamSummaryLines(input: {
     .map((item) => ROLE_LABELS[item.role]);
   if (missingRoles.length > 0) {
     lines.push(`${teamLabel} 로스터에 주 역할 기준 ${missingRoles.join(", ")} 전문 인원이 부족합니다.`);
-  } else {
+  } else if (input.averageRecentWinRate !== null) {
     lines.push(`${teamLabel} 최근 폼 평균 승률은 ${input.averageRecentWinRate}%입니다.`);
   }
 
@@ -1142,7 +1141,9 @@ function buildMatchupSummaryLines(input: {
 
   lines.push(`선택한 맵 ${input.selectedMaps.length}개 기준으로 맵별 밴/픽 제안을 함께 제공합니다.`);
 
-  const bestEdgeMap = input.selectedMapPlans.toSorted((left, right) => right.edge - left.edge)[0];
+  const bestEdgeMap = input.selectedMapPlans
+    .filter((plan): plan is StrategySelectedMapPlan & { readonly edge: number } => plan.edge !== null)
+    .toSorted((left, right) => right.edge - left.edge)[0];
   if (bestEdgeMap) {
     const direction = bestEdgeMap.edge >= 0 ? "우리 팀" : "상대 팀";
     lines.push(
@@ -1164,19 +1165,16 @@ function buildMatchupSummaryLines(input: {
 
 function buildSelectedMapPlanSummaryLines(input: {
   map: GameMap;
-  allyAverageWinRate: number;
-  enemyAverageWinRate: number;
+  edge: number | null;
   allyStandouts: ReadonlyArray<string>;
   enemyStandouts: ReadonlyArray<string>;
   recommendedPicks: ReadonlyArray<StrategyHeroRecommendation>;
   recommendedBans: ReadonlyArray<StrategyHeroRecommendation>;
-  allyQualifiedPlayers: number;
-  enemyQualifiedPlayers: number;
 }): string[] {
   const lines: string[] = [];
-  const edge = round(input.allyAverageWinRate - input.enemyAverageWinRate, 1);
+  const { edge } = input;
 
-  if (input.allyQualifiedPlayers > 0 || input.enemyQualifiedPlayers > 0) {
+  if (edge !== null) {
     if (edge >= 8) {
       lines.push(`${getMapName(input.map)}은(는) 우리 팀 쪽 맵 숙련도 우위가 뚜렷합니다.`);
     } else if (edge <= -8) {
@@ -1314,13 +1312,13 @@ function compareWinRateWithSample(
 ): number {
   const leftScore = scoreWithSample(left.winRate, left.totalGames);
   const rightScore = scoreWithSample(right.winRate, right.totalGames);
-  return rightScore - leftScore || right.totalGames - left.totalGames || right.winRate - left.winRate;
+  return rightScore - leftScore || right.totalGames - left.totalGames || compareRateDesc(left.winRate, right.winRate);
 }
 
 function compareSignatureHeroSummary(left: StrategyHeroSummary, right: StrategyHeroSummary): number {
   return (
     right.totalGames - left.totalGames ||
-    right.winRate - left.winRate ||
+    compareRateDesc(left.winRate, right.winRate) ||
     right.averageDpm - left.averageDpm ||
     compareRecentActivity(right.lastPlayedAt, left.lastPlayedAt)
   );
@@ -1329,13 +1327,13 @@ function compareSignatureHeroSummary(left: StrategyHeroSummary, right: StrategyH
 function compareTeamHeroFocus(left: StrategyTeamHeroFocus, right: StrategyTeamHeroFocus): number {
   return (
     right.totalGames - left.totalGames ||
-    right.averageWinRate - left.averageWinRate ||
+    compareRateDesc(left.averageWinRate, right.averageWinRate) ||
     right.playerNicknames.length - left.playerNicknames.length
   );
 }
 
-function scoreWithSample(winRate: number, totalGames: number): number {
-  return winRate + Math.min(totalGames, 10) * 3;
+function scoreWithSample(winRate: number | null, totalGames: number): number {
+  return (winRate ?? NEUTRAL_WIN_RATE) + Math.min(totalGames, 10) * 3;
 }
 
 function compareRecentActivity(left: string | null, right: string | null): number {

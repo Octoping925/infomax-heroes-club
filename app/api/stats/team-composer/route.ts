@@ -7,10 +7,11 @@ import { maxBy, round } from "es-toolkit";
 import { NextResponse } from "next/server";
 import {
   buildWinRateStatsFromCounts,
+  calculateWinRate,
   createResultCounts,
   ResultCounts,
   updateCountsByResult,
-} from "@/app/api/stats/utils/stats";
+} from "@/domain/hots/service/record-stats";
 import { buildPlayedAtYearFilter, parseYearParam } from "@/app/api/stats/utils/query";
 
 const RECENT_MATCH_COUNT = 6;
@@ -170,12 +171,12 @@ export async function GET(request: Request): Promise<NextResponse<TeamComposerRe
         playerNickname: player.nickname,
         withdrawnAt: player.withdrawnAt ? player.withdrawnAt.toISOString() : null,
         totalMatches: totalMatchCountByPlayer.get(player.id) ?? 0,
-        allTimeWinRate: calculateWinRate(allTimeResultByPlayer.get(player.id)),
-        recentWinRate: calculateWinRate(recentResultByPlayer.get(player.id)),
+        allTimeWinRate: toWinRate(allTimeResultByPlayer.get(player.id)),
+        recentWinRate: toWinRate(recentResultByPlayer.get(player.id)),
         recentGames: recentResultByPlayer.get(player.id)?.total ?? 0,
-        lunchWinRate: calculateWinRate(lunchResultByPlayer.get(player.id)),
+        lunchWinRate: toWinRate(lunchResultByPlayer.get(player.id)),
         lunchMatches: lunchResultByPlayer.get(player.id)?.total ?? 0,
-        dinnerWinRate: calculateWinRate(dinnerResultByPlayer.get(player.id)),
+        dinnerWinRate: toWinRate(dinnerResultByPlayer.get(player.id)),
         dinnerMatches: dinnerResultByPlayer.get(player.id)?.total ?? 0,
         primaryRole: primaryRole.games > 0 ? primaryRole.role : null,
         flexibility,
@@ -353,7 +354,6 @@ function updateMatchResultCounter(
   resultByPlayer.set(playerId, counter);
 }
 
-function calculateWinRate(counter: MatchResultCounter | undefined): number {
-  if (!counter || counter.total === 0) return 0;
-  return round((counter.wins / counter.total) * 100, 1);
+function toWinRate(counter: MatchResultCounter | undefined): number | null {
+  return counter ? calculateWinRate(counter) : null;
 }

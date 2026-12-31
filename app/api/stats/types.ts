@@ -1,21 +1,13 @@
 import { GameMap, GameResult, Hero, HeroRole, MatchType, Talent } from "@domain/hots/models";
+import type { WinRateStats } from "@/domain/hots/service/record-stats";
 import { round } from "es-toolkit";
-
-/** 승률 통계 기본 타입 */
-export interface WinRateStats {
-  readonly totalGames: number;
-  readonly wins: number;
-  readonly losses: number;
-  readonly draws: number;
-  readonly winRate: number; // 0 ~ 100
-}
 
 /** 퍼포먼스 리더보드 개별 선수 항목 */
 export interface PlayerPerformanceRankingItem extends PlayerPerformanceMetrics {
   readonly playerId: string;
   readonly playerName: string;
   readonly playerNickname: string;
-  readonly winRate: number;
+  readonly winRate: number | null;
   readonly primaryRole: HeroRole | null;
   readonly signatureHero: Hero | null;
 }
@@ -115,7 +107,7 @@ export interface TeamSwitchWinRateResponse {
   readonly playerNickname: string;
   readonly originalTeamStats: WinRateStats;
   readonly switchedTeamStats: WinRateStats;
-  readonly switchedWinRateDiff: number; // 팀 변경 시 승률 차이
+  readonly switchedWinRateDiff: number | null; // 팀 변경 시 승률 차이
 }
 
 export type HeroTierLabel = "OP" | "1티어" | "2티어" | "3티어" | "4티어" | "5티어";
@@ -133,7 +125,7 @@ export interface HeroTierResponse {
   readonly draws: number;
   readonly pickRate: number;
   readonly banRate: number;
-  readonly pickWinRate: number;
+  readonly pickWinRate: number | null;
 }
 
 export interface HeroCounterPickItemResponse {
@@ -357,7 +349,7 @@ export interface TeamingWindowStats {
   readonly sameTeamLosses: number;
   readonly sameTeamDraws: number;
   /** 0 ~ 100, 같은 팀이었던 매치 기준(무승부는 0.5승) */
-  readonly sameTeamWinRate: number;
+  readonly sameTeamWinRate: number | null;
 }
 
 export interface TeamingHeadToHeadStats {
@@ -389,15 +381,15 @@ export interface TeamingPlayerProfileResponse {
   readonly withdrawnAt?: string | null;
   readonly totalMatches: number;
   /** 0 ~ 100 */
-  readonly allTimeWinRate: number;
+  readonly allTimeWinRate: number | null;
   /** 0 ~ 100, 최근 recentMatchCount 내 개인 참여 경기 기준 */
-  readonly recentWinRate: number;
+  readonly recentWinRate: number | null;
   readonly recentGames: number;
   /** 0 ~ 100 */
-  readonly lunchWinRate: number;
+  readonly lunchWinRate: number | null;
   readonly lunchMatches: number;
   /** 0 ~ 100 */
-  readonly dinnerWinRate: number;
+  readonly dinnerWinRate: number | null;
   readonly dinnerMatches: number;
   readonly primaryRole: HeroRole | null;
   readonly flexibility: number;
@@ -447,7 +439,7 @@ export interface PlayerPerformanceMetrics {
   readonly averageKills: number;
   readonly averageDeaths: number;
   readonly averageTakedowns: number;
-  readonly kda: number;
+  readonly kda: number | null;
   readonly killParticipation: number | null;
   readonly averageOpRank: number;
   readonly mvpCount: number;
@@ -490,7 +482,7 @@ export interface PlayerRoleSummary extends WinRateStats {
   readonly role: HeroRole;
   readonly share: number;
   readonly averageOpRank: number;
-  readonly kda: number;
+  readonly kda: number | null;
 }
 
 export interface PlayerHeroMasteryItem extends WinRateStats {
@@ -500,7 +492,7 @@ export interface PlayerHeroMasteryItem extends WinRateStats {
   readonly averageKills: number;
   readonly averageDeaths: number;
   readonly averageTakedowns: number;
-  readonly kda: number;
+  readonly kda: number | null;
   readonly averageOpRank: number;
   readonly averageHeroDamage: number;
   readonly averageHealingDone: number;
@@ -521,7 +513,7 @@ export interface PlayerMapRecordItem extends WinRateStats {
   readonly topHeroes: ReadonlyArray<{
     readonly hero: Hero;
     readonly totalGames: number;
-    readonly winRate: number;
+    readonly winRate: number | null;
   }>;
 }
 
@@ -557,7 +549,7 @@ export interface PlayerRelationSummaryItem {
   readonly wins: number;
   readonly losses: number;
   readonly draws: number;
-  readonly winRate: number;
+  readonly winRate: number | null;
 }
 
 export interface PlayerTargetBanItem {
@@ -565,7 +557,7 @@ export interface PlayerTargetBanItem {
   readonly banCount: number;
   readonly banRate: number;
   readonly playerGames: number;
-  readonly playerWinRate: number;
+  readonly playerWinRate: number | null;
 }
 
 export interface PlayerOverviewResponse {
@@ -708,7 +700,7 @@ export interface PlayerCompareRelationResponse {
     readonly wins: number;
     readonly losses: number;
     readonly draws: number;
-    readonly winRate: number;
+    readonly winRate: number | null;
     readonly expectedWinRate: number;
     readonly synergyLift: number;
     readonly recent5: ReadonlyArray<RecentResultChar>;

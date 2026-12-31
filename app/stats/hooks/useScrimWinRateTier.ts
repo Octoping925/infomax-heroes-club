@@ -1,4 +1,4 @@
-import { WinRateStats } from "@/app/api/stats/types";
+import type { WinRateStats } from "@/domain/hots/service/record-stats";
 import {
   resolveScrimTier,
   TIER_RULES,

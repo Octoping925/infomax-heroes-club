@@ -11,7 +11,7 @@ import {
   ResultStreak,
   updateCountsByResult,
   updateStreakByResult,
-} from "@/app/api/stats/utils/stats";
+} from "@/domain/hots/service/record-stats";
 import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 
 type PlayerAccumulator = {

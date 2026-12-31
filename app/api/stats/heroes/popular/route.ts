@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/config/prisma";
 import { HeroTierResponse, HeroTierLabel } from "@/app/api/stats/types";
-import { calculateWinRate } from "@/utils/win-rate";
 import { GameResult, Hero } from "@/domain/hots/models";
 import { calculateConservativeWinRateScore } from "@/app/stats/utils/conservative-win-rate";
 import { round } from "es-toolkit";
-import { updateCountsByResult } from "@/app/api/stats/utils/stats";
+import { calculateWinRate, updateCountsByResult } from "@/domain/hots/service/record-stats";
 import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 
 /**
@@ -147,14 +146,13 @@ function buildHeroTiers(pickStats: PickStat[], banStats: BanStats): HeroTierResp
     const banCount = banStats.banCounts.get(hero) ?? 0;
     const pickRate = totalGameCount === 0 ? 0 : (pickCount / totalGameCount) * 100;
     const banRate = totalBanGames === 0 ? 0 : (banCount / totalBanGames) * 100;
-    const pickWinRate = calculateWinRate(pickStat.wins, pickStat.losses, pickStat.draws);
+    const pickWinRate = calculateWinRate(pickStat);
     const conservativeWinRateScore = calculateConservativeWinRateScore(
       {
         totalGames: pickStat.total,
         wins: pickStat.wins,
         losses: pickStat.losses,
         draws: pickStat.draws,
-        winRate: pickWinRate,
       },
       {
         priorGamesK: 5,
@@ -197,7 +195,7 @@ function buildHeroTiers(pickStats: PickStat[], banStats: BanStats): HeroTierResp
       row.pickCount >= HONEY_MIN_PICK &&
       row.conservativeWinRateScore >= winRateCutoff &&
       row.banRate <= banRateCutoff &&
-      row.pickWinRate >= 60;
+      (row.pickWinRate ?? 0) >= 60;
 
     return {
       hero: row.hero,

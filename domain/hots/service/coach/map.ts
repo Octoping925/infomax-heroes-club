@@ -1,6 +1,12 @@
 import { round } from "es-toolkit";
 import { buildPlayedAtYearFilter } from "@/app/api/stats/utils/query";
-import { buildWinRateStatsFromCounts, createResultCounts, updateCountsByResult } from "@/app/api/stats/utils/stats";
+import {
+  buildWinRateStatsFromCounts,
+  compareRateDesc,
+  createResultCounts,
+  NEUTRAL_WIN_RATE,
+  updateCountsByResult,
+} from "@/domain/hots/service/record-stats";
 import { selectHoneyPicks } from "@/app/tier/select-honey-picks";
 import { selectVisibleRows } from "@/app/tier/select-visible-rows";
 import { MAP_CATALOG } from "@/domain/hots/constants";
@@ -157,7 +163,7 @@ export async function getCoachMapIntel(
 
   const baseWinRateByHero = new Map<Hero, number>();
   for (const [hero, acc] of heroCounts.entries()) {
-    baseWinRateByHero.set(hero, buildWinRateStatsFromCounts(acc.counts).winRate);
+    baseWinRateByHero.set(hero, buildWinRateStatsFromCounts(acc.counts).winRate ?? NEUTRAL_WIN_RATE);
   }
 
   const scrimHeroStats: CoachMapScrimHeroStat[] = Array.from(heroCounts.entries(), ([hero, acc]) => {
@@ -173,7 +179,7 @@ export async function getCoachMapIntel(
         winRate: pStats.winRate,
       };
     })
-      .toSorted((left, right) => right.games - left.games || right.winRate - left.winRate)
+      .toSorted((left, right) => right.games - left.games || compareRateDesc(left.winRate, right.winRate))
       .slice(0, 3);
 
     return {
@@ -190,7 +196,7 @@ export async function getCoachMapIntel(
     };
   })
     .filter((item) => item.totalGames >= minGames)
-    .toSorted((left, right) => right.totalGames - left.totalGames || right.winRate - left.winRate)
+    .toSorted((left, right) => right.totalGames - left.totalGames || compareRateDesc(left.winRate, right.winRate))
     .slice(0, MAX_SCRIM_HEROES);
 
   const scrimMostBanned = Array.from(banCounts.entries(), ([hero, banCount]) => ({
@@ -205,9 +211,9 @@ export async function getCoachMapIntel(
   const scrimTopDuos: CoachMapScrimDuoStat[] = Array.from(duoCounts.values())
     .map((entry) => {
       const stats = buildWinRateStatsFromCounts(entry.counts);
-      const baseA = baseWinRateByHero.get(entry.heroA) ?? 50;
-      const baseB = baseWinRateByHero.get(entry.heroB) ?? 50;
-      const synergyLift = round(stats.winRate - (baseA + baseB) / 2, 1);
+      const baseA = baseWinRateByHero.get(entry.heroA) ?? NEUTRAL_WIN_RATE;
+      const baseB = baseWinRateByHero.get(entry.heroB) ?? NEUTRAL_WIN_RATE;
+      const synergyLift = round((stats.winRate ?? NEUTRAL_WIN_RATE) - (baseA + baseB) / 2, 1);
       return {
         heroA: entry.heroA,
         heroANameKo: getHeroNameKo(entry.heroA),
@@ -222,7 +228,10 @@ export async function getCoachMapIntel(
     })
     .filter((item) => item.games >= minGames)
     .toSorted(
-      (left, right) => right.winRate - left.winRate || right.synergyLift - left.synergyLift || right.games - left.games,
+      (left, right) =>
+        compareRateDesc(left.winRate, right.winRate) ||
+        right.synergyLift - left.synergyLift ||
+        right.games - left.games,
     )
     .slice(0, MAX_SCRIM_DUOS);
 

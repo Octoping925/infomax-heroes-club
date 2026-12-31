@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWinRate } from "@/utils/format-win-rate";
 import type { TeamingPlayerProfileResponse } from "@/app/api/stats/types";
 import { HeroRoleLabelMap, type MatchType } from "@/domain/hots/models";
 import { isPlayerVisibleForStatsYear, isPlayerWithdrawn } from "@/domain/hots/utils/player-withdrawal";
@@ -1005,8 +1006,8 @@ function RoleProfileCard({
           </p>
         </div>
         <div className="shrink-0 text-right text-xs tabular-nums">
-          <p className="font-semibold text-cyan-200">최근 {player.recentWinRate.toFixed(1)}%</p>
-          <p className="text-gray-400">통산 {player.allTimeWinRate.toFixed(1)}%</p>
+          <p className="font-semibold text-cyan-200">최근 {formatWinRate(player.recentWinRate, 1)}</p>
+          <p className="text-gray-400">통산 {formatWinRate(player.allTimeWinRate, 1)}</p>
         </div>
       </div>
       <div className="space-y-1.5">

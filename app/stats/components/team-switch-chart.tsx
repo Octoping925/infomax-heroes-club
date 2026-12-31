@@ -44,16 +44,22 @@ export function TeamSwitchChart() {
     },
   });
 
-  const chartData: ChartData[] = data
-    .filter((item) => item.originalTeamStats.totalGames > 0 && item.switchedTeamStats.totalGames > 0)
-    .map((item) => ({
-      name: item.playerNickname,
-      originalWinRate: item.originalTeamStats.winRate,
-      switchedWinRate: item.switchedTeamStats.winRate,
-      diff: item.switchedWinRateDiff,
-      originalGames: item.originalTeamStats.totalGames,
-      switchedGames: item.switchedTeamStats.totalGames,
-    }));
+  const chartData: ChartData[] = data.flatMap((item) => {
+    const { originalTeamStats, switchedTeamStats, switchedWinRateDiff } = item;
+    if (originalTeamStats.winRate === null || switchedTeamStats.winRate === null || switchedWinRateDiff === null) {
+      return [];
+    }
+    return [
+      {
+        name: item.playerNickname,
+        originalWinRate: originalTeamStats.winRate,
+        switchedWinRate: switchedTeamStats.winRate,
+        diff: switchedWinRateDiff,
+        originalGames: originalTeamStats.totalGames,
+        switchedGames: switchedTeamStats.totalGames,
+      },
+    ];
+  });
 
   if (error) {
     return (

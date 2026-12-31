@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWinRate } from "@/utils/format-win-rate";
 import type { DuoOrderMode, DuoSortMode, FantasyDuoWinRateResponse, RecentResultChar } from "@/app/api/stats/types";
 import { type LunchDinnerUnit, statsQueryKeys } from "@/config/query-keys";
 import type { HeroRole } from "@/domain/hots/models";
@@ -280,9 +281,9 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
                     <div className="space-y-1.5">
                       <div className="flex items-baseline justify-between tabular-nums">
                         <span
-                          className={`text-xl font-bold ${item.winRate >= 50 ? "text-emerald-300" : "text-rose-300"}`}
+                          className={`text-xl font-bold ${(item.winRate ?? 0) >= 50 ? "text-emerald-300" : "text-rose-300"}`}
                         >
-                          {item.winRate}%
+                          {formatWinRate(item.winRate)}
                         </span>
                         <span className="text-xs text-gray-300">
                           {item.wins}승 {item.losses}패{item.draws > 0 ? ` ${item.draws}무` : ""} ({item.totalGames}
@@ -333,10 +334,10 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
                     </div>
                     <span
                       className={`shrink-0 text-base font-bold tabular-nums ${
-                        item.winRate >= 50 ? "text-emerald-300" : "text-rose-300"
+                        (item.winRate ?? 0) >= 50 ? "text-emerald-300" : "text-rose-300"
                       }`}
                     >
-                      {item.winRate}%
+                      {formatWinRate(item.winRate)}
                     </span>
                   </div>
 
@@ -394,9 +395,9 @@ export function FantasyDuoRankingChart({ onSelectPlayer }: FantasyDuoRankingChar
                     <TableCell className="px-3 py-3">
                       <div className="flex items-center gap-2.5">
                         <span
-                          className={`w-12 font-semibold ${item.winRate >= 50 ? "text-emerald-300" : "text-rose-300"}`}
+                          className={`w-12 font-semibold ${(item.winRate ?? 0) >= 50 ? "text-emerald-300" : "text-rose-300"}`}
                         >
-                          {item.winRate}%
+                          {formatWinRate(item.winRate)}
                         </span>
                         <div className="flex-1">
                           <WinRateBar winRate={item.winRate} />
@@ -474,8 +475,8 @@ function SynergyLiftBadge({ value }: { readonly value: number }) {
   );
 }
 
-function WinRateBar({ winRate }: { readonly winRate: number }) {
-  const clamped = Math.max(0, Math.min(100, winRate));
+function WinRateBar({ winRate }: { readonly winRate: number | null }) {
+  const clamped = Math.max(0, Math.min(100, winRate ?? 0));
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
       <div

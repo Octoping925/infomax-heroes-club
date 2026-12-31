@@ -1,5 +1,7 @@
 "use client";
 
+import { compareRateDesc } from "@/domain/hots/service/record-stats";
+import { formatWinRate } from "@/utils/format-win-rate";
 import type { PlayerOverviewResponse } from "@/app/api/stats/types";
 import { HERO_CATALOG, MAP_CATALOG } from "@/domain/hots/constants";
 import type { GameMap } from "@/domain/hots/models";
@@ -34,12 +36,12 @@ export function MapRecordSection({ overview, selectedMap, onSelectMap }: Props) 
   const sortedMaps = useMemo(() => {
     return overview.mapStats.toSorted((a, b) => {
       if (sortBy === "games") {
-        return b.totalGames - a.totalGames || b.conservativeWinRate - a.conservativeWinRate;
+        return b.totalGames - a.totalGames || compareRateDesc(a.conservativeWinRate, b.conservativeWinRate);
       }
       if (sortBy === "winRate") {
-        return b.winRate - a.winRate || b.totalGames - a.totalGames;
+        return compareRateDesc(a.winRate, b.winRate) || b.totalGames - a.totalGames;
       }
-      return b.conservativeWinRate - a.conservativeWinRate || b.totalGames - a.totalGames;
+      return compareRateDesc(a.conservativeWinRate, b.conservativeWinRate) || b.totalGames - a.totalGames;
     });
   }, [overview.mapStats, sortBy]);
 
@@ -135,10 +137,14 @@ export function MapRecordSection({ overview, selectedMap, onSelectMap }: Props) 
                   <TableCell className="py-2.5 text-right">
                     <div
                       className={`font-semibold ${
-                        isLowSample ? "text-gray-300" : entry.winRate >= 50 ? "text-emerald-200" : "text-rose-200"
+                        isLowSample
+                          ? "text-gray-300"
+                          : (entry.winRate ?? 0) >= 50
+                            ? "text-emerald-200"
+                            : "text-rose-200"
                       }`}
                     >
-                      {entry.winRate}%
+                      {formatWinRate(entry.winRate)}
                     </div>
                     <div className="text-xs text-gray-400">
                       {entry.wins}승 {entry.losses}패{entry.draws > 0 ? ` ${entry.draws}무` : ""}
@@ -154,7 +160,7 @@ export function MapRecordSection({ overview, selectedMap, onSelectMap }: Props) 
                         return (
                           <div
                             key={heroEntry.hero}
-                            title={`${hero.nameKo} · ${heroEntry.totalGames}경기 (${heroEntry.winRate}%)`}
+                            title={`${hero.nameKo} · ${heroEntry.totalGames}경기 (${formatWinRate(heroEntry.winRate)})`}
                             className="h-7 w-7 shrink-0 overflow-hidden rounded-md border border-white/10"
                           >
                             <Image

@@ -2,11 +2,13 @@ import { round } from "es-toolkit";
 import { buildPlayedAtYearFilter } from "@/app/api/stats/utils/query";
 import {
   buildWinRateStatsFromCounts,
+  calculateKda,
+  compareRateDesc,
   createResultCounts,
   createResultStreak,
   updateCountsByResult,
   updateStreakByResult,
-} from "@/app/api/stats/utils/stats";
+} from "@/domain/hots/service/record-stats";
 import { HERO_CATALOG } from "@/domain/hots/constants";
 import { type GameMap, type GameResult, type Hero, HeroRole, type MatchType } from "@/domain/hots/models";
 import type { PrismaClient } from "@/generated/prisma/client";
@@ -200,10 +202,11 @@ export async function getCoachPlayerProfile(
   const primaryRole =
     roleBreakdown
       .filter((item) => item.totalGames > 0)
-      .toSorted((left, right) => right.totalGames - left.totalGames || right.winRate - left.winRate)[0]?.role ?? null;
+      .toSorted((left, right) => right.totalGames - left.totalGames || compareRateDesc(left.winRate, right.winRate))[0]
+      ?.role ?? null;
 
   const heroPool = Array.from(heroAccMap.values(), toHeroDetail).toSorted(
-    (left, right) => right.totalGames - left.totalGames || right.winRate - left.winRate,
+    (left, right) => right.totalGames - left.totalGames || compareRateDesc(left.winRate, right.winRate),
   );
 
   const mapBreakdown: CoachPlayerMapRecord[] = Array.from(mapAccMap.entries(), ([map, acc]) => {
@@ -218,7 +221,7 @@ export async function getCoachPlayerProfile(
         winRate: heroStats.winRate,
       };
     })
-      .toSorted((left, right) => right.games - left.games || right.winRate - left.winRate)
+      .toSorted((left, right) => right.games - left.games || compareRateDesc(left.winRate, right.winRate))
       .slice(0, 3);
 
     return {
@@ -227,7 +230,7 @@ export async function getCoachPlayerProfile(
       topHeroes,
       ...stats,
     };
-  }).toSorted((left, right) => right.totalGames - left.totalGames || right.winRate - left.winRate);
+  }).toSorted((left, right) => right.totalGames - left.totalGames || compareRateDesc(left.winRate, right.winRate));
 
   const selectedMapFocus = selectedMap
     ? (() => {
@@ -240,7 +243,7 @@ export async function getCoachPlayerProfile(
             : buildWinRateStatsFromCounts(createResultCounts()),
           heroesOnMap: acc
             ? Array.from(acc.heroes.values(), toHeroDetail).toSorted(
-                (left, right) => right.totalGames - left.totalGames || right.winRate - left.winRate,
+                (left, right) => right.totalGames - left.totalGames || compareRateDesc(left.winRate, right.winRate),
               )
             : [],
         };
@@ -374,14 +377,13 @@ function accumulateHero(
 function toHeroDetail(acc: HeroDetailAcc): CoachPlayerHeroDetail {
   const stats = buildWinRateStatsFromCounts(acc.counts);
   const games = stats.totalGames;
-  const kda = acc.deaths > 0 ? round(acc.takedowns / acc.deaths, 2) : round(acc.takedowns, 2);
 
   return {
     hero: acc.hero,
     heroNameKo: getHeroNameKo(acc.hero),
     role: acc.role,
     roleNameKo: getRoleNameKo(acc.role),
-    avgKda: kda,
+    avgKda: calculateKda({ games, takedowns: acc.takedowns, deaths: acc.deaths }),
     avgDeaths: games > 0 ? round(acc.deaths / games, 1) : 0,
     avgDpm: games > 0 ? round(acc.dpm / games, 1) : 0,
     avgHeroDamage: games > 0 ? round(acc.heroDamage / games, 0) : 0,

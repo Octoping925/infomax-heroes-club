@@ -20,7 +20,6 @@ export function selectHoneyPicks(rows: ReadonlyArray<HeroMetaRow>): Set<HeroMeta
           wins: row.wins,
           losses: row.losses,
           draws: 0,
-          winRate: row.winRate,
         }),
       }))
       .sort((a, b) => b.winScore - a.winScore || a.row.hero.localeCompare(b.row.hero));

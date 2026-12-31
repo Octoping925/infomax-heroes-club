@@ -6,7 +6,7 @@ import {
   createResultCounts,
   ResultCounts,
   updateCountsByResult,
-} from "@/app/api/stats/utils/stats";
+} from "@/domain/hots/service/record-stats";
 import { GameMap, Hero, GameResult } from "@/domain/hots/models";
 import { buildPlayedAtFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 

@@ -1,6 +1,15 @@
 import { calculateGameResult } from "@/domain/hots/service/match/common";
-import { buildWinRateStatsFromCounts, createResultCounts, updateCountsByResult } from "@/app/api/stats/utils/stats";
-import type { WinRateStats } from "@/app/api/stats/types";
+import {
+  averageWinRate,
+  buildWinRateStatsFromCounts,
+  calculateHeadToHeadRate,
+  compareRateAsc,
+  compareRateDesc,
+  createResultCounts,
+  NEUTRAL_WIN_RATE,
+  updateCountsByResult,
+} from "@/domain/hots/service/record-stats";
+import type { WinRateStats } from "@/domain/hots/service/record-stats";
 import { HERO_CATALOG } from "@/domain/hots/constants";
 import { GameResult, Hero, HeroRole } from "@/domain/hots/models";
 import { calculateMatchupWinProbability, type WinProbabilityResult } from "@/domain/hots/utils/win-probability";
@@ -22,7 +31,7 @@ export interface MatchupPreviewRequest {
 export interface MatchupPlayerHeroChip {
   readonly hero: Hero;
   readonly games: number;
-  readonly winRate: number;
+  readonly winRate: number | null;
 }
 
 export interface MatchupPlayerCard {
@@ -60,7 +69,7 @@ export interface MatchupLeaderStat {
   readonly wins: number;
   readonly losses: number;
   readonly draws: number;
-  readonly winRate: number;
+  readonly winRate: number | null;
 }
 
 export interface MatchupTeamSummary {
@@ -470,7 +479,9 @@ function buildTeamSummary(input: {
     }
     const candidates = Array.from(leaderStatsByPlayerId.values())
       .filter((stat) => stat.matchesAsLeader > 0)
-      .toSorted((left, right) => right.matchesAsLeader - left.matchesAsLeader || right.winRate - left.winRate);
+      .toSorted(
+        (left, right) => right.matchesAsLeader - left.matchesAsLeader || compareRateDesc(left.winRate, right.winRate),
+      );
     return candidates[0] ?? null;
   })();
 
@@ -510,7 +521,7 @@ function buildTeamSummary(input: {
       };
     })
       .filter((item) => item.hero in HERO_CATALOG)
-      .toSorted((left, right) => right.games - left.games || right.winRate - left.winRate)
+      .toSorted((left, right) => right.games - left.games || compareRateDesc(left.winRate, right.winRate))
       .slice(0, 2);
 
     return {
@@ -526,31 +537,11 @@ function buildTeamSummary(input: {
     };
   });
 
-  const qualifiedOverall = roster.filter((player) => player.overallStats.totalGames > 0);
-  const qualifiedRecent = roster.filter((player) => player.recentStats.totalGames > 0);
-  const qualifiedType = roster.filter((player) => player.matchTypeStats.totalGames > 0);
-
-  const averageOverallWinRate =
-    qualifiedOverall.length > 0
-      ? round(
-          meanBy(qualifiedOverall, (p) => p.overallStats.winRate),
-          1,
-        )
-      : 50;
+  const averageOverallWinRate = averageWinRate(roster.map((player) => player.overallStats.winRate)) ?? NEUTRAL_WIN_RATE;
   const averageRecentWinRate =
-    qualifiedRecent.length > 0
-      ? round(
-          meanBy(qualifiedRecent, (p) => p.recentStats.winRate),
-          1,
-        )
-      : averageOverallWinRate;
+    averageWinRate(roster.map((player) => player.recentStats.winRate)) ?? averageOverallWinRate;
   const averageMatchTypeWinRate =
-    qualifiedType.length > 0
-      ? round(
-          meanBy(qualifiedType, (p) => p.matchTypeStats.winRate),
-          1,
-        )
-      : averageOverallWinRate;
+    averageWinRate(roster.map((player) => player.matchTypeStats.winRate)) ?? averageOverallWinRate;
 
   const roleCoverage: MatchupRoleCoverage[] = ROLE_ORDER.map((role) => {
     const specialists = roster.filter((player) => player.primaryRole === role).map((player) => player.playerNickname);
@@ -568,13 +559,15 @@ function buildTeamSummary(input: {
   const bestDuo =
     qualifiedPairs
       .filter((pair) => pair.winRate >= 55)
-      .toSorted((left, right) => right.winRate - left.winRate || right.sameTeamMatches - left.sameTeamMatches)[0] ??
-    null;
+      .toSorted(
+        (left, right) => compareRateDesc(left.winRate, right.winRate) || right.sameTeamMatches - left.sameTeamMatches,
+      )[0] ?? null;
   const jinxDuo =
     qualifiedPairs
       .filter((pair) => pair.winRate <= 45)
-      .toSorted((left, right) => left.winRate - right.winRate || right.sameTeamMatches - left.sameTeamMatches)[0] ??
-    null;
+      .toSorted(
+        (left, right) => compareRateAsc(left.winRate, right.winRate) || right.sameTeamMatches - left.sameTeamMatches,
+      )[0] ?? null;
 
   const averageSynergyWinRate =
     qualifiedPairs.length > 0
@@ -686,7 +679,7 @@ function computeTeamSynergies(
       wins: stats.wins,
       losses: stats.losses,
       draws: stats.draws,
-      winRate: stats.winRate,
+      winRate: stats.winRate ?? NEUTRAL_WIN_RATE,
     };
   }).filter((item) => item.sameTeamMatches > 0);
 }
@@ -760,7 +753,7 @@ function buildCrossTeamStats(
       teamAWins: entry.teamAWins,
       teamBWins: entry.teamBWins,
       draws: entry.draws,
-      teamAWinRate: total > 0 ? round((entry.teamAWins / total) * 100, 1) : 50,
+      teamAWinRate: calculateHeadToHeadRate(entry.teamAWins, entry.teamBWins),
     };
   }).filter((row) => row.matches > 0);
 
@@ -852,7 +845,8 @@ function buildStorylines(input: {
   ]
     .filter((item): item is { team: string; duo: MatchupSynergyHighlight } => Boolean(item && item.duo.winRate >= 58))
     .toSorted(
-      (left, right) => right.duo.winRate - left.duo.winRate || right.duo.sameTeamMatches - left.duo.sameTeamMatches,
+      (left, right) =>
+        compareRateDesc(left.duo.winRate, right.duo.winRate) || right.duo.sameTeamMatches - left.duo.sameTeamMatches,
     );
 
   if (hotDuos[0]) {
@@ -873,7 +867,8 @@ function buildStorylines(input: {
       Boolean(item && item.duo.sameTeamMatches >= 3),
     )
     .toSorted(
-      (left, right) => left.duo.winRate - right.duo.winRate || right.duo.sameTeamMatches - left.duo.sameTeamMatches,
+      (left, right) =>
+        compareRateAsc(left.duo.winRate, right.duo.winRate) || right.duo.sameTeamMatches - left.duo.sameTeamMatches,
     );
 
   if (jinxDuos[0]) {
@@ -892,10 +887,10 @@ function buildStorylines(input: {
     ...input.teamB.roster.map((player) => ({ team: "B팀", player })),
   ];
   const typeSpecialist = allPlayersWithTeam
-    .filter((item) => item.player.matchTypeStats.totalGames >= 3 && item.player.matchTypeStats.winRate >= 58)
+    .filter((item) => item.player.matchTypeStats.totalGames >= 3 && (item.player.matchTypeStats.winRate ?? 0) >= 58)
     .toSorted(
       (left, right) =>
-        right.player.matchTypeStats.winRate - left.player.matchTypeStats.winRate ||
+        compareRateDesc(left.player.matchTypeStats.winRate, right.player.matchTypeStats.winRate) ||
         right.player.matchTypeStats.totalGames - left.player.matchTypeStats.totalGames,
     )[0];
 
@@ -918,7 +913,9 @@ function buildStorylines(input: {
 
   if (leaderHighlights.length > 0 && storylines.length < 5) {
     const topLeader = leaderHighlights.toSorted(
-      (left, right) => right.stat.winRate - left.stat.winRate || right.stat.matchesAsLeader - left.stat.matchesAsLeader,
+      (left, right) =>
+        compareRateDesc(left.stat.winRate, right.stat.winRate) ||
+        right.stat.matchesAsLeader - left.stat.matchesAsLeader,
     )[0];
     storylines.push({
       kind: "LEADER",

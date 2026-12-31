@@ -10,14 +10,16 @@ import type {
 import { buildPlayedAtYearFilter, parseYearParam, STATS_CACHE_HEADERS } from "@/app/api/stats/utils/query";
 import {
   buildWinRateStatsFromCounts,
+  calculateWinRate,
+  compareRateDesc,
   createResultCounts,
+  NEUTRAL_WIN_RATE,
   type ResultCounts,
   updateCountsByResult,
-} from "@/app/api/stats/utils/stats";
+} from "@/domain/hots/service/record-stats";
 import { calculateConservativeWinRateScore } from "@/app/stats/utils/conservative-win-rate";
 import { prisma } from "@/config/prisma";
 import type { GameMap, GameResult, Hero } from "@/domain/hots/models";
-import { calculateWinRate } from "@/utils/win-rate";
 import { round } from "es-toolkit";
 import { NextResponse } from "next/server";
 import { fetchPlayerMap } from "../../utils/player";
@@ -134,12 +136,12 @@ export async function GET(request: Request): Promise<NextResponse<DraftHelperRes
 
   const baseWinRateByHero = new Map<Hero, number>();
   for (const [hero, overall] of overallByHero.entries()) {
-    baseWinRateByHero.set(hero, calculateWinRate(overall.wins, overall.losses, overall.draws));
+    baseWinRateByHero.set(hero, calculateWinRate(overall) ?? NEUTRAL_WIN_RATE);
   }
 
   const matchups: DraftMatchupEdge[] = [];
   const heroes: HeroCounterPickResponse[] = Array.from(overallByHero.entries(), ([hero, overall]) => {
-    const baseWinRate = baseWinRateByHero.get(hero) ?? 50;
+    const baseWinRate = baseWinRateByHero.get(hero) ?? NEUTRAL_WIN_RATE;
     const opponentMap = matchupByHero.get(hero);
     const counters: HeroCounterPickItemResponse[] = [];
     const strongAgainst: HeroCounterPickItemResponse[] = [];
@@ -147,7 +149,7 @@ export async function GET(request: Request): Promise<NextResponse<DraftHelperRes
     if (opponentMap) {
       for (const [opponentHero, counts] of opponentMap.entries()) {
         if (counts.total < MIN_EDGE_GAMES) continue;
-        const winRate = calculateWinRate(counts.wins, counts.losses, counts.draws);
+        const winRate = calculateWinRate(counts) ?? NEUTRAL_WIN_RATE;
         const dropPercentPoint = baseWinRate - winRate;
         const deltaPercentPoint = winRate - baseWinRate;
 
@@ -201,14 +203,14 @@ export async function GET(request: Request): Promise<NextResponse<DraftHelperRes
       counters: sortedCounters,
       strongAgainst: sortedStrong,
     };
-  }).toSorted((a, b) => b.totalGames - a.totalGames || b.baseWinRate - a.baseWinRate);
+  }).toSorted((a, b) => b.totalGames - a.totalGames || compareRateDesc(a.baseWinRate, b.baseWinRate));
 
   const synergies: DraftSynergyEdge[] = Array.from(synergyByPair.values())
     .filter((entry) => entry.counts.total >= MIN_EDGE_GAMES)
     .map((entry) => {
-      const winRate = calculateWinRate(entry.counts.wins, entry.counts.losses, entry.counts.draws);
-      const baseA = baseWinRateByHero.get(entry.heroA) ?? 50;
-      const baseB = baseWinRateByHero.get(entry.heroB) ?? 50;
+      const winRate = calculateWinRate(entry.counts) ?? NEUTRAL_WIN_RATE;
+      const baseA = baseWinRateByHero.get(entry.heroA) ?? NEUTRAL_WIN_RATE;
+      const baseB = baseWinRateByHero.get(entry.heroB) ?? NEUTRAL_WIN_RATE;
       const synergyLift = winRate - (baseA + baseB) / 2;
       return {
         heroA: entry.heroA,
@@ -229,7 +231,7 @@ export async function GET(request: Request): Promise<NextResponse<DraftHelperRes
       games: entry.counts.total,
       wins: entry.counts.wins,
       losses: entry.counts.losses,
-      winRate: round(calculateWinRate(entry.counts.wins, entry.counts.losses, entry.counts.draws), 1),
+      winRate: round(calculateWinRate(entry.counts) ?? NEUTRAL_WIN_RATE, 1),
     }));
 
   return NextResponse.json(

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWinRate } from "@/utils/format-win-rate";
 import type { PlayerOverviewResponse, PlayerRelationSummaryItem } from "@/app/api/stats/types";
 import type { TabType } from "../StatsPage";
 import { HERO_CATALOG } from "@/domain/hots/constants";
@@ -117,7 +118,7 @@ export function RelationshipAndDraftSection({ overview, onNavigateTab, onSelectP
                             <div className="min-w-0">
                               <div className="truncate font-semibold text-white">{hero.nameKo}</div>
                               <div className="text-xs text-gray-400">
-                                내 기록 {item.playerGames}경기 · {item.playerWinRate}%
+                                내 기록 {item.playerGames}경기 · {formatWinRate(item.playerWinRate)}
                               </div>
                             </div>
                           </div>
@@ -157,12 +158,12 @@ export function RelationshipAndDraftSection({ overview, onNavigateTab, onSelectP
                       className={`w-16 py-2.5 text-right font-semibold ${
                         draftOrder.early.totalGames === 0
                           ? "text-gray-500"
-                          : draftOrder.early.winRate >= 50
+                          : (draftOrder.early.winRate ?? 0) >= 50
                             ? "text-emerald-200"
                             : "text-rose-200"
                       }`}
                     >
-                      {draftOrder.early.totalGames > 0 ? `${draftOrder.early.winRate}%` : "-"}
+                      {draftOrder.early.totalGames > 0 ? formatWinRate(draftOrder.early.winRate) : "-"}
                     </TableCell>
                   </TableRow>
                   <TableRow className="border-t border-white/6">
@@ -176,12 +177,12 @@ export function RelationshipAndDraftSection({ overview, onNavigateTab, onSelectP
                       className={`w-16 py-2.5 text-right font-semibold ${
                         draftOrder.late.totalGames === 0
                           ? "text-gray-500"
-                          : draftOrder.late.winRate >= 50
+                          : (draftOrder.late.winRate ?? 0) >= 50
                             ? "text-emerald-200"
                             : "text-rose-200"
                       }`}
                     >
-                      {draftOrder.late.totalGames > 0 ? `${draftOrder.late.winRate}%` : "-"}
+                      {draftOrder.late.totalGames > 0 ? formatWinRate(draftOrder.late.winRate) : "-"}
                     </TableCell>
                   </TableRow>
                 </TableBody>
@@ -246,10 +247,10 @@ function RelationTable({
             </TableCell>
             <TableCell
               className={`w-16 py-2.5 text-right font-semibold ${
-                mode === "best" && item.winRate >= 50 ? "text-emerald-200" : "text-rose-200"
+                mode === "best" && (item.winRate ?? 0) >= 50 ? "text-emerald-200" : "text-rose-200"
               }`}
             >
-              {item.winRate}%
+              {formatWinRate(item.winRate)}
             </TableCell>
           </TableRow>
         ))}

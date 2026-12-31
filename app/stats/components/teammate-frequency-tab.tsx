@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWinRate } from "@/utils/format-win-rate";
 import { useContext } from "react";
 import { useTeamComposerData } from "../hooks/useTeamComposerData";
 import { SelectedPlayerContext } from "./StatsPage";
@@ -65,7 +66,7 @@ export function TeammateFrequencyTab() {
                   {row.sameTeamWins}승 {row.sameTeamLosses}패{row.sameTeamDraws > 0 ? ` ${row.sameTeamDraws}무` : ""}
                 </TableCell>
                 <TableCell className="px-4 py-3 text-right font-medium text-emerald-300">
-                  {row.sameTeamMatches > 0 ? `${row.sameTeamWinRate.toFixed(1)}%` : "-"}
+                  {formatWinRate(row.sameTeamWinRate, 1)}
                 </TableCell>
               </TableRow>
             ))}

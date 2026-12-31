@@ -1,3 +1,4 @@
+import { calculateHeadToHeadRate, calculateKda } from "@/domain/hots/service/record-stats";
 import type {
   RivalryCardResponse,
   RivalryLabel,
@@ -24,6 +25,8 @@ type H2HMatch = {
   readonly resultForA: GameResult;
 };
 
+type KdaTotals = { games: number; takedowns: number; deaths: number };
+
 type PairAccumulator = {
   readonly id: string; // `${aId}:${bId}`
   readonly a: PlayerInfo;
@@ -36,10 +39,8 @@ type PairAccumulator = {
   heroCountsB: Map<Hero, number>;
   mapCounts: Map<GameMap, { games: number; winsA: number; winsB: number; draws: number }>;
   h2hPerf: {
-    kdaSumA: number;
-    kdaCountA: number;
-    kdaSumB: number;
-    kdaCountB: number;
+    kdaA: KdaTotals;
+    kdaB: KdaTotals;
     dmgShareSumA: number;
     dmgShareCountA: number;
     dmgShareSumB: number;
@@ -207,6 +208,16 @@ export async function fetchRivalries(prisma: PrismaClient, params: FetchRivalrie
   };
 }
 
+function createKdaTotals(): KdaTotals {
+  return { games: 0, takedowns: 0, deaths: 0 };
+}
+
+function addKdaTotals(totals: KdaTotals, member: { readonly takedowns: number; readonly deaths: number }) {
+  totals.games += 1;
+  totals.takedowns += member.takedowns;
+  totals.deaths += member.deaths;
+}
+
 function createPairAccumulator(id: string, a: PlayerInfo, b: PlayerInfo): PairAccumulator {
   return {
     id,
@@ -220,10 +231,8 @@ function createPairAccumulator(id: string, a: PlayerInfo, b: PlayerInfo): PairAc
     heroCountsB: new Map(),
     mapCounts: new Map(),
     h2hPerf: {
-      kdaSumA: 0,
-      kdaCountA: 0,
-      kdaSumB: 0,
-      kdaCountB: 0,
+      kdaA: createKdaTotals(),
+      kdaB: createKdaTotals(),
       dmgShareSumA: 0,
       dmgShareCountA: 0,
       dmgShareSumB: 0,
@@ -270,9 +279,9 @@ function updateHeroCountsAndPerformance(
   aId: string,
   bId: string,
 ) {
-  // 퍼포먼스는 game 단위로 계산 후 match 단위 평균
-  const kdaA: number[] = [];
-  const kdaB: number[] = [];
+  // KDA는 match 안의 총합으로, 딜 비중은 game 단위 평균으로 비교
+  const kdaA = createKdaTotals();
+  const kdaB = createKdaTotals();
   const dmgShareA: number[] = [];
   const dmgShareB: number[] = [];
 
@@ -296,15 +305,12 @@ function updateHeroCountsAndPerformance(
           acc.heroCountsB.set(member.hero, (acc.heroCountsB.get(member.hero) ?? 0) + 1);
         }
 
-        const kda = member.takedowns / Math.max(1, member.deaths);
         if (member.playerId === aId) {
-          kdaA.push(kda);
-          acc.h2hPerf.kdaSumA += kda;
-          acc.h2hPerf.kdaCountA += 1;
+          addKdaTotals(kdaA, member);
+          addKdaTotals(acc.h2hPerf.kdaA, member);
         } else {
-          kdaB.push(kda);
-          acc.h2hPerf.kdaSumB += kda;
-          acc.h2hPerf.kdaCountB += 1;
+          addKdaTotals(kdaB, member);
+          addKdaTotals(acc.h2hPerf.kdaB, member);
         }
 
         if (teamTotalHeroDamage > 0) {
@@ -341,14 +347,14 @@ function updateHeroCountsAndPerformance(
     return sum(list) / list.length;
   };
 
-  const avgKdaA = avg(kdaA);
-  const avgKdaB = avg(kdaB);
+  const matchKdaA = calculateKda(kdaA);
+  const matchKdaB = calculateKda(kdaB);
   const avgShareA = avg(dmgShareA);
   const avgShareB = avg(dmgShareB);
 
   // 둘 다 값이 있어야 비교(격차) 가능
-  if (avgKdaA !== null && avgKdaB !== null) {
-    const kdaGapAbs = Math.abs(avgKdaA - avgKdaB);
+  if (matchKdaA !== null && matchKdaB !== null) {
+    const kdaGapAbs = Math.abs(matchKdaA - matchKdaB);
     // gap 4 이상이면 "큰 차이"로 보고 1로 클램프
     const kdaGapNorm = clamp01(kdaGapAbs / 4);
     acc.perfSamples.kdaGapSumNorm += kdaGapNorm;
@@ -371,8 +377,8 @@ function buildRivalryCard(
   const matchesSorted = [...acc.matches].sort((a, b) => b.playedAt.getTime() - a.playedAt.getTime());
   const lastPlayedAt = matchesSorted[0]?.playedAt ?? new Date(0);
 
-  const winRateA = toWinRate01(acc.winsA, acc.winsB);
-  const winRateB = toWinRate01(acc.winsB, acc.winsA);
+  const winRateA = calculateHeadToHeadRate(acc.winsA, acc.winsB) / 100;
+  const winRateB = calculateHeadToHeadRate(acc.winsB, acc.winsA) / 100;
 
   const playerA: RivalrySide = {
     playerId: acc.a.playerId,
@@ -452,8 +458,8 @@ function buildRivalryCard(
       playerB: topHeroes(acc.heroCountsB, 2),
     },
     headToHeadPerf: {
-      playerAKda: acc.h2hPerf.kdaCountA > 0 ? round(acc.h2hPerf.kdaSumA / acc.h2hPerf.kdaCountA, 2) : null,
-      playerBKda: acc.h2hPerf.kdaCountB > 0 ? round(acc.h2hPerf.kdaSumB / acc.h2hPerf.kdaCountB, 2) : null,
+      playerAKda: calculateKda(acc.h2hPerf.kdaA),
+      playerBKda: calculateKda(acc.h2hPerf.kdaB),
       playerADmgShare:
         acc.h2hPerf.dmgShareCountA > 0 ? round((acc.h2hPerf.dmgShareSumA / acc.h2hPerf.dmgShareCountA) * 100, 1) : null,
       playerBDmgShare:
@@ -613,12 +619,6 @@ function toResultForA(winnerTeamNumber: number | null, teamNumberA: 1 | 2 | null
 
 function sortPair(p1: PlayerInfo, p2: PlayerInfo): { a: PlayerInfo; b: PlayerInfo } {
   return p1.playerId < p2.playerId ? { a: p1, b: p2 } : { a: p2, b: p1 };
-}
-
-function toWinRate01(wins: number, losses: number): number {
-  const decisions = wins + losses;
-  if (decisions <= 0) return 0.5;
-  return wins / decisions;
 }
 
 async function fetchOverallMatchWinRateByPlayerId(
