@@ -1,11 +1,11 @@
 import { prisma } from "@/config/prisma";
 import { fetchPlayerMap } from "@/app/api/stats/utils/player";
-import { parseStoredGameTimeline } from "@/domain/hots/types/game-timeline";
+import { type GameTimeline, parseStoredGameTimeline } from "@/domain/hots/types/game-timeline";
 import type { MatchHistoryItem } from "@/domain/hots/types/match-contract";
 import { resolveTalentPicks } from "@/domain/hots/service/talent-resolver";
 import { Prisma } from "@/generated/prisma/client";
 import { buildRankedPlayerMap } from "./score";
-import { toPlayerStats } from "./common";
+import { isSideSwapped, swapTeamNumber, toPlayerStats } from "./common";
 
 export async function getMatchHistory(
   take: number,
@@ -66,6 +66,7 @@ export async function getMatchHistory(
             select: {
               id: true,
               teamNumber: true,
+              sourceMatchTeamId: true,
               result: true,
               teamLevel: true,
               bans: {
@@ -114,7 +115,9 @@ export async function getMatchHistory(
       select: { id: true, matchId: true },
     }),
     prisma.match.findMany({ where: { id: { in: matchIds }, summary: { not: null } }, select: { id: true } }),
-    options.includeTimeline && matchIds.length > 0 ? fetchGameTimelineMap(matchIds) : Promise.resolve(new Map()),
+    options.includeTimeline && matchIds.length > 0
+      ? fetchGameTimelineMap(matchIds)
+      : Promise.resolve(new Map<string, GameTimeline>()),
   ]);
   const gameIdsWithFeedback = new Set(gamesWithFeedback.map((game) => game.id));
   const matchIdsWithFeedback = new Set([
@@ -169,6 +172,9 @@ export async function getMatchHistory(
       members: team.members.map((member) => playerMap.get(member.playerId)!),
     })),
     games: match.games.map((game) => {
+      // 진영이 바뀐 판도 화면에서는 원래 팀 번호로 보여준다
+      const swapped = isSideSwapped(match.teams, game.teams);
+      const timeline = timelineMap.get(game.id) ?? null;
       const rankedMap = buildRankedPlayerMap(
         game.teams.flatMap((gameTeam) => gameTeam.members.map((member) => toPlayerStats(member))),
       );
@@ -178,12 +184,12 @@ export async function getMatchHistory(
         gameNumber: game.gameNumber,
         gameLength: game.gameLength,
         map: game.map,
-        winnerTeamNumber: game.winnerTeamNumber,
+        winnerTeamNumber: swapped ? swapTeamNumber(game.winnerTeamNumber) : game.winnerTeamNumber,
         hasFeedback: gameIdsWithFeedback.has(game.id),
-        ...(options.includeTimeline ? { timeline: timelineMap.get(game.id) ?? null } : {}),
-        teams: game.teams.map((team) => ({
+        ...(options.includeTimeline ? { timeline: swapped && timeline ? swapTimelineSides(timeline) : timeline } : {}),
+        teams: (swapped ? game.teams.toReversed() : game.teams).map((team) => ({
           id: team.id,
-          teamNumber: team.teamNumber,
+          teamNumber: swapped ? swapTeamNumber(team.teamNumber) : team.teamNumber,
           result: team.result,
           teamLevel: team.teamLevel,
           bans: team.bans.map((ban) => ({
@@ -211,6 +217,19 @@ export async function getMatchHistory(
   }));
 }
 
+function swapTimelineSides(timeline: GameTimeline): GameTimeline {
+  return {
+    samples: timeline.samples.map((sample) => ({
+      seconds: sample.seconds,
+      team1Level: sample.team2Level,
+      team2Level: sample.team1Level,
+      team1Xp: sample.team2Xp,
+      team2Xp: sample.team1Xp,
+    })),
+    kills: timeline.kills.map((kill) => ({ ...kill, killerTeam: kill.killerTeam === 1 ? 2 : 1 })),
+  };
+}
+
 /**
  * 피드백 상세 화면에서만 시계열 JSONB를 별도 조회해 목록 ISR 페이로드를 가볍게 유지한다.
  * 마이그레이션 적용 전(P2022)에는 빈 맵으로 폴백해 기존 피드백 화면이 깨지지 않게 한다.
@@ -221,7 +240,7 @@ async function fetchGameTimelineMap(matchIds: ReadonlyArray<string>) {
       where: { matchId: { in: [...matchIds] }, timeline: { not: Prisma.DbNull } },
       select: { id: true, timeline: true },
     });
-    const map = new Map<string, ReturnType<typeof parseStoredGameTimeline>>();
+    const map = new Map<string, GameTimeline>();
     for (const row of rows) {
       const parsed = parseStoredGameTimeline(row.timeline);
       if (parsed) {
@@ -231,7 +250,7 @@ async function fetchGameTimelineMap(matchIds: ReadonlyArray<string>) {
     return map;
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "P2022") {
-      return new Map<string, ReturnType<typeof parseStoredGameTimeline>>();
+      return new Map<string, GameTimeline>();
     }
     throw error;
   }

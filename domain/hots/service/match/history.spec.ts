@@ -234,4 +234,74 @@ describe("getMatchHistory", () => {
       select: { id: true },
     });
   });
+
+  it("진영이 바뀐 판도 원래 팀 번호로 팀·승자·시계열을 맞춘다", async () => {
+    mockFetchPlayerMap.mockResolvedValue(new Map());
+    const gameTeam = (id: string, teamNumber: number, sourceMatchTeamId: string, result: string) => ({
+      id,
+      teamNumber,
+      sourceMatchTeamId,
+      result,
+      teamLevel: 20,
+      bans: [],
+      members: [],
+    });
+    mockPrisma.match.findMany.mockResolvedValue([
+      {
+        id: "m1",
+        playedAt: new Date("2026-12-16T00:00:00.000Z"),
+        type: "DINNER",
+        winnerTeamNumber: 1,
+        youtubeUrl: null,
+        highlights: [],
+        teams: [
+          { id: "mt1", teamNumber: 1, leaderId: "p1", members: [] },
+          { id: "mt2", teamNumber: 2, leaderId: "p2", members: [] },
+        ],
+        games: [
+          {
+            id: "g1",
+            gameNumber: 1,
+            gameLength: 600,
+            map: "SkyTemple",
+            winnerTeamNumber: 1,
+            teams: [gameTeam("g1-1", 1, "mt1", "WIN"), gameTeam("g1-2", 2, "mt2", "LOSE")],
+          },
+          {
+            id: "g2",
+            gameNumber: 2,
+            gameLength: 600,
+            map: "SkyTemple",
+            winnerTeamNumber: 2,
+            teams: [gameTeam("g2-1", 1, "mt2", "LOSE"), gameTeam("g2-2", 2, "mt1", "WIN")],
+          },
+        ],
+      },
+    ]);
+    mockPrisma.game.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      {
+        id: "g2",
+        timeline: {
+          samples: [{ seconds: 60, team1Level: 2, team2Level: 3, team1Xp: 1000, team2Xp: 2000 }],
+          kills: [{ seconds: 45, killerTeam: 2, victimHero: "Jaina" }],
+        },
+      },
+    ]);
+
+    const [match] = await getMatchHistory(1, { matchId: "m1", includeTimeline: true });
+
+    expect(match.games.map((game) => game.winnerTeamNumber)).toEqual([1, 1]);
+    expect(match.games[0].teams.map((team) => [team.id, team.teamNumber])).toEqual([
+      ["g1-1", 1],
+      ["g1-2", 2],
+    ]);
+    expect(match.games[1].teams.map((team) => [team.id, team.teamNumber, team.result])).toEqual([
+      ["g2-2", 1, "WIN"],
+      ["g2-1", 2, "LOSE"],
+    ]);
+    expect(match.games[1].timeline).toEqual({
+      samples: [{ seconds: 60, team1Level: 3, team2Level: 2, team1Xp: 2000, team2Xp: 1000 }],
+      kills: [{ seconds: 45, killerTeam: 1, victimHero: "Jaina" }],
+    });
+  });
 });

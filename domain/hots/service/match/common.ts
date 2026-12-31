@@ -37,3 +37,25 @@ export function calculateGameResult(teamNumber: number, winnerTeamNumber: number
   }
   return teamNumber === winnerTeamNumber ? GameResult.WIN : GameResult.LOSE;
 }
+
+/**
+ * 리플레이 진영이 원래 팀 번호와 뒤바뀐 판인지.
+ * GameTeam.teamNumber와 Game.winnerTeamNumber는 진영 번호라서, 원래 팀 기준으로 보여주려면 이 값으로 바꿔야 한다.
+ */
+export function isSideSwapped(
+  matchTeams: ReadonlyArray<{ readonly id: string; readonly teamNumber: number }>,
+  gameTeams: ReadonlyArray<{ readonly teamNumber: number; readonly sourceMatchTeamId: string }>,
+): boolean {
+  return gameTeams.some((gameTeam) =>
+    matchTeams.some(
+      (matchTeam) => matchTeam.id === gameTeam.sourceMatchTeamId && matchTeam.teamNumber !== gameTeam.teamNumber,
+    ),
+  );
+}
+
+/** 1번과 2번을 맞바꾼다. 무승부(null)는 그대로 둔다 */
+export function swapTeamNumber(teamNumber: number): number;
+export function swapTeamNumber(teamNumber: number | null): number | null;
+export function swapTeamNumber(teamNumber: number | null): number | null {
+  return teamNumber === null ? null : 3 - teamNumber;
+}

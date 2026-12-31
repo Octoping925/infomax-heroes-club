@@ -1,5 +1,6 @@
 import type { MatchResultSummary } from "@/domain/dooray/match-result-message";
 import { MAP_CATALOG } from "@/domain/hots/constants";
+import { isSideSwapped, swapTeamNumber } from "@/domain/hots/service/match/common";
 import { formatKoreanDateInput } from "@/domain/hots/utils/player-withdrawal";
 import type { PrismaClient } from "@/generated/prisma/client";
 
@@ -16,6 +17,7 @@ export async function loadMatchResultSummary(
       teams: {
         orderBy: { teamNumber: "asc" },
         select: {
+          id: true,
           teamNumber: true,
           leader: { select: { nickname: true } },
           members: { select: { player: { select: { nickname: true } } } },
@@ -28,7 +30,13 @@ export async function loadMatchResultSummary(
           map: true,
           gameLength: true,
           winnerTeamNumber: true,
-          teams: { select: { members: { select: { takedowns: true, player: { select: { nickname: true } } } } } },
+          teams: {
+            select: {
+              teamNumber: true,
+              sourceMatchTeamId: true,
+              members: { select: { takedowns: true, player: { select: { nickname: true } } } },
+            },
+          },
         },
       },
     },
@@ -57,7 +65,9 @@ export async function loadMatchResultSummary(
       gameNumber: game.gameNumber,
       mapName: MAP_CATALOG[game.map].nameKo,
       gameLength: game.gameLength,
-      winnerTeamNumber: game.winnerTeamNumber,
+      winnerTeamNumber: isSideSwapped(match.teams, game.teams)
+        ? swapTeamNumber(game.winnerTeamNumber)
+        : game.winnerTeamNumber,
     })),
     topTakedowns: top && top[1] > 0 ? { nickname: top[0], takedowns: top[1] } : null,
   };
