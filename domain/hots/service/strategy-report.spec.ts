@@ -41,7 +41,8 @@ describe("buildStrategyReport (admin strategy upgrades)", () => {
             map: "InfernalShrines",
             gameNumber: i + 1,
             matchId: `m-a-${i}`,
-            match: { playedAt },
+            // 서비스의 조회 순서와 같은 최신순: 뒤로 갈수록 하루씩 이전
+            match: { playedAt: new Date(playedAt.getTime() - i * 24 * 60 * 60 * 1000) },
           },
         },
       })),
@@ -144,6 +145,8 @@ describe("buildStrategyReport (admin strategy upgrades)", () => {
       edge: null,
       advantage: "EVEN",
     });
+
+    expect(report.allyTeam.roster[0].signatureHeroes[0].lastPlayedAt).toBe(playedAt.toISOString());
 
     expect(report.metaPatch).toBe("2.55.14");
     const plan = report.matchup.selectedMapPlans[0];

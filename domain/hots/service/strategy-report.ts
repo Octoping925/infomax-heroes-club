@@ -427,7 +427,8 @@ function buildPlayerAnalysis(player: SelectedPlayer, rows: ReadonlyArray<PlayerG
     updateCountsByResult(heroStats.counts, row.gameTeam.result);
     heroStats.totalHeroDamage += row.heroDamage;
     heroStats.totalDpm += row.dpm;
-    heroStats.lastPlayedAt = row.gameTeam.game.match.playedAt;
+    // rows는 최신순이므로 처음 만난 판이 마지막 출전일이다
+    heroStats.lastPlayedAt ??= row.gameTeam.game.match.playedAt;
     heroMap.set(row.hero, heroStats);
 
     const mapStats = mapMap.get(row.gameTeam.game.map) ?? {
@@ -458,7 +459,7 @@ function buildPlayerAnalysis(player: SelectedPlayer, rows: ReadonlyArray<PlayerG
     updateCountsByResult(perMapHeroStats.counts, row.gameTeam.result);
     perMapHeroStats.totalHeroDamage += row.heroDamage;
     perMapHeroStats.totalDpm += row.dpm;
-    perMapHeroStats.lastPlayedAt = row.gameTeam.game.match.playedAt;
+    perMapHeroStats.lastPlayedAt ??= row.gameTeam.game.match.playedAt;
     perMapHeroMap.set(row.hero, perMapHeroStats);
     mapHeroMap.set(row.gameTeam.game.map, perMapHeroMap);
   }
